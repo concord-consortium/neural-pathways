@@ -257,14 +257,6 @@ describe("ExtractPathways", () => {
       expect(button("Reset")).toHaveFocus();
     });
 
-    it("leaves focus alone on a step press from elsewhere", async () => {
-      await showPathways();
-      const about = screen.getByRole("button", { name: /About/ });
-      act(() => about.focus());
-      fireEvent.click(button("Reset"));
-      expect(about).toHaveFocus();
-    });
-
     it("no pick survives Reset and a new extraction", async () => {
       setReducedMotion(true);
       await showPathways();

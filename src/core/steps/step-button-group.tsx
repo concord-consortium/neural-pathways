@@ -9,7 +9,7 @@ interface StepButtonGroupProps {
   buttons: readonly StepButton[];
   /**
    * Called with the pressed button's key, or "reset" for Reset, before the press plays or resets.
-   * Not called for an unavailable button. Each button carries its key as `data-key`.
+   * Not called for an unavailable button.
    */
   onPress?: (key: string) => void;
 }
@@ -24,6 +24,10 @@ interface StepButtonGroupProps {
  * Reset is unavailable at the start with nothing running. Unavailable buttons stay in the tab
  * order, so one that becomes unavailable while it has focus, such as a step reaching its limit,
  * keeps the focus instead of dropping it to the page.
+ *
+ * A press focuses its button, as a click does in Chrome. Safari, and Firefox on a Mac, don't focus
+ * a clicked button, so focus on something the press removes, such as a view's neuron or pick
+ * target, would fall to the page.
  */
 export const StepButtonGroup = observer(function StepButtonGroup({ player, buttons, onPress }: StepButtonGroupProps) {
   const { marker, currentRun } = player;
@@ -35,10 +39,11 @@ export const StepButtonGroup = observer(function StepButtonGroup({ player, butto
         const segment = button.segmentToPlayWhenAt(marker) ?? (isRunning ? currentRun : undefined);
         const current = isRunning || (!currentRun && !!button.showAsCurrentWhenAt?.(marker));
         return (
-          <button key={button.key} type="button" className="step-button-group__step" data-key={button.key}
+          <button key={button.key} type="button" className="step-button-group__step"
             aria-current={current ? "step" : undefined}
             aria-disabled={!segment}
-            onClick={segment && (() => {
+            onClick={segment && (event => {
+              event.currentTarget.focus();
               onPress?.(button.key);
               player.play(button.key, segment);
             })}>
@@ -46,8 +51,9 @@ export const StepButtonGroup = observer(function StepButtonGroup({ player, butto
           </button>
         );
       })}
-      <button type="button" className="step-button-group__reset" data-key="reset" aria-disabled={nothingShown}
-        onClick={nothingShown ? undefined : () => {
+      <button type="button" className="step-button-group__reset" aria-disabled={nothingShown}
+        onClick={nothingShown ? undefined : event => {
+          event.currentTarget.focus();
           onPress?.("reset");
           player.reset();
         }}>

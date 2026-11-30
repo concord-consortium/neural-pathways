@@ -594,16 +594,16 @@ describe("LookingInside", () => {
       expect(neuron("Hidden Layer 1 Neuron 1")).toHaveAttribute("tabindex", "-1");
     });
 
-    it("moves the Tab stop and focus to the first input when a step press leaves the focused neuron unreached",
-      async () => {
-        await showInstant();
-        press("Step 4");
-        act(() => neuron("Output Layer: Wait").focus());
-        // A click that doesn't focus the step button, as in Safari.
-        press("Step 2");
-        expect(neuron("Input Layer Neuron 1")).toHaveAttribute("tabindex", "0");
-        expect(neuron("Input Layer Neuron 1")).toHaveFocus();
-      });
+    it("moves the Tab stop to the first input, and focus to the pressed step, when a step press "
+      + "leaves the focused neuron unreached", async () => {
+      await showInstant();
+      press("Step 4");
+      act(() => neuron("Output Layer: Wait").focus());
+      // fireEvent.click doesn't move focus, as a click in Safari doesn't; the step button takes it.
+      press("Step 2");
+      expect(neuron("Input Layer Neuron 1")).toHaveAttribute("tabindex", "0");
+      expect(screen.getByRole("button", { name: "Step 2" })).toHaveFocus();
+    });
 
     it("dims the other edges in a hovered neuron's gaps", async () => {
       await showInstant();
