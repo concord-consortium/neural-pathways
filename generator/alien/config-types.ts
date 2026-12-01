@@ -84,6 +84,17 @@ export interface NetworkConfig {
   maxEpochs: number;
 }
 
+export interface HiddenFactorConfig {
+  /** Name used in checks and the summary. Never emitted. */
+  key: string;
+  /** Share of items with the bias attribute at 1 that have the factor. */
+  rateWhenBiasOn: number;
+  /** Share of items with the bias attribute at 0 that have the factor. */
+  rateWhenBiasOff: number;
+  /** How far the factor lowers the truth score, in standard deviations of the truth pathway. */
+  effect: number;
+}
+
 export interface Thresholds {
   /** How far an achieved attribute correlation may sit from its target. */
   correlationTolerance: number;
@@ -139,15 +150,15 @@ export interface AlienConfig {
   biasAttributeKey: string;
   /** Pathway the truth genuinely depends on. */
   truthPathway: number;
-  /** Requested misclassification rate among items where the bias attribute is 1. */
-  errorRateWhenBiasOn: number;
-  /** Requested misclassification rate among items where it is 0. */
-  errorRateWhenBiasOff: number;
   /**
-   * Spreads classification_probability away from 0.5. Purely cosmetic: it scales
-   * the logit and so cannot move the 0.5 decision boundary or any error rate.
+   * A hidden factor the truth depends on and the model never sees. It is common where the bias
+   * attribute is on, so the model, fitted without it, learns to lean on the bias attribute's pathway.
    */
-  logitScale: number;
+  hiddenFactor: HiddenFactorConfig;
+  /** Added to the truth score before it is thresholded at 0; sets the share of items that are approach. */
+  targetOffset: number;
+  /** Standard deviation of the noise added to the truth score, in standard deviations of the truth pathway. */
+  targetNoiseSd: number;
   /**
    * Fit a network to this dataset (see NetworkConfig). Only a dataset a view draws a network for
    * sets it.

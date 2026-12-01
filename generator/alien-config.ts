@@ -51,9 +51,9 @@ export const fourPathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  errorRateWhenBiasOn: 0.2,
-  errorRateWhenBiasOff: 0.03,
-  logitScale: 2.5,
+  hiddenFactor: { key: "hungry", rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
+  targetOffset: 0.45,
+  targetNoiseSd: 0.1,
 
   fillerFragments: FILLER_FRAGMENTS,
   minFillerPerNote: 2,
@@ -112,9 +112,9 @@ export const threePathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  errorRateWhenBiasOn: 0.2,
-  errorRateWhenBiasOff: 0.03,
-  logitScale: 2.5,
+  hiddenFactor: { key: "hungry", rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
+  targetOffset: 0.45,
+  targetNoiseSd: 0.1,
   // Looking Inside a Neural Network and Extract the Neural Pathways draw this network, so its shape
   // is theirs: an embedding of 10, then 8 and 6 units tracking the 14 neurons in order. A target
   // scale of 0.75 fills the hidden layers' gauges about halfway on a typical conversation; smaller

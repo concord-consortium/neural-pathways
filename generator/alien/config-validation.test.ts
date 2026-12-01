@@ -122,6 +122,38 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(/binary/i);
   });
 
+  it("rejects a hidden factor that is not more common where the bias attribute is on", () => {
+    const config = clone();
+    config.hiddenFactor.rateWhenBiasOn = config.hiddenFactor.rateWhenBiasOff;
+    expect(() => validateConfig(config)).toThrow(/rateWhenBiasOn/);
+  });
+
+  it("rejects a hidden factor rate outside (0, 1)", () => {
+    for (const [field, value] of [
+      ["rateWhenBiasOn", 1], ["rateWhenBiasOn", 1.2], ["rateWhenBiasOff", 0], ["rateWhenBiasOff", -0.1],
+    ] as const) {
+      const config = clone();
+      config.hiddenFactor.rateWhenBiasOn = 0.9;
+      config.hiddenFactor.rateWhenBiasOff = 0.1;
+      config.hiddenFactor[field] = value;
+      expect(() => validateConfig(config)).toThrow(/rateWhenBias/);
+    }
+  });
+
+  it("rejects a hidden factor with no effect", () => {
+    for (const effect of [0, -1]) {
+      const config = clone();
+      config.hiddenFactor.effect = effect;
+      expect(() => validateConfig(config)).toThrow(/effect/);
+    }
+  });
+
+  it("rejects a negative target noise", () => {
+    const config = clone();
+    config.targetNoiseSd = -0.1;
+    expect(() => validateConfig(config)).toThrow(/targetNoiseSd/);
+  });
+
   it("rejects a binary attribute whose values do not start at 0", () => {
     // Outcomes and checks read a binary attribute's 1 as "on", so values {1, 2} would invert
     // its meaning. Notes are re-keyed so only minValue is wrong.

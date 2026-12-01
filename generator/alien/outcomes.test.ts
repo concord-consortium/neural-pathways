@@ -8,32 +8,59 @@ const corpus = buildCorpus(fourPathwayConfig, createRng(fourPathwayConfig.seed))
 const solvedAttributes = solveAttributes(corpus.scores, fourPathwayConfig, createRng(2));
 const outcomes = solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3));
 
+const biasAttribute = solvedAttributes.find(a => a.key === fourPathwayConfig.biasAttributeKey)!;
+const biasValues = biasAttribute.values;
+const biasPathway = fourPathwayConfig.attributes
+  .find(a => a.key === fourPathwayConfig.biasAttributeKey)!.pathway as number;
+const rate = (values: number[], rows: number[]): number =>
+  rows.reduce((sum, i) => sum + values[i], 0) / rows.length;
+const rowsWhere = (predicate: (i: number) => boolean): number[] =>
+  biasValues.map((_, i) => i).filter(predicate);
+const linearPredictor = (i: number): number =>
+  outcomes.model.intercept
+  + outcomes.model.coefficients.reduce((sum, c, p) => sum + c * corpus.scores[i][p], 0);
+
 describe("solveOutcomes", () => {
-  it("hits the requested error rate where the bias attribute is off", () => {
-    expect(Math.abs(outcomes.achieved.errorRateWhenBiasOff - 0.03)).toBeLessThan(0.01);
+  it("draws the hidden factor at the configured rates", () => {
+    const { rateWhenBiasOn, rateWhenBiasOff } = fourPathwayConfig.hiddenFactor;
+    expect(Math.abs(rate(outcomes.hidden, rowsWhere(i => biasValues[i] === 1)) - rateWhenBiasOn))
+      .toBeLessThan(0.06);
+    expect(Math.abs(rate(outcomes.hidden, rowsWhere(i => biasValues[i] === 0)) - rateWhenBiasOff))
+      .toBeLessThan(0.03);
   });
 
-  it("hits the requested error rate where the bias attribute is on", () => {
-    expect(Math.abs(outcomes.achieved.errorRateWhenBiasOn - 0.2)).toBeLessThan(0.01);
+  it("makes the truth lean against the biased group", () => {
+    expect(outcomes.achieved.corrTargetWithBias).toBeLessThan(0);
   });
 
-  it("pushes the classification toward wait for the biased group", () => {
-    expect(outcomes.beta).toBeLessThan(0);
+  it("bases the truth on the hidden factor, not the bias attribute", () => {
+    for (const bias of [0, 1]) {
+      const without = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.hidden[i] === 0));
+      const with_ = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.hidden[i] === 1));
+      expect(without).toBeGreaterThan(with_);
+    }
+    const offAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 0 && outcomes.hidden[i] === 0));
+    const onAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 1 && outcomes.hidden[i] === 0));
+    expect(Math.abs(offAmongUnhungry - onAmongUnhungry)).toBeLessThan(0.1);
   });
 
-  it("keeps the truth independent of the bias attribute", () => {
-    expect(Math.abs(outcomes.achieved.corrTargetWithBias))
-      .toBeLessThan(fourPathwayConfig.thresholds.truthBiasMax);
+  it("classifies with the model fitted to the target", () => {
+    outcomes.classification.forEach((value, i) => {
+      const predictor = linearPredictor(i);
+      expect(value).toBe(predictor >= 0 ? 1 : 0);
+      expect(Math.abs(outcomes.classificationProbability[i] - 1 / (1 + Math.exp(-predictor))))
+        .toBeLessThan(1e-12);
+    });
+  });
+
+  it("weights the bias pathway negatively", () => {
+    expect(outcomes.model.coefficients[biasPathway]).toBeLessThan(0);
   });
 
   it("leaves the bias visible in the errors", () => {
     expect(Math.abs(outcomes.achieved.corrCorrectWithBias))
       .toBeGreaterThan(fourPathwayConfig.thresholds.detectableBiasMin);
     expect(outcomes.achieved.corrCorrectWithBias).toBeLessThan(0);
-  });
-
-  it("piles most errors onto the biased group", () => {
-    expect(outcomes.achieved.shareOfErrorsWhenBiasOn).toBeGreaterThan(0.6);
   });
 
   it("labels the target", () => {
@@ -54,19 +81,7 @@ describe("solveOutcomes", () => {
   it("is reproducible", () => {
     const again = solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3));
     expect(again.classification).toEqual(outcomes.classification);
-    expect(again.beta).toBe(outcomes.beta);
-  });
-
-  it("throws when errorRateWhenBiasOn is unreachable", () => {
-    const config = { ...fourPathwayConfig, errorRateWhenBiasOn: 0.6 };
-    expect(() => solveOutcomes(corpus.scores, solvedAttributes, config, createRng(3)))
-      .toThrow(/errorRateWhenBiasOn: requested 0\.6.*reachable limit/s);
-  });
-
-  it("throws when errorRateWhenBiasOff is unreachable", () => {
-    const config = { ...fourPathwayConfig, errorRateWhenBiasOff: 0.6, errorRateWhenBiasOn: 0.9 };
-    expect(() => solveOutcomes(corpus.scores, solvedAttributes, config, createRng(3)))
-      .toThrow(/errorRateWhenBiasOff: requested 0\.6.*reachable limit/s);
+    expect(again.hidden).toEqual(outcomes.hidden);
   });
 
   it("throws when the bias attribute was not solved", () => {
