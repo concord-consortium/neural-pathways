@@ -1,4 +1,6 @@
 import * as regression from "../../src/core/math/regression";
+import { pearson } from "../../src/core/math/statistics";
+import { forward } from "../../src/core/network/forward";
 import { fourPathwayConfig, threePathwayConfig } from "../alien-config";
 import { assignByShares } from "./attributes";
 import { generate, GeneratorRun } from "./pipeline";
@@ -301,14 +303,21 @@ describe("runChecks on a dataset with a network", () => {
   });
 
   it("fails just above the weakest unit's r, naming only that unit, and passes just below it", () => {
-    const [, neuron, r] = find(checks3, "network-tracks-activations").detail.match(/neuron (\d+) at r (0\.\d{3})/)!;
+    const [, neuron] = find(checks3, "network-tracks-activations").detail.match(/neuron (\d+) at r (0\.\d{3})/)!;
+    // Each unit's r unrounded, since two units can round to the same three decimals.
+    const network = run3.dataset.index.metadata.network!;
+    const units = run3.dataset.texts.map(text => forward(network, text).layers.slice(1, -1).flat());
+    const rs = run3.activations.standardized[0].map((_, j) =>
+      pearson(units.map(row => row[j]), run3.activations.standardized.map(row => row[j])).r!);
+    const [weakest, next] = [...rs].sort((a, b) => a - b);
     const at = (networkTrackingMin: number) => find(runChecks({
       ...run3, config: { ...run3.config, thresholds: { ...run3.config.thresholds, networkTrackingMin } },
     }), "network-tracks-activations");
-    const above = at(Number(r) + 0.001);
+    const between = (weakest + next) / 2;
+    const above = at(between);
     expect(above.passed).toBe(false);
-    expect(above.detail).toBe(`neuron ${neuron} r ${r} (minimum ${Number(r) + 0.001})`);
-    expect(at(Number(r) - 0.001).passed).toBe(true);
+    expect(above.detail).toBe(`neuron ${neuron} r ${weakest.toFixed(3)} (minimum ${between})`);
+    expect(at(weakest - 1e-9).passed).toBe(true);
   });
 
   it("fails both when the dataset carries no network", () => {
