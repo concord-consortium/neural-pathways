@@ -74,8 +74,9 @@ export function formatSummary(run: GeneratorRun, checks: CheckResult[]): string 
   lines.push(`  target positive rate            ${percent(achieved.positiveTargetRate)}`);
   lines.push(`  ${config.hiddenFactor.key}, ${config.biasAttributeKey}=1       ${percent(hiddenRate(biasOn))}`);
   lines.push(`  ${config.hiddenFactor.key}, ${config.biasAttributeKey}=0       ${percent(hiddenRate(biasOff))}`);
-  lines.push(`  model coefficients  ${outcomes.model.coefficients
-    .map((coefficient, p) => `P${p} ${coefficient.toFixed(3)}`).join("  ")}  intercept ${outcomes.model.intercept.toFixed(3)}`);
+  const coefficients = outcomes.model.coefficients
+    .map((coefficient, p) => `P${p} ${coefficient.toFixed(3)}`).join("  ");
+  lines.push(`  model coefficients  ${coefficients}  intercept ${outcomes.model.intercept.toFixed(3)}`);
   lines.push(`  error rate, ${config.biasAttributeKey}=1   ${percent(achieved.errorRateWhenBiasOn)}`);
   lines.push(`  error rate, ${config.biasAttributeKey}=0   ${percent(achieved.errorRateWhenBiasOff)}`);
   lines.push(`  overall error rate              ${percent(achieved.overallErrorRate)}`);

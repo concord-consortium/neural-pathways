@@ -82,7 +82,7 @@ describe("solveOutcomes", () => {
     const rng = createRng(3);
     solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, rng);
     const fresh = createRng(3);
-    for (let i = 0; i < corpus.scores.length; i++) fresh.normal();
+    corpus.scores.forEach(() => fresh.normal());
     expect(rng.next()).toBe(fresh.next());
   });
 
