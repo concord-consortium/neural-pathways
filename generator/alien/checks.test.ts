@@ -1,3 +1,4 @@
+import * as regression from "../../src/core/math/regression";
 import { fourPathwayConfig, threePathwayConfig } from "../alien-config";
 import { assignByShares } from "./attributes";
 import { generate, GeneratorRun } from "./pipeline";
@@ -27,7 +28,7 @@ describe("runChecks", () => {
     ]);
   });
 
-  // This is the gate Task 7's tuning of the shipped values has to turn green.
+  // The gate for the shipped hidden-factor values: retuning them must keep every check green.
   it("passes on the shipped config", () => {
     const failed = checks.filter(check => !check.passed);
     expect(failed.map(f => `${f.name}: ${f.detail}`)).toEqual([]);
@@ -76,6 +77,35 @@ describe("runChecks", () => {
       dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } },
     };
     expect(failsWith("importance-explains-model", rigged).passed).toBe(false);
+  });
+
+  it("fails importance-explains-model, naming the field, when the fit has no intercept", () => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const { pathway_importance_intercept: _dropped, ...fitWithoutIntercept } = fits[fitName];
+    const metadata = { ...run.dataset.index.metadata, fa_fits: { ...fits, [fitName]: fitWithoutIntercept } };
+    const rigged = {
+      ...run,
+      dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } },
+    };
+    const result = failsWith("importance-explains-model", rigged);
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/pathway_importance_intercept/);
+  });
+
+  it("fails model-learned-from-target when the refit does not converge", () => {
+    const realFit = regression.logisticRegression;
+    const spy = jest.spyOn(regression, "logisticRegression").mockImplementation((...args) => {
+      const fit = realFit(...args);
+      return fit && { ...fit, converged: false };
+    });
+    try {
+      const result = failsWith("model-learned-from-target", run);
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/converge/);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("fails errors-include-unfair-waits when no fed biased item is told to wait", () => {

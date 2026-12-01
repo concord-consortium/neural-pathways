@@ -121,7 +121,8 @@ function truthFollowsBias(run: GeneratorRun): CheckResult {
     name: "truth-follows-bias",
     passed: r <= -limit,
     detail: `corr(target, ${config.biasAttributeKey}) = ${r.toFixed(4)} (must be at most ${-limit}). `
-      + `The bias is in the training data: the truth itself waits less for this group than the model does.`,
+      + `The bias is in the training data: the right answers say wait more often for this group, so a model `
+      + `trained on them learns to.`,
   };
 }
 
@@ -163,6 +164,14 @@ function modelLearnedFromTarget(run: GeneratorRun): CheckResult {
   const { corpus, outcomes } = run;
   const fit = logisticRegression(corpus.scores, outcomes.target, { l2C: STANDARD_L2_C });
   if (!fit) return { name: "model-learned-from-target", passed: false, detail: "the refit failed (0 predictions)" };
+  if (!fit.converged) {
+    return {
+      name: "model-learned-from-target",
+      passed: false,
+      detail: "the refit of the target did not converge (0 classifications compared), so it cannot vouch "
+        + "for the model",
+    };
+  }
   const differing = outcomes.classification
     .filter((value, i) => (fit.linearPredictor[i] >= 0 ? 1 : 0) !== value).length;
   return {
@@ -179,13 +188,21 @@ function importanceExplainsModel(run: GeneratorRun): CheckResult {
   const fit = dataset.index.metadata.fa_fits[config.fitName];
   const tolerance = config.thresholds.importanceProbabilityTolerance;
   const mismatchMax = config.thresholds.importanceMismatchMax;
+  const intercept = fit.pathway_importance_intercept;
+  if (intercept === undefined) {
+    return {
+      name,
+      passed: false,
+      detail: `${config.fitName} has no pathway_importance_intercept (0 found), so the app's prediction `
+        + `from importance cannot be rebuilt`,
+    };
+  }
   let largest = 0;
   let mismatches = 0;
   dataset.index.reviews.forEach((review, i) => {
     const scores = review.pathway_scores[config.fitName];
     // Computed as the app does: the intercept plus each raw score times its importance.
-    const sum = scores.reduce((total, score, p) => total + score * fit.pathway_importance[p],
-      fit.pathway_importance_intercept as number);
+    const sum = scores.reduce((total, score, p) => total + score * fit.pathway_importance[p], intercept);
     const probability = 1 / (1 + Math.exp(-sum));
     largest = Math.max(largest, Math.abs(probability - outcomes.classificationProbability[i]));
     if ((sum >= 0 ? 1 : 0) !== outcomes.classification[i]) mismatches++;
