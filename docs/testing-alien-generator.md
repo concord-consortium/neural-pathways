@@ -423,8 +423,12 @@ penalty (C = 1), and counts the conversations where its answer differs from
 `classification`. It must be 0, and it also fails if the refit doesn't converge.
 **A failure means something other than a fit to the right answers decides
 `classification`** — a hand-written model, which this check guards against.
-Changing the config alone shouldn't make it fail; look for a change in
-`solveOutcomes` or in `logisticRegression` (`src/core/math/regression.ts`).
+Changing the config alone shouldn't make it fail. Look for a change in
+`solveOutcomes` (`generator/alien/outcomes.ts`), or in the options of the two
+`logisticRegression` calls: the model's fit in `solveOutcomes` and the refit in
+the check (`generator/alien/checks.ts`) must pass the same penalty. A change
+inside `logisticRegression` itself moves both fits the same way, so it can't
+make them disagree.
 
 ### importance-explains-model
 

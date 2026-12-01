@@ -203,7 +203,7 @@ P0's head mass with about one-thirteenth of its importance.
 
 ## 7. What this means
 
-This note is **less favourable** than the target note to the view that pathways need
+This note is **less favorable** than the target note to the view that pathways need
 not track the model's prediction.
 
 - Under the surrogate definition, the pathway set as a whole reproduces this model's

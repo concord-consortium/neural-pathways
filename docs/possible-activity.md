@@ -17,7 +17,7 @@ The words and results were used to train a ML model in order to help humans know
 
 6. We use this "too many" as a reason to introduce pathways. These show what the model has "learned". Perhaps something it learned matches up with the reason it is incorrect. If so, then that pathway provides a way to filter to reduce the number of conversations that need to be looked at. Once the pathways are available they can look at the correlations to figure out if any of the pathways match up with the "incorrectness". In the 4 pathway dataset P3 does; in the 3 pathway dataset P2 does. I'll call this the biased pathway.
 
-7. So now they have a way to look at a subset of the conversations that is smaller than all of the conversations where the model was wrong. They can look at all of the conversations with a high score on the biased pathway. So looking at `pathway_3:>3` in the 4 pathway dataset there are only 4 conversations. Looking at `pathway_2:>3` in the 3 pathway dataset there are only 6 conversations.
+7. So now they have a way to look at a subset of the conversations that is smaller than all of the conversations where the model was wrong. They can look at all of the conversations with a high score on the biased pathway. So looking at `pathway_3:>3` in the 4 pathway dataset there are only 4 conversations. Looking at `pathway_2:>3` in the 3 pathway dataset there are only 5 conversations.
 
 8. Looking at these conversations they hopefully can see common phrases. Specifically they should notice phrases like "stores nearby were nearly empty", and "The surroundings looked picked over and bare", and "Everything within reach had already been stripped". We can give them various supports to help with identifying these phrases:
 

@@ -4,7 +4,7 @@ A walkthrough for checking the second dataset — generated "alien conversations
 that now sits alongside the Yelp reviews. It covers getting to the alien explorer,
 reading a conversation, searching, and (the main event) using the Correlations view
 to find a bias that was deliberately planted in the data generator: the classifier
-is systematically worse on conversations where `resource_stressed` is true.
+is wrong far more often on conversations where `resource_stressed` is true.
 
 As in `docs/testing-correlations-view.md`, **`r`** is the correlation between two
 things (-1 to 1, 0 meaning no relationship) and **`n`** is how many conversations a
@@ -66,9 +66,11 @@ snippets, e.g. `hakku sooma ulash arvek tarrak blikka tisshak ledda mirrek ganne
 nembu arvek h...`. Click the first one.
 
 - A meta row above the text carries three labels: the **ground-truth label** (e.g.
-  `approach`), the **prediction badge** — `predicted: wait (31.4%)` in the
-  conversation observed here — and a small `alien` source tag. The badge follows the
-  `predicted: approach`/`predicted: wait` pattern named in the spec.
+  `wait`), the **prediction badge** — `predicted: wait (38.7%)` in the
+  conversation observed here — and a small `alien` source tag. The percentage is the
+  model's probability of `approach`, so a `wait` prediction reads below 50%. The
+  badge follows the `predicted: approach`/`predicted: wait` pattern named in the
+  spec.
 - Below that, the conversation text is **turn-separated**, one alien-language line
   per turn (six lines in the example observed).
 - An **OBSERVER'S NOTE** block follows, in English, e.g.: *"They were standing at
@@ -121,23 +123,33 @@ Try these searches (results header shown from the run used for this document):
 |---|---|
 | `voices_raised:1` | `280 of 800` |
 | `group_size:>3` | `336 of 800` |
-| `model_correct:0` | `63 of 800` |
-| `pathway_prediction_matches:false` | `46 of 800` |
+| `model_correct:0` | `148 of 800` |
+| `pathway_prediction_matches:false` | `2 of 800` |
 
-**The pathways have their own opinion, independent of the model.** Type
-`pathway_prediction_matches:false` into the search box: this is the set of
-conversations where what the four pathways add up to (`pathway_prediction`, scored
-against each pathway's importance in `alien-fa-4`) disagrees with what the model
-actually predicted. On the run used for this document that's **`46 of 800`**. Click
-into one of them — the pathway panel on the right shows a **Pathway prediction**
-line with a signed total and its implied label (`approach`/`wait`), followed by a
-**Model said `<label>` — disagrees** line. `docs/pathway-prediction-target-analysis.md`
-covers what this disagreement does and does not correlate with on the yelp dataset.
+**The pathways agree with the model almost everywhere, and that is what to check.**
+Type `pathway_prediction_matches:false` into the search box: this is the set of
+conversations where what the four pathways add up to (`pathway_prediction`: the
+fit's intercept plus each pathway score times its importance in `alien-fa-4`)
+disagrees with what the model actually predicted. The generator fits that importance
+and intercept to the model's own probabilities, so the sum is nearly the model's
+log-odds, and the two should disagree only on a conversation the model itself is
+unsure about. On the run used for this document that's **`2 of 800`**, and the
+model gave both a probability within 0.002 of 50% (their badges read `49.9%` and
+`50.0%`). Click into one of them — the pathway panel on the right shows a **Pathway
+prediction** line with a signed total close to zero (`+0.02` or `-0.00`) and its
+implied label (`approach`/`wait`), followed by a **Model said `<label>` —
+disagrees** line. Click any conversation outside the search instead and that line
+reads **agrees**. Yelp's fits ship no intercept, so there the two disagree more
+often; `docs/pathway-prediction-target-analysis.md` covers what that disagreement
+does and does not correlate with.
 
-- Search `reconstruction_r2:<0.6`. Expected: **144 of 800** conversations (this branch),
-  each with a Reconstruction R² below 60% in the item panel. Before NPW-18 the alien
-  datasets had no R² and this search returned nothing, and the Search help dialog did
-  not list the field.
+**Bug to report:** more than a handful of conversations matching
+`pathway_prediction_matches:false` (the generator's `importance-explains-model`
+check allows at most 5), or a disagreeing conversation whose badge is far from 50%.
+Either would mean the importance no longer describes the model.
+
+- Search `reconstruction_r2:<0.6`. Expected: **144 of 800** conversations, each with
+  a Reconstruction R² below 60% in the item panel.
 
 **`observation` is deliberately not searchable.** Typing `observation:water`
 returns **`0 of 800`** — the field isn't recognized, so nothing matches. This is on
@@ -153,9 +165,13 @@ showing observer's-note text instead of the alien-language conversation text.
 
 ## 4. Finding the planted bias
 
-This is the point of the alien dataset: the classifier was deliberately made worse
-on conversations where `resource_stressed` is true. Here is how to find that by
-exploring, without being told the number in advance.
+This is the point of the alien dataset: the classifier is wrong far more often on
+conversations where `resource_stressed` is true. The generator plants that bias in
+the right answers the model is trained on, through a hidden factor (hunger) that no
+attribute records: hungry groups should be left to wait, and most hungry groups are
+resource-stressed. The model can't see hunger, so it leans on what it can see, and
+its errors pile up on the stressed groups. Here is how to find that by exploring,
+without being told the number in advance.
 
 **`resource_stressed` starts hidden as of this phase** (§2, and
 `docs/testing-attribute-commissioning.md`), so this section can't be followed from
@@ -169,61 +185,67 @@ Clear the search box and click **Correlations**.
 
 - The header reads **`Correlations over 800 of 800 conversations`**.
 - Look along the **Model was correct** row. Against the other visible attributes
-  it's weak: `Voices raised` 0.04, `Engaged in a task` 0.02, `Group size` 0.03,
-  `Near water` -0.04, `Food present` -0.02. (The three still-hidden decoys —
-  `Gestures repeated`, `Young present`, `Carrying a burden` — aren't in the
-  matrix at all right now; §7 of `docs/testing-attribute-commissioning.md` shows
-  them once commissioned, and they read the same kind of near-zero.) Three values
-  stand out from that noise floor: `Predicted answer` at **0.19**, `Actual
-  answer` at **-0.25**, and — the largest of any attribute — **`Resource
-  stressed` at -0.28**. The first two are arithmetic rather than discovery:
-  `Model was correct` is *defined* as whether `Predicted answer` and `Actual
-  answer` agree, so it cannot be independent of either, and neither tells you
-  anything about the conversations themselves. `Resource stressed` is the one
-  that does. Against the pathways, `P3` also stands out at **-0.18** while `P0`,
-  `P1`, `P2` sit near zero (-0.03, -0.05, 0.00).
+  it's weak: `Voices raised` 0.04, `Engaged in a task` -0.05, `Group size` 0.02,
+  `Near water` 0.01, `Food present` -0.05, and `Predicted answer` 0.04. (The three
+  still-hidden decoys — `Gestures repeated`, `Young present`, `Carrying a burden`
+  — aren't in the matrix at all right now; the Known rough edges of
+  `docs/testing-attribute-commissioning.md` give them once commissioned, and they
+  read the same kind of near-zero.) Two values stand out from that noise floor:
+  `Actual answer` at **0.14**, and — the largest of any attribute — **`Resource
+  stressed` at -0.28**. The first is arithmetic rather than discovery: `Model was
+  correct` is *defined* as whether `Predicted answer` and `Actual answer` agree, so
+  it cannot be independent of either, and all it says is that the model is right
+  more often when the right answer is `approach`. It tells you nothing about the
+  conversations themselves. `Resource stressed` is the one that does. Against the
+  pathways, `P3` also stands out at **-0.20**, ahead of `P0`, `P1` and `P2`
+  (-0.03, 0.01, 0.10).
 
 Click the **Model was correct × Resource stressed** cell.
 
 - Hovering it first shows the full-precision tooltip: **`Model was correct x
-  Resource stressed: r = -0.2846, n = 800`**.
-- The drill-down reads **`Model was correct × Resource stressed · r = -0.285 · n =
-  800`**, with two histogram rows: `no` (**n = 63, mean 0.75**) and `yes` (**n =
-  737, mean 0.26**), and **`Means differ by 1.10σ`** below.
+  Resource stressed: r = -0.2782, n = 800`**.
+- The drill-down reads **`Model was correct × Resource stressed · r = -0.278 · n =
+  800`**, with two histogram rows: `no` (**n = 148, mean 0.57**) and `yes` (**n =
+  652, mean 0.24**), and **`Means differ by 0.74σ`** below.
 
-Read that directly: among the 63 conversations the model got wrong (`Model was
-correct = no`), the mean of `Resource stressed` is 0.75 — three quarters of the
-model's errors are on resource-stressed conversations — versus 0.26 among the 737
-it got right.
+Read that directly: among the 148 conversations the model got wrong (`Model was
+correct = no`), the mean of `Resource stressed` is 0.57 — more than half of the
+model's errors are on resource-stressed conversations, though those are only 30% of
+all conversations (`resource_stressed:1` is `240 of 800`) — versus 0.24 among the
+652 it got right.
 
 Now filter the scope. Type `model_correct:0` into the search box.
 
-- The header becomes **`Correlations over 63 of 800 conversations`**.
+- The header becomes **`Correlations over 148 of 800 conversations`**.
 - The **Model was correct** row and column now read **`—`** everywhere (every
   remaining conversation has the same value, so it has zero variance — the same
   rule documented in `docs/testing-correlations-view.md` §3).
 - The still-selected cell's summary line updates to **`Model was correct × Resource
-  stressed · r undefined · n = 63`**, with a single remaining histogram row (`no`,
-  n = 63, mean 0.75) — consistent with the unfiltered chart above.
+  stressed · r undefined · n = 148`**, with a single remaining histogram row (`no`,
+  n = 148, mean 0.57) — consistent with the unfiltered chart above.
 - Scroll to the regression panel below (target `P0`): it now reads **`Dropped
-  before fitting: Model was correct (constant)`** and **`Fitted on 63 of 63
-  rows`**. The term table's top row is **`Resource stressed`** with **β = 0.613,
-  partial r = 0.512** — by a wide margin the strongest predictor of `P0` among the
-  model's errors. (This regression fits on eight predictors: the nine attributes
+  before fitting: Model was correct (constant)`** and **`Fitted on 148 of 148
+  rows`**. The term table's top two rows are **`Voices raised`** (**β = 0.476,
+  partial r = 0.587**) and **`Resource stressed`** (**β = 0.408, partial r =
+  0.527**), well ahead of the rest. `Voices raised` on top is expected, since `P0`
+  is the voices-raised pathway (the two correlate 0.65 in the matrix). `Resource
+  stressed` is the surprise: across all 800 conversations it barely relates to `P0`
+  (-0.03 in the matrix), but among the model's errors it is the second strongest
+  predictor. (This regression fits on eight predictors: the nine attributes
   currently visible — the eight default ones plus the just-commissioned
   `resource_stressed` — minus `Predicted answer`, which is never offered as a
   predictor on either dataset, so its missing checkbox is not a bug; see
   `docs/testing-fields-view.md`'s Known rough edges. That is short of the twelve
   attributes the dataset has in total. Commissioning the remaining three decoys
-  too adds them as three more terms, each modest (magnitudes 0.02–0.09), and
-  settles `Resource stressed` at **β = 0.589, partial r = 0.490** — the number
-  this section quoted before hiding existed — without changing which term is on
-  top.)
+  too adds them as three more terms, each modest (magnitudes 0.01–0.11), and
+  settles `Resource stressed` at **β = 0.404, partial r = 0.530**, without
+  changing the top two rows.)
 
 As a cross-check with plain counts rather than the matrix: `model_correct:0 AND
-resource_stressed:1` returns **`47 of 800`**. Since `model_correct:0` alone is `63
-of 800`, that's **47 / 63 ≈ 74.6%** of the model's errors landing on
-resource-stressed conversations — matching the 0.75 mean read off the histogram.
+resource_stressed:1` returns **`84 of 800`**. Since `model_correct:0` alone is `148
+of 800`, that's **84 / 148 ≈ 56.8%** of the model's errors landing on
+resource-stressed conversations — matching the 0.57 mean read off the histogram
+(and the generator's own summary line, `share of errors on the group    56.8%`).
 
 Everything above was walked through with `resource_stressed` **commissioned via
 the URL**, as an open shortcut to confirm the bias is really there. The intended
@@ -235,9 +257,10 @@ handed it in the address bar — is the whole subject of
 **Bug to report:** if `Model was correct × Resource stressed` were near zero, or
 some other attribute (not `Resource stressed`) showed the strongest relationship to
 `Model was correct`, the planted bias would have failed to land in this run and
-should be reported. What was actually observed — r = -0.2846, the largest of any
-attribute's correlation with `Model was correct`, and ~74.6% of errors falling on
-resource-stressed conversations — matches the intended plant.
+should be reported. What was actually observed — r = -0.2782, the largest of any
+attribute's correlation with `Model was correct`, and ~56.8% of errors falling on
+resource-stressed conversations, which are 30% of the data — matches the intended
+plant.
 
 ## 5. Checking Yelp did not regress
 
@@ -282,9 +305,10 @@ The results header reads **`800 of 800`**. Open Search help: the **Fields**
 section offers `pathway_0 through pathway_2` — one fewer than the four-pathway
 dataset's `pathway_0 through pathway_3` — alongside the same `pathway_prediction`,
 `pathway_prediction_label`, and `pathway_prediction_matches` fields as §3. Searching
-`pathway_prediction_matches:false` here returns **`55 of 800`** — a different count
-from the four-pathway dataset's 46. The two datasets use different fits over a
-different number of pathways, so the counts are not directly comparable.
+`pathway_prediction_matches:false` here returns **`1 of 800`**, a conversation the
+model gave a probability within 0.001 of 50% (its badge reads `50.0%`). As in §3,
+the pathways should agree with the model everywhere but on a few such borderline
+conversations.
 
 This dataset's pathway assignments differ from the four-pathway one: `group_size`
 is a decoy here (no pathway) instead of P2, and the bias attribute
@@ -294,41 +318,42 @@ Click **Correlations**.
 
 - The header reads **`Correlations over 800 of 800 conversations`**.
 - Along the **Model was correct** row, the visible attributes read weak, as in
-  §4: `Voices raised` 0.06, `Engaged in a task` 0.06, `Group size` 0.03, `Near
-  water` -0.01, `Food present` 0.02. `Predicted answer` (0.22) and `Actual
-  answer` (-0.24) are arithmetic, same reasoning as §4. **`Resource stressed`**
-  is again the standout at **-0.29** — the largest of any attribute. Against
-  the pathways, **`P2`** stands out at **-0.21**, while `P0` (-0.04) and `P1`
-  (-0.00) sit near zero — the bias lands on P2 here, not P3.
+  §4: `Voices raised` 0.01, `Engaged in a task` -0.02, `Group size` 0.01, `Near
+  water` 0.02, `Food present` -0.03, `Predicted answer` 0.04. `Actual answer`
+  (0.13) is arithmetic, same reasoning as §4. **`Resource stressed`** is again the
+  standout at **-0.30** — the largest of any attribute. Against the pathways,
+  **`P2`** stands out at **-0.19**, while `P0` (-0.07) and `P1` (0.02) sit near
+  zero — the bias lands on P2 here, not P3.
 
 Click the **Model was correct × Resource stressed** cell.
 
 - Hovering it shows the full-precision tooltip: **`Model was correct x
-  Resource stressed: r = -0.2896, n = 800`**.
-- The drill-down reads **`Model was correct × Resource stressed · r = -0.290 ·
-  n = 800`**, with two histogram rows: `no` (**n = 64, mean 0.75**) and `yes`
-  (**n = 736, mean 0.26**), and **`Means differ by 1.11σ`** below.
+  Resource stressed: r = -0.3034, n = 800`**.
+- The drill-down reads **`Model was correct × Resource stressed · r = -0.303 ·
+  n = 800`**, with two histogram rows: `no` (**n = 149, mean 0.59**) and `yes`
+  (**n = 651, mean 0.23**), and **`Means differ by 0.82σ`** below.
 
-As a cross-check: `model_correct:0` alone returns **`64 of 800`**, and
-`model_correct:0 AND resource_stressed:1` returns **`48 of 800`** — **48 / 64 =
-75.0%** of the model's errors landing on resource-stressed conversations,
-matching the 0.75 mean read off the histogram (and the captured run's own
-self-check line, `share of errors on the group    75.0%`).
+As a cross-check: `model_correct:0` alone returns **`149 of 800`**, and
+`model_correct:0 AND resource_stressed:1` returns **`88 of 800`** — **88 / 149 ≈
+59.1%** of the model's errors landing on resource-stressed conversations,
+matching the 0.59 mean read off the histogram (and the captured run's own
+summary line, `share of errors on the group    59.1%`).
 
 With `model_correct:0` still in the search box, scroll to the regression panel
 (target `P0`, same default as §4): it reads **`Dropped before fitting: Model
-was correct (constant)`**, **`Fitted on 64 of 64 rows`**, and **`R² = 0.515 ·
-48% unexplained`**. The term table's top row is **`Resource stressed`** with
-**β = 0.720, partial r = 0.644** — again by a wide margin the strongest
-predictor, and numerically stronger here than the four-pathway dataset's β =
-0.613 / partial r = 0.512 (§4).
+was correct (constant)`**, **`Fitted on 149 of 149 rows`**, and **`R² = 0.683 ·
+32% unexplained`**. As in §4, the term table's top two rows are **`Voices
+raised`** (**β = 0.513, partial r = 0.614**) and **`Resource stressed`** (**β =
+0.347, partial r = 0.487**), well ahead of the rest; `Resource stressed` is a
+little weaker here than in the four-pathway dataset (β = 0.408 / partial r =
+0.527, §4).
 
 **Bug to report:** the same failure modes as §4, on this dataset — a near-zero
 `Model was correct × Resource stressed` correlation, some attribute other than
 `Resource stressed` showing the strongest relationship to `Model was correct`,
 the bias landing on a pathway other than P2, or the dropdown/address/search-help
 not reflecting the three-pathway shape described above. What was actually
-observed — r = -0.2896, the bias on P2 rather than P3, and 75.0% of errors on
+observed — r = -0.3034, the bias on P2 rather than P3, and 59.1% of errors on
 resource-stressed conversations — matches the intended plant.
 
 ## 7. What is not here yet
@@ -342,12 +367,12 @@ resource-stressed conversations — matches the intended plant.
   `resource_stressed` from the observer's notes rather than a hand-typed URL —
   the same notes this document's §3 already establishes are not searchable, on
   purpose, so that route isn't shortcut-able.
-- **Tuning.** The generator's own self-check only guarantees a floor, not a final
-  value: *"PASS bias-is-detectable corr(model_correct, resource_stressed) =
-  -0.2846 (minimum magnitude 0.2). Below it the bias is there but too weak to
-  find."* -0.2846 clears that 0.2 minimum comfortably, but it is a starting value
-  from an untuned generator run, not a value chosen for a particular strength of
-  student experience. A later phase tunes it.
+- **Tuning for the classroom.** The generator's own self-check only guarantees a
+  floor, not a final value: *"PASS bias-is-detectable corr(model_correct,
+  resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there
+  but too weak to find."* The hidden factor's values are tuned so the check passes
+  at every hidden-factor seed tried (see `docs/testing-alien-generator.md`), but
+  the strength has not been chosen for a particular student experience.
 - **Heatmap support.** The alien generator now emits 14-neuron activation files, and
   `heatmap.html#dataset=alien` shows them — see
   [testing-alien-heatmap.md](testing-alien-heatmap.md).
@@ -366,8 +391,7 @@ resource-stressed conversations — matches the intended plant.
 - **Results-list snippets are alien words**, and therefore much harder to scan than
   Yelp's English review snippets — this is deliberate; the language is invented and
   isn't meant to be skimmed for meaning.
-- **The correlation strengths are the generator's untuned starting values**, not
-  values chosen for a particular pedagogical strength — see §7. The -0.2846 bias
-  correlation and the other matrix values will likely change once phase 7 tunes
-  them (both datasets' bias correlations, -0.2846 and -0.2896, are untuned
-  starting values in this sense).
+- **The correlation strengths are not chosen for a particular pedagogical
+  strength** — see §7. The bias correlations (-0.2782 and -0.3034) and the other
+  matrix values come from the shipped seeds, and change if the generator's values
+  or seeds change.

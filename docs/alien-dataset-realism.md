@@ -55,7 +55,7 @@ Two more consequences followed:
 
 ## No second set of conversations
 
-The current activity shows the model being wrong on test data that differs from its training
+The original activity showed the model being wrong on test data that differed from its training
 data. The rebuilt dataset drops that part. It has one set of conversations, the ones the model
 was trained on, and the story is "what did the model learn, and is it fair?", which is simpler
 to tell. Students still see the model's errors: no model gets every training conversation
