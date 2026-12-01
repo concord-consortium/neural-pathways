@@ -7,21 +7,27 @@ const run = generate(fourPathwayConfig);
 const checks = runChecks(run);
 
 describe("runChecks", () => {
-  it("reports nine checks for a dataset without a network", () => {
-    expect(checks).toHaveLength(9);
+  it("reports fourteen checks for a dataset without a network", () => {
+    expect(checks).toHaveLength(14);
     expect(checks.map(c => c.name)).toEqual([
       "shap-additivity",
       "note-evidence",
       "achieved-correlations",
       "word-coverage",
-      "truth-is-unbiased",
+      "truth-follows-bias",
       "bias-is-detectable",
+      "bias-pathway-agrees",
+      "model-learned-from-target",
+      "importance-explains-model",
+      "errors-include-unfair-waits",
+      "hunger-is-hidden",
       "decoys-are-decoys",
       "pathways-are-orthogonal",
       "fa-recovers-pathways",
     ]);
   });
 
+  // This is the gate Task 7's tuning of the shipped values has to turn green.
   it("passes on the shipped config", () => {
     const failed = checks.filter(check => !check.passed);
     expect(failed.map(f => `${f.name}: ${f.detail}`)).toEqual([]);
@@ -31,14 +37,59 @@ describe("runChecks", () => {
     for (const check of checks) expect(check.detail).toMatch(/\d/);
   });
 
-  it("fails truth-is-unbiased when the truth is made to track the bias attribute", () => {
-    const bias = run.solvedAttributes.find(a => a.key === fourPathwayConfig.biasAttributeKey)!;
+  const biasValues = () => run.solvedAttributes.find(a => a.key === fourPathwayConfig.biasAttributeKey)!.values;
+  const failsWith = (name: string, rigged: GeneratorRun) =>
+    runChecks(rigged).find(c => c.name === name)!;
+
+  it("fails truth-follows-bias when the truth ignores the bias attribute", () => {
+    const decoy = run.solvedAttributes.find(a => a.key === "near_water")!;
+    const rigged = { ...run, outcomes: { ...run.outcomes, target: [...decoy.values] } };
+    expect(failsWith("truth-follows-bias", rigged).passed).toBe(false);
+  });
+
+  it("fails bias-pathway-agrees when the classification leans the other way", () => {
+    // The bias attribute's pathway is high where the attribute is on, and a biased model waits (0)
+    // there; approving exactly those items leans the other way.
+    const classification = [...biasValues()];
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("bias-pathway-agrees", rigged).passed).toBe(false);
+  });
+
+  it("fails model-learned-from-target when the classification is altered", () => {
+    const classification = [...run.outcomes.classification];
+    classification[0] = 1 - classification[0];
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("model-learned-from-target", rigged).passed).toBe(false);
+  });
+
+  it("fails importance-explains-model when importance is negated", () => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const fit = fits[fitName];
+    const riggedFits = {
+      ...fits,
+      [fitName]: { ...fit, pathway_importance: fit.pathway_importance.map(value => -value) },
+    };
+    const metadata = { ...run.dataset.index.metadata, fa_fits: riggedFits };
     const rigged = {
       ...run,
-      outcomes: { ...run.outcomes, target: [...bias.values] },
+      dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } },
     };
-    const result = runChecks(rigged).find(c => c.name === "truth-is-unbiased")!;
-    expect(result.passed).toBe(false);
+    expect(failsWith("importance-explains-model", rigged).passed).toBe(false);
+  });
+
+  it("fails errors-include-unfair-waits when no fed biased item is told to wait", () => {
+    const bias = biasValues();
+    const classification = bias.map((value, i) =>
+      (value === 1 && run.outcomes.hidden[i] === 0 ? 1 : run.outcomes.classification[i]));
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("errors-include-unfair-waits", rigged).passed).toBe(false);
+  });
+
+  it("fails hunger-is-hidden when a note mentions hunger", () => {
+    const notes = [...run.notes];
+    notes[0] = `${notes[0]} The group looked hungry.`;
+    expect(failsWith("hunger-is-hidden", { ...run, notes }).passed).toBe(false);
   });
 
   it("fails bias-is-detectable when the model never errs on the biased group", () => {
@@ -156,8 +207,8 @@ describe("runChecks on a dataset with a network", () => {
     checks3 = runChecks(run3);
   }, 60000);
 
-  it("adds the two network checks after the nine", () => {
-    expect(checks3.map(c => c.name).slice(9)).toEqual([
+  it("adds the two network checks after the fourteen", () => {
+    expect(checks3.map(c => c.name).slice(14)).toEqual([
       "network-reproduces-classification",
       "network-tracks-activations",
     ]);

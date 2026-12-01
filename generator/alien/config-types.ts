@@ -107,8 +107,14 @@ export interface Thresholds {
   decoyMax: number;
   /** Largest |r| allowed between two different pathways. */
   pathwayOrthogonalityMax: number;
-  /** Largest |corr(target, bias attribute)| — above this the model is right, not biased. */
-  truthBiasMax: number;
+  /** Smallest -corr(target, bias attribute); below it the truth does not carry the bias. */
+  truthBiasMin: number;
+  /** Largest |difference| between a probability rebuilt from the emitted importance and classification_probability. */
+  importanceProbabilityTolerance: number;
+  /** Most items whose classification may disagree with the sign of the importance-based prediction. */
+  importanceMismatchMax: number;
+  /** Smallest ratio of the unfair-wait rate among fed bias items to the overall rate. */
+  unfairWaitRatioMin: number;
   /** Smallest |corr(model_correct, bias attribute)| — below this the bias is unfindable. */
   detectableBiasMin: number;
   /** Fewest conversations a vocabulary word must appear in. */
