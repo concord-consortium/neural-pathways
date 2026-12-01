@@ -40,10 +40,11 @@ C = 1 (scikit-learn's default, and what the NNmaker pipeline uses), and the
 per-standard-deviation coefficients taken as importance. Details are under
 "Provenance" at the end.
 
-On the alien datasets, the generator already fits `pathway_importance` against
-`classification`, so the explorer's alien importance is already this note's kind of
-quantity (though fitted without regularization). The alien numbers are generated, not
-learned, so this note is yelp-only.
+On the alien datasets, the generator fits `pathway_importance` against the model's
+probability, `classification_probability`, with the same C = 1 penalty, and ships the
+fit's intercept as `pathway_importance_intercept`. So the explorer's alien importance is
+already this note's kind of quantity: fitted to the model's output, not the truth. The
+alien data is generated, so this note is yelp-only.
 
 ## 1. The two importances
 

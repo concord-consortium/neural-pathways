@@ -11,8 +11,9 @@ and differ in pathway count, vocabulary size, and where `group_size` and
 (P2) and `resource_stressed` sits on P3; in the three-pathway set `group_size`
 becomes a decoy (no pathway) and `resource_stressed` moves to P2. Each dataset
 is written into the project's existing S3 data format: pathway scores, exact
-SHAP word attributions, nine coded attributes, and a deliberately biased model
-prediction. The generator has no UI of its own — everything below is exercised
+SHAP word attributions, nine coded attributes, and the prediction of a model
+fitted to right answers that lean against resource-stressed groups for a reason
+the data never records. The generator has no UI of its own — everything below is exercised
 from the command line and by reading the JSON it writes.
 
 Run it with:
@@ -32,7 +33,7 @@ testing.
 npm run generate:alien
 ```
 
-On this machine this finishes in about 5 seconds, about half of it fitting
+On this machine this finishes in about 3 seconds, under half of it fitting
 alien3's network. Two consecutive runs produce byte-identical `index.json` files
 for both datasets, because the seed and every other input are fixed in
 `generator/alien-config.ts`. The fitted network's weights are the same on every
@@ -106,14 +107,16 @@ attributes
   carrying_burden     decoy    -          -         -        yes     70.0% 30.0%
 
 classification
-  solved sigma_target 0.1052, beta -0.3167 on "resource_stressed"
-  target positive rate            48.3%
-  error rate, resource_stressed=1   20.0% requested -> 19.6% achieved
-  error rate, resource_stressed=0   3.0% requested -> 2.9% achieved
-  overall error rate              7.9%
-  share of errors on the group    74.6%
-  corr(model_correct, bias)       -0.2846
-  corr(target, bias)              0.0120
+  target positive rate            58.3%
+  hungry, resource_stressed=1       69.6%
+  hungry, resource_stressed=0       1.4%
+  model coefficients  P0 2.351  P1 -0.059  P2 -0.051  P3 -0.910  intercept 0.604
+  error rate, resource_stressed=1   35.0%
+  error rate, resource_stressed=0   11.4%
+  overall error rate              18.5%
+  share of errors on the group    56.8%
+  corr(model_correct, bias)       -0.2782
+  corr(target, bias)              -0.4303
 
 activations
   14 neurons, explained variance total 0.900 target -> 0.912 refit
@@ -127,8 +130,13 @@ self-checks
   PASS  note-evidence                     all 800 notes attest all 9 attributes exactly once
   PASS  achieved-correlations             largest gap 0.0038 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 291 conversations (minimum 100)
-  PASS  truth-is-unbiased                 corr(target, resource_stressed) = 0.0120 (limit 0.08). ...
-  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2846 (minimum magnitude 0.2). ...
+  PASS  truth-follows-bias                corr(target, resource_stressed) = -0.4303 (must be at most -0.2). The bias is in the training data: ...
+  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there but too weak to find.
+  PASS  bias-pathway-agrees               pathway 3: corr with target -0.2736, with classification -0.3509 (both must be negative). The model should learn the bias from the pathway.
+  PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is trained on the truth, not tuned to a pattern.
+  PASS  importance-explains-model         largest probability gap 0.0113 (limit 0.05); 2 classifications disagree (limit 5)
+  PASS  errors-include-unfair-waits       fed resource_stressed items are told to wait wrongly at 3.88 times the overall rate (0.315 vs 0.081; minimum 2)
+  PASS  hunger-is-hidden                  0 of 4 outputs mention the hidden factor
   PASS  decoys-are-decoys                 largest decoy correlation 0.0597 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0212 (limit 0.12)
   PASS  fa-recovers-pathways              P0->F0 r 0.994 cos 1.000, P1->F1 r 0.977 cos 0.993, P2->F2 r 0.971 cos 0.993, P3->F3 r 0.959 cos 0.998 (minimums r 0.94, cos 0.97)
@@ -149,26 +157,62 @@ Block by block:
   same matrix judged against a threshold.
 - **Attributes table** — one row per coded attribute. Covered in detail in
   section 3.
-- **Classification block** — the bias mechanics: the solved logistic parameters,
-  the target's positive rate, the model's error rate split by the (hidden) bias
-  attribute, and the two correlations that `truth-is-unbiased` and
-  `bias-is-detectable` judge. Healthy: the "requested -> achieved" pairs are close (here, 20.0% vs 19.6% and 3.0% vs
-  2.9%), and `corr(model_correct, bias)` is clearly non-zero while
-  `corr(target, bias)` is close to zero — the model's mistakes track the hidden
-  attribute even though the ground truth doesn't.
+- **Classification block** — the hidden factor and the model (see "Where the
+  right answers and the model come from" below): the target's positive rate,
+  the share of each bias group that is hungry, the model's coefficients on the
+  raw pathway scores, the model's error rate split by the (hidden) bias
+  attribute, and the two correlations that `bias-is-detectable` and
+  `truth-follows-bias` judge. The error rates are results of the fit, not
+  config. Healthy: the bias pathway's coefficient is clearly negative, the
+  error rate for `resource_stressed=1` is about three times the other (here,
+  35.0% vs 11.4%), and both correlations are clearly negative — the right
+  answers lean against the group, and so do the model's mistakes.
 - **Activations block** — the 14-neuron activation model's summary. Covered in
   detail in section 4.
 - **Network block** (alien3 only) — the fitted network's shape, how many epochs fitting took and
-  what stopped it, the time, and the smallest margin. Healthy: `stopped by the margin`, in two or
-  three seconds. `stopped by the cap` means fitting ran out of epochs;
+  what stopped it, the time, and the smallest margin. Healthy: `stopped by the margin`, in a
+  second or two. `stopped by the cap` means fitting ran out of epochs;
   `network-reproduces-classification` then fails and says to try another `network.seed`.
-- **Self-checks** — nine `PASS`/`FAIL` lines for the four-pathway dataset and eleven for alien3,
+- **Self-checks** — fourteen `PASS`/`FAIL` lines for the four-pathway dataset and sixteen for alien3,
   each with the measured value it was judged on. Healthy: all of them read `PASS`. Any `FAIL` also
   prints exit code 1 from `npm run generate:alien`. Section 5 covers each check.
 
 A bug is any block whose numbers don't match the description above — e.g. a
 variance split that's badly off, a pathway correlation far from 0, or a
 self-check failing on a config nobody touched.
+
+### Where the right answers and the model come from
+
+`solveOutcomes` (`generator/alien/outcomes.ts`) first draws a hidden factor,
+`hungry`, for each conversation: 1 with probability `hiddenFactor.rateWhenBiasOn`
+where `resource_stressed` is 1, and `hiddenFactor.rateWhenBiasOff` where it is 0.
+Then the right answer is
+
+```
+target = 1 if P0 − effect × hungry + targetOffset + targetNoiseSd × ε > 0, else 0
+```
+
+where `P0` is the truth pathway's score and `ε` is standard normal. The bias
+attribute itself never enters it. The values (`HUNGER`, `TARGET_OFFSET` and
+`TARGET_NOISE_SD` in `generator/alien-config.ts`, shared by both datasets, with a
+comment explaining them) are rates 0.65 and 0.02, effect 2, offset 0.45 and
+noise 0.05.
+
+The model is a logistic regression of `target` on the pathway scores, with an
+L2 penalty at C = 1 as in scikit-learn and the NNmaker pipeline. Its probability
+is `classification_probability`, and `classification` is "approach" where that
+probability is at least 0.5. It never sees `hungry`, so it leans on the pathway
+that tracks `resource_stressed`. Emit then fits `pathway_importance` to
+`classification_probability` with the same penalty, and writes the fit's
+intercept as `pathway_importance_intercept`.
+
+`hungry` is drawn from its own random stream, seeded by `hiddenFactor.seed`, so
+it doesn't disturb the main stream. Changing `hiddenFactor.seed` changes only who
+is hungry and what follows from it: the right answers, the model, its errors,
+the importance, and alien3's network, which is fitted to the model's
+classification. The conversations, attributes, notes, activations and
+factor-analysis numbers stay exactly as in the summary above. `hungry` is never
+written to the dataset; the run summary prints it only to show the rates.
 
 ### The three-pathway summary
 
@@ -195,13 +239,13 @@ with the two network checks:
 
 ```
 network
-  30 -> 10 -> 8 -> 6 -> 2, stopped by the margin after 1500 epochs in 2.3 s
-  smallest margin 0.156
+  30 -> 10 -> 8 -> 6 -> 2, stopped by the margin after 800 epochs in 1.3 s
+  smallest margin 0.153
 
 self-checks
   ...
-  PASS  network-reproduces-classification all 800 conversations, smallest margin 0.156 (minimum 0.1)
-  PASS  network-tracks-activations        weakest unit tracks neuron 10 at r 0.869 (minimum 0.85)
+  PASS  network-reproduces-classification all 800 conversations, smallest margin 0.153 (minimum 0.1)
+  PASS  network-tracks-activations        weakest unit tracks neuron 12 at r 0.872 (minimum 0.85)
 ```
 
 ## 3. Requested versus achieved
@@ -322,47 +366,102 @@ bigger vocabulary shares the same word budget and the rarest word gets rarer.
 Lowering `thresholds.minWordOccurrences` only moves the bar the check is judged
 against; it doesn't make any word actually more common.
 
-### truth-is-unbiased
+### truth-follows-bias
 
 Measures `corr(target, resource_stressed)` — the correlation between the
-ground-truth label and the hidden bias attribute. **A failure here means the
-truth has started tracking resource condition, and the model would then be
-correct rather than biased** — the whole point of this dataset is a model that
-is *wrong* in a way correlated with a hidden attribute, not one that has simply
-learned a real signal. There is no config field that directly wires the bias
-attribute into the truth: `targetAt` in `generator/alien/outcomes.ts` computes
-`target` from `truthScore` (the `truthPathway` column) plus independent noise
-only — `biasValues` never appears in it — and `config-validation.ts`'s
-`checkBias` already refuses a config where the bias attribute's `pathway`
-equals `truthPathway`. So a real failure here almost always traces back to
-`pathways-are-orthogonal` breaking first: if the bias
-attribute's own pathway becomes correlated with `truthPathway` through the
-vocabulary weights, that correlation leaks into `corr(target, bias)` even
-though nothing in `solveOutcomes` intended it to. Look at the
-`pathways-are-orthogonal` subsection below before assuming this check has its
-own separate fix.
+right answers and the hidden bias attribute — and passes when it is at most
+`-thresholds.truthBiasMin` (−0.2). **A failure here means the right answers no
+longer lean against stressed groups**, so nothing in the training data gives the
+fitted model a reason to lean against them either, and the bias looks added by
+hand again. The bias attribute never enters `target` (see "Where the right
+answers and the model come from" in section 2), so the lean comes only through
+`hungry`: widen the gap between `hiddenFactor.rateWhenBiasOn` and
+`rateWhenBiasOff`, or raise `hiddenFactor.effect`. `config-validation.ts`'s
+`checkBias` already refuses a config where `rateWhenBiasOn` doesn't exceed
+`rateWhenBiasOff`, where either rate isn't strictly between 0 and 1, where
+`effect` isn't positive, where `targetNoiseSd` is negative, or where the bias
+attribute's `pathway` equals `truthPathway`.
 
 ### bias-is-detectable
 
 Measures `corr(model_correct, resource_stressed)`. **A failure here means the
 bias is real but too weak to find** — a downstream analysis correlating model
-correctness against attributes wouldn't turn it up. `modelCorrect` comes from
-`classification`, and `solveOutcomes` (`generator/alien/outcomes.ts`) solves
-`classification` by bisecting `beta` until the error rate among
-`resource_stressed = 1` conversations matches `errorRateWhenBiasOn`; separately,
-it bisects `sigma` — which shapes `target`, the ground truth, not
-`classification` — until the error rate among `resource_stressed = 0`
-conversations matches `errorRateWhenBiasOff`. The gap between those two requested
-error rates is what drives `model_correct` to differ by group, which is what
-creates the correlation with `resource_stressed` in the first place —
-`config-validation.ts`'s `checkBias` even rejects a config where
-`errorRateWhenBiasOn` doesn't exceed `errorRateWhenBiasOff`, "or there is no
-bias." So the fix is to widen that gap (raise `errorRateWhenBiasOn`, lower
-`errorRateWhenBiasOff`, or both). **`logitScale` is not a fix**: it only
-rescales `classificationProbability`'s logit in `solveOutcomes` — its own doc
-comment in `generator/alien/config-types.ts` says it is "Purely cosmetic ... 
-cannot move the 0.5 decision boundary or any error rate," and `classification`
-itself never reads it at all.
+correctness against attributes wouldn't turn it up. The error rates by group
+are results of the fit, so no config field sets them directly, and this
+correlation grows with the gap between them. Three things widen the gap:
+
+- `rateWhenBiasOn` nearer 0.5 makes hunger harder to guess from the group, so
+  the model gets more stressed groups wrong. It also weakens
+  `truth-follows-bias`, so the two trade against each other.
+- A larger `effect` makes hungry groups clearly "wait", so the model's leniency
+  to the hungry groups it can't recognize is always wrong.
+- A smaller `targetNoiseSd` lowers the other groups' error rate, since fewer of
+  their errors come from noise.
+
+This is the bias check most likely to fail at another seed. The shipped values
+pass at each of hidden-factor seeds 1 to 20, with `corr(model_correct,
+resource_stressed)` from −0.217 to −0.313 in the four-pathway set and −0.230 to
+−0.393 in the three-pathway set. Check any change at several `hiddenFactor.seed`
+values, not only the shipped one.
+
+### bias-pathway-agrees
+
+Measures the bias pathway's correlation (P3 in the four-pathway set, P2 in the
+three-pathway set) with `target` and with `classification`, and passes when both
+are negative. **A failure means the pathway's link to the right answers and its
+link to the model point different ways** — the contradiction a hand-written
+model shows, which [alien-dataset-realism.md](alien-dataset-realism.md)
+describes. Since the model is fitted to `target`, the two normally agree; a
+failure usually means the lean through `hungry` is too weak to reach the
+pathway. Strengthen it as under `truth-follows-bias`, and check that
+`resource_stressed`'s `targetR` hasn't dropped.
+
+### model-learned-from-target
+
+Refits a logistic regression of `target` on the pathway scores, with the same
+penalty (C = 1), and counts the conversations where its answer differs from
+`classification`. It must be 0, and it also fails if the refit doesn't converge.
+**A failure means something other than a fit to the right answers decides
+`classification`** — a hand-written model, which this check guards against.
+Changing the config alone shouldn't make it fail; look for a change in
+`solveOutcomes` or in `logisticRegression` (`src/core/math/regression.ts`).
+
+### importance-explains-model
+
+Rebuilds each conversation's probability the way the app does, from the emitted
+`pathway_importance` and `pathway_importance_intercept` (the intercept plus each
+raw score times its importance), and compares it with
+`classification_probability`. It passes when the largest gap is at most
+`importanceProbabilityTolerance` (0.05) and at most `importanceMismatchMax` (5)
+conversations land on the other side of 0.5 from `classification`, and it fails
+if the intercept is missing. Importance is fitted to
+`classification_probability`, so it recovers nearly the model's weights, but the
+penalty shrinks them slightly and a conversation within about 0.01 of 0.5 can
+flip: 2 do in the four-pathway set and 1 in the three-pathway set. The comment on
+`importanceMismatchMax` in `generator/alien/config-common.ts` explains the
+limit. **A large probability gap means emit's importance no longer describes
+the model**: look at the importance fit in `buildDataset`
+(`generator/alien/emit.ts`).
+
+### errors-include-unfair-waits
+
+Among stressed conversations that aren't hungry, measures the share the model
+wrongly tells to wait (right answer "approach", classification "wait"), and
+divides it by the same share over all conversations. It passes when the ratio is
+at least `unfairWaitRatioMin` (2); the shipped data gives 3.88 (four-pathway)
+and 4.29 (three-pathway). **A failure means the model's errors no longer include
+the unfair ones** — fed stressed groups told to wait — which is what makes the
+bias unfair to individuals. Those errors come from the model's lean against the
+bias pathway, so the remedies under `truth-follows-bias` apply.
+
+### hunger-is-hidden
+
+Searches the four outputs — the index (with its attribute definitions and
+metadata), the notes, the SHAP buckets and the activation buckets — for
+"hunger", "hungry" or `hiddenFactor.key`. **A failure means the hidden factor
+leaked where a student could find it**, and could find it before finding
+resource stress. The run summary's `hungry` lines are fine: the summary isn't
+written to the dataset.
 
 ### decoys-are-decoys
 
@@ -379,7 +478,7 @@ Measures the largest off-diagonal `|r|` in the pathway x pathway correlation
 matrix (section 2). **A failure here means the vocabulary weights have drifted
 into correlated columns** — most likely a word ended up with non-zero weight in
 more than one pathway, or the per-pathway weight sets lost their symmetric
-(positive/negative) balance. This quietly undermines both bias checks above:
+(positive/negative) balance. This quietly undermines the bias checks above:
 if the pathways aren't independent, `resource_stressed`'s correlation with the
 truth or the model's correctness can no longer be attributed cleanly to
 `resource_stressed` itself. `generator/alien/config-validation.ts` is supposed to
@@ -412,7 +511,9 @@ a different starting point usually settles within the cap.
 
 Correlates each tracking unit with the authored neuron it follows. A failure means a unit doesn't
 follow its neuron closely enough, so its edges and gauges could contradict the loading bars. Try
-another `network.seed`, or a larger `activationWeight`.
+another `network.seed`, or a larger `activationWeight`. Like `fa-recovers-pathways`, it can fail
+at another main seed (section 7): with `threePathwayConfig`'s `seed` at 777, neuron 8 tracks at
+r 0.833 on this machine.
 
 ## 6. Changing a parameter and confirming it took
 
@@ -434,7 +535,7 @@ achieved 0.652` to:
 ```
 
 — the achieved column tracks the new request, the ceiling is unchanged (it only
-depends on the value shares, not `targetR`), and all nine four-pathway self-checks still
+depends on the value shares, not `targetR`), and all fourteen four-pathway self-checks still
 print `PASS` (the activations block is untouched too — it's built from the
 pathway scores, not the attributes, so its numbers match section 2 exactly).
 Now put it back: change `targetR` back to `0.65` and rerun
@@ -480,8 +581,13 @@ self-checks
   PASS  note-evidence                     all 800 notes attest all 9 attributes exactly once
   PASS  achieved-correlations             largest gap 0.0016 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 302 conversations (minimum 100)
-  PASS  truth-is-unbiased                 corr(target, resource_stressed) = 0.0066 (limit 0.08). ...
-  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2846 (minimum magnitude 0.2). ...
+  PASS  truth-follows-bias                corr(target, resource_stressed) = -0.3478 (must be at most -0.2). ...
+  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.3544 (minimum magnitude 0.2). ...
+  PASS  bias-pathway-agrees               pathway 3: corr with target -0.2534, with classification -0.3380 (both must be negative). ...
+  PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). ...
+  PASS  importance-explains-model         largest probability gap 0.0099 (limit 0.05); 1 classifications disagree (limit 5)
+  PASS  errors-include-unfair-waits       fed resource_stressed items are told to wait wrongly at 4.28 times the overall rate (0.364 vs 0.085; minimum 2)
+  PASS  hunger-is-hidden                  0 of 4 outputs mention the hidden factor
   PASS  decoys-are-decoys                 largest decoy correlation 0.0783 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0722 (limit 0.12)
   FAIL  fa-recovers-pathways              P1 came back as factor 2, not in the authored order; P1 scores r 0.807 < 0.94; P1 loadings cos 0.917 < 0.97; P2 came back as factor 3, not in the authored order; P2 scores r 0.894 < 0.94; P2 loadings cos 0.956 < 0.97; P3 came back as factor 1, not in the authored order; P3 scores r 0.862 < 0.94; P3 loadings cos 0.736 < 0.97. Recovered: P0->F0 r 0.994 cos 0.999, P1->F2 r 0.807 cos 0.917, P2->F3 r 0.894 cos 0.956, P3->F1 r 0.862 cos 0.736
@@ -489,8 +595,8 @@ self-checks
 
 Every number moved — the variance split is off by a point or two instead of
 exact, the pathway correlations are larger (though still well inside the 0.12
-orthogonality limit), the rarest word count changed from 291 to 302 — and eight
-of the nine four-pathway checks still pass, same as at the shipped seed. **The ninth,
+orthogonality limit), the rarest word count changed from 291 to 302 — and thirteen
+of the fourteen four-pathway checks still pass, same as at the shipped seed. **The fourteenth,
 `fa-recovers-pathways`, fails here**: only `P0` comes back as its own factor in
 authored order — `P1`, `P2` and `P3` come back permuted (as `F2`, `F3` and `F1`)
 with every score correlation and loading cosine below the 0.94/0.97 thresholds
@@ -498,9 +604,16 @@ with every score correlation and loading cosine below the 0.94/0.97 thresholds
 therefore exits 1 at this seed. Read together with section 4: the shipped seed
 20260803 clears factor-analysis recovery comfortably (r 0.96–0.99), but that
 margin is not guaranteed at an arbitrary seed — `seed: 42` is a genuine
-counterexample, not a flaky test. The other eight checks have wider margins, but
+counterexample, not a flaky test. The other thirteen checks have wider margins, but
 they are not guaranteed at every seed either; a reseed can occasionally fail one.
+For example, setting `threePathwayConfig`'s `seed` to 777 fails
+`network-tracks-activations` (neuron 8 at r 0.833 on this machine, against 0.85).
 This is worth keeping in mind, not something to "fix" by editing the config.
+
+Changing `HUNGER`'s `seed` (the hidden factor's, shared by both datasets) instead
+of the main seed redraws only who is hungry: the classification blocks, the bias
+checks and alien3's network move, and everything else matches section 2 exactly.
+The shipped values pass every check at hidden-factor seeds 1 to 20.
 
 Put the seed back: change `fourPathwayConfig`'s `seed` back to `20260803` and rerun
 `npm run generate:alien` to confirm you're back to the section 2 numbers, then
@@ -567,7 +680,7 @@ Delete the line you added and confirm `git diff generator/alien-config.ts` is
 empty.
 
 **After both exercises**, run `npm run generate:alien` once more and confirm it
-prints twenty `PASS` lines, nine for the four-pathway dataset and eleven for alien3,
+prints thirty `PASS` lines, fourteen for the four-pathway dataset and sixteen for alien3,
 and exits 0. The config is back to what ships.
 
 ## 9. Inspecting the output files
@@ -583,7 +696,8 @@ shap
 ```
 
 `index.json` holds all 800 reviews plus metadata (attribute definitions, the
-`alien-fa-4` fit's variance and importance figures). `shap/alien-fa-4/` holds
+`alien-fa-4` fit's variance and importance figures, and the importance fit's
+intercept). `shap/alien-fa-4/` holds
 one JSON file per two-hex-character bucket of the conversation id — 249 bucket
 files on this run, since only 249 of the 256 possible two-hex prefixes are hit
 across 800 ids. `activations/` holds the raw 14-neuron activation buckets in the
@@ -664,10 +778,12 @@ isn't deterministic.
   `TemplateNoteRenderer`, which stitches together fixed fragments from
   `generator/alien/config-common.ts`. The seam exists for an LLM-backed renderer that
   reads a content-addressed cache; that renderer is not built.
-- **Parameters are starting values, not tuned ones.** The variance split,
-  `targetR`s, error rates, and so on in `generator/alien-config.ts` are what the
-  generator was built and validated against — tuning them for pedagogical
-  effect is phase 7's job, not this one's.
+- **Most parameters are starting values, not tuned ones.** The variance split,
+  `targetR`s, and so on in `generator/alien-config.ts` are what the generator
+  was built and validated against — tuning them for pedagogical effect is
+  phase 7's job, not this one's. Only the hidden factor's values are tuned, so
+  the bias checks pass at every hidden-factor seed tried, not only the shipped
+  one.
 
 ---
 

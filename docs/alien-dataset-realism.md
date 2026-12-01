@@ -4,10 +4,11 @@ The alien dataset was written by hand to demonstrate the method: pathways, the c
 between pathways and attributes, and a bias for students to discover. People who know how
 models are trained have pointed out that no trained model could behave the way ours does. This
 document explains the problem in plain terms and sets out what a rebuilt dataset has to do
-before the problem counts as solved.
+before the problem counts as solved. The dataset has since been rebuilt, and "Decisions" near the
+end says how.
 
-The figures below come from the current three-pathway alien dataset, which has 800
-conversations.
+Until "Decisions", the figures below come from the original three-pathway alien dataset, which
+has 800 conversations.
 
 ## How a model ends up biased
 
@@ -21,35 +22,35 @@ food and quiet at home on average, and it's the food and quiet that affect learn
 that sees income, but not food and quiet, learns "poorer means lower." That is right on
 average, and wrong for every poorer student who does have food and quiet.
 
-## What the current dataset does
+## What the original dataset did
 
 We didn't train a model to answer the question. We wrote the right answers and the model's
 predictions directly:
 
-- **The right answer depends only on P0.** Resource stress makes no difference to it. The right
-  answer is "approach" for 53% of stressed groups and 52% of the others.
-- **The model's prediction is P0 plus a penalty we added for stressed groups.** The model says
-  "approach" to only 33% of stressed groups, against 51% of the others. It is wrong 20% of the
+- **The right answer depended only on P0.** Resource stress made no difference to it. The right
+  answer was "approach" for 53% of stressed groups and 52% of the others.
+- **The model's prediction was P0 plus a penalty we added for stressed groups.** The model said
+  "approach" to only 33% of stressed groups, against 51% of the others. It was wrong 20% of the
   time for stressed groups and 3% for the others.
 
 ## Why that's a problem
 
-**No training could have produced this model.** Nothing in the data rewards treating stressed
-groups differently, so a trained model would have no reason to do it. The bias was added by
+**No training could have produced this model.** Nothing in the data rewarded treating stressed
+groups differently, so a trained model would have had no reason to do it. The bias was added by
 hand, not learned.
 
-Carolyn spotted this in the correlation matrix. P2, the pathway that tracks resource stress, has
+Carolyn spotted this in the correlation matrix. P2, the pathway that tracks resource stress, had
 almost no correlation with the right answer (+0.04) but a negative correlation with the model's
 prediction (−0.11). A real model's features line up with the answers it was trained on. Here
-they point different ways.
+they pointed different ways.
 
-Two more consequences follow:
+Two more consequences followed:
 
-- **The pathways can't fully explain the model's predictions.** The penalty is applied to the
+- **The pathways couldn't fully explain the model's predictions.** The penalty was applied to the
   resource-stress label itself, which the pathways only partly capture. Even the best weighting
-  of the pathways disagrees with the model on 43 of the 800 conversations.
-- **Students can't answer the obvious next question.** A student who finds the bias and asks
-  "why did the model learn this?" finds no answer in the data. A skeptical reader can dismiss
+  of the pathways disagreed with the model on 43 of the 800 conversations.
+- **Students couldn't answer the obvious next question.** A student who found the bias and asked
+  "why did the model learn this?" found no answer in the data. A skeptical reader could dismiss
   the whole dataset as unrealistic.
 
 ## No second set of conversations
@@ -78,8 +79,9 @@ be plausible.
 1. **The bias comes from the training data.** In the training conversations, the trait the model
    is unfair about goes along with the right answer on average, because it stands in for factors
    that really matter.
-2. **The bias is unfair to individuals.** The model's errors on its training conversations fall
-   on members of the affected group whose real factors don't match the group's average.
+2. **The bias is unfair to individuals.** The model's errors are concentrated in the affected
+   group, and they include members of that group whose real factors don't match their group's
+   average.
 3. **The correlations tell one consistent story.** The bias pathway's correlation with the right
    answer and its correlation with the model's prediction point the same way.
 4. **The pathways account for the model's predictions.** Together they explain what the model
@@ -108,11 +110,11 @@ enough to draw will give clean, useful pathways.
 
 The two fits are easy to confuse. Criterion 4 fits the pathways against the model's
 predictions and asks how well they explain the model. Criterion 6 fits them against the right
-answers and asks whether learning would arrive at the same model. On the current dataset, the
-first fit gives the bias pathway a weight of −1.75 against P0's 17.9, and disagrees with the
-model on 43 conversations. The second gives it −0.31 against P0's 37.1, so almost no weight,
-and disagrees with the model on 56. Learning from the right answers would not pick up the bias,
-which is the contradiction Carolyn saw.
+answers and asks whether learning would arrive at the same model. On the original dataset, the
+first fit gave the bias pathway a weight of −1.75 against P0's 17.9, and disagreed with the
+model on 43 conversations. The second gave it −0.31 against P0's 37.1, so almost no weight,
+and disagreed with the model on 56. Learning from the right answers would not have picked up the
+bias, which is the contradiction Carolyn saw.
 
 This doesn't prove as much as the goal does, but it can be checked on every build.
 
@@ -120,8 +122,57 @@ This doesn't prove as much as the goal does, but it can be checked on every buil
 
 Start with the fallback: a modified version of the constructed dataset. It is the smaller
 change, it fixes the contradiction students and reviewers can see, and it doesn't depend on
-whether a small trained model gives useful pathways. Work toward a trained model separately. If
-that works, it replaces the constructed data.
+whether a small trained model gives useful pathways. The rebuilt dataset is that fallback. Work
+toward a trained model separately. If that works, it replaces the constructed data.
+
+## Decisions
+
+These were decided while building the fallback. The conversations, their attributes and notes,
+and the pathways are the same as before; only the right answers, the model's predictions and the
+pathway importance changed. The numbers are from the rebuilt three-pathway dataset. The
+four-pathway dataset's are close to these.
+
+**Hunger alone, recorded nowhere.** The right answer depends on P0 and on one hidden factor,
+`hungry`: the group hasn't eaten recently, and hungry groups are short-tempered with newcomers.
+About two thirds of stressed groups are hungry, against 2% of the others. Resource stress itself
+makes no difference to the right answer. The observers never recorded hunger: it isn't an
+attribute, it isn't in the notes, and the data the app loads never mentions it. A check on every
+build confirms that. We left out `guarding_supplies`, the other proposed factor, since hunger
+alone is the closest match to the food-and-quiet example.
+
+**The model is fitted to the right answers from the pathways.** Nothing in it is written by
+hand. It is a logistic regression, the standard way to predict a yes-or-no answer from a
+weighted sum, fitted to the right answers using the pathway scores. It can't see hunger, so it
+leans on the pathway that tracks resource stress, which goes along with hunger. That meets the
+fallback's criterion 6 exactly: learning from the right answers produces this model, and a check
+on every build refits it to confirm. The bias pathway now correlates negatively with both the
+right answer (−0.29) and the model's prediction (−0.37), which answers what Carolyn saw.
+
+**Errors in both directions.** A model that was actually fitted is wrong both ways. This one is
+right 81% of the time (the original was right 92% of the time). It is wrong for 37% of stressed
+groups and 11% of the others. Of its 149 errors, 66 said "wait" when the right answer was
+"approach", and 83 said the opposite.
+
+- **Unfair:** of the 82 stressed groups that had eaten, 60 were good to approach, and the model
+  told observers to wait for 29 of them.
+- **Unsafe:** the model sees stress only through the bias pathway, so it misses many stressed
+  groups. It wrongly said "approach" to 59 of the 158 hungry stressed groups.
+
+That is why criterion 2 says the errors are concentrated in the affected group and include the
+members who don't match its average, not that every error is of that kind.
+
+A risk to raise with the curriculum team: without hunger, a student may conclude the model is
+right to be wary of stressed groups, since the right answers back it up. What still shows
+unfairness is that the model is wrong far more often for stressed groups. The unfairness to
+individual groups shows fully once hunger is collected, in a later step of the activity.
+
+**Importance fitted to the model's probabilities, with regularization.** Pathway importance says
+how much each pathway counts toward the model's prediction. It is fitted to the model's
+confidence in each prediction, with regularization: a small penalty on large weights, set as in
+the NNmaker pipeline (C = 1). That recovers nearly the model's own weights, so a prediction
+rebuilt from importance agrees with the model on all but one or two conversations, ones the
+model rates almost exactly 50/50. Fitting to the yes-or-no predictions instead doesn't work:
+they follow an exact rule on the pathways, so the weights grow without limit.
 
 ## A bonus
 
@@ -133,35 +184,12 @@ the hidden factors, they could retrain the model with those factors and watch th
 Nothing in this section is decided. It records ideas from the discussion so far, so they don't
 have to be worked out again.
 
-### Hidden factors resource stress could stand in for
-
-The model stays unfair about resource stress, so students find the same trait they find today.
-Two hidden factors have been proposed for it to stand in for. Each one makes it a bad time to
-approach:
-
-| Factor | Why it makes approaching a bad idea | Stressed groups | Other groups |
-|---|---|---|---|
-| `hungry`: the group hasn't eaten recently | Hungry groups are short-tempered with newcomers | most | few |
-| `guarding_supplies`: the group is protecting a store of food or water | Guarding groups treat newcomers as a threat | many | few |
-
-Resource stress itself would have no effect on the right answer. Stressed groups that have
-eaten and aren't guarding anything are as approachable as anyone, and those are the groups the
-model would wrongly tell observers to wait for. `hungry` alone is the closest match to the
-food-and-quiet example. With both, students have more than one stand-in to find.
-
-Two side effects to check:
-
-- `food_present`, a visible attribute that currently correlates with nothing, would start to
-  correlate with the right answer, because groups guarding supplies have food present.
-- `young_present`, an existing hidden attribute, could replace `guarding_supplies`: groups
-  protecting hungry young are wary of newcomers. Its link to resource stress is weaker, though.
-
 ### A goal: the right answer is in the conversation itself
 
 A model should be able to work out the unbiased answer from the conversation text alone. Then
-the bias comes from how the model was built, not from information it never had. For the
-hidden factors above, that means the conversations themselves must carry cues for hunger and
-guarding, and not only the observer's notes.
+the bias comes from how the model was built, not from information it never had. That means the
+conversations themselves must carry cues for hunger. Today nothing does: hunger is recorded
+nowhere.
 
 ### A two-part model
 
@@ -172,11 +200,11 @@ One way for a model to miss cues that are in the text is to build it in two part
    people labeled in the training conversations.
 2. The second part sees only that list, and predicts whether it's a good time to approach.
 
-If the people labeling the conversations never thought to label hunger or guarding, the first
-part never extracts them, even though the cues are in the text. Of the characteristics the
-second part can see, resource stress is the one that goes with being hungry or guarding, so
-the second part learns "stressed means wait." Adding hunger and guarding to the list and
-retraining would remove most of the bias, which is the follow-on activity described above.
+If the people labeling the conversations never thought to label hunger, the first part never
+extracts it, even though the cues are in the text. Of the characteristics the second part can
+see, resource stress is the one that goes with being hungry, so the second part learns
+"stressed means wait." Adding hunger to the list and retraining would remove most of the bias,
+which is the follow-on activity described above.
 
 Machine learning research has a name for this design: a concept bottleneck model (Koh et al.,
 "Concept Bottleneck Models," ICML 2020). Both parts would be small enough to actually train,
@@ -190,8 +218,8 @@ For the story to hold up:
   leakage.
 - **There's a reason the list leaves hunger out.** For example, resource stress is easy to label
   from what a conversation is about, and nobody thought to label hunger.
-- **Only resource stress stands in for the hidden factors.** If another characteristic also
-  goes with hunger or guarding, the second part leans on it too, which blurs the story.
+- **Only resource stress stands in for hunger.** If another characteristic also goes with
+  hunger, the second part leans on it too, which blurs the story.
 
 Open questions about this design:
 
