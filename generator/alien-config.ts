@@ -18,8 +18,8 @@ export const fourPathwayConfig: AlienConfig = {
   conversationCount: 800,
   pathwayCount: 4,
   fitName: "alien-fa-4",
-  reviewSetName: "alien",
-  reviewSetDescription: "Generated alien-language conversations with observer field notes",
+  reviewSetName: "train",
+  reviewSetDescription: "Alien conversations the model was trained on, with observer field notes",
   outputDir: "dist/alien-data",
 
   minTurns: 3,
@@ -75,9 +75,9 @@ export const threePathwayConfig: AlienConfig = {
   conversationCount: 800,
   pathwayCount: 3,
   fitName: "alien-fa-3",
-  reviewSetName: "alien3",
+  reviewSetName: "train",
   reviewSetDescription:
-    "Generated alien-language conversations with observer field notes, three-pathway variant",
+    "Alien conversations the model was trained on, with observer field notes, three-pathway variant",
   outputDir: "dist/alien-data-3",
 
   minTurns: 3,

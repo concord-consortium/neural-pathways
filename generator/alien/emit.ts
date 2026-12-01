@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
-import { logisticRegression } from "../../src/core/math/regression";
+import { logisticRegression, STANDARD_L2_C } from "../../src/core/math/regression";
 import { AttributeDefinition } from "../../src/core/types/attributes";
 import { S3Index, S3Item, S3ShapItem } from "../../src/core/types/s3-data";
 import { Activations } from "./activations";
@@ -166,16 +166,20 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
     };
   });
 
-  // Signed log-odds per standard deviation of each pathway, exactly as the real
-  // fits report it, fit on the classification the model actually produced.
-  const importance = logisticRegression(corpus.scores, outcomes.classification);
+  // Signed log-odds per standard deviation of each pathway, as the real fits
+  // report it, fit to the model's own probabilities with the standard penalty.
+  // The classification is an exact rule on the scores, so fitting it directly
+  // would be separable and never converge.
+  const importance = logisticRegression(
+    corpus.scores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+  );
   if (!importance) {
-    throw new Error("pathway_importance: the logistic fit failed; check the classification split");
+    throw new Error("pathway_importance: the logistic fit failed; check the classification probabilities");
   }
   if (!importance.converged) {
     throw new Error(
       "pathway_importance: the logistic fit did not converge within its iteration cap; check "
-      + "whether classification has become separable in the pathway scores",
+      + "the classification probabilities and the penalty",
     );
   }
 
@@ -213,6 +217,7 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
           scaler_mean: activations.scalerMean,
           scaler_scale: activations.scalerScale,
           pathway_importance: importance.terms.map(term => term.coefficient),
+          pathway_importance_intercept: importance.intercept,
           pathway_score_min: corpus.scores[0].map((_, p) =>
             corpus.scores.reduce((min, row) => Math.min(min, row[p]), Infinity)),
           pathway_score_max: corpus.scores[0].map((_, p) =>

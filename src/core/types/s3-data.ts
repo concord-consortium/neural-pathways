@@ -35,6 +35,11 @@ export interface S3FaFit {
   explained_variance_total?: number;
   explained_variance_per_pathway: number[];
   pathway_importance: number[];
+  /**
+   * The importance fit's intercept, on the same standardized scale as
+   * `pathway_importance`. Present on generated datasets only.
+   */
+  pathway_importance_intercept?: number;
   loadings?: number[][];       // n_pathways x neuron_count
   noise_variance?: number[];   // neuron_count
   scaler_mean?: number[];      // neuron_count

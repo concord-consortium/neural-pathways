@@ -12,6 +12,7 @@ import { solveOutcomes } from "./outcomes";
 import { TemplateNoteRenderer, renderNotes } from "./notes";
 import { buildDataset, conversationId, conversationText, wordScoreMax, writeDataset } from "./emit";
 import { buildActivations } from "./activations";
+import { logisticRegression, STANDARD_L2_C } from "../../src/core/math/regression";
 
 const config = { ...fourPathwayConfig, conversationCount: 200 };
 const corpus = buildCorpus(config, createRng(config.seed));
@@ -50,6 +51,21 @@ describe("buildDataset", () => {
     expect(fit.scaler_mean).toHaveLength(14);
     expect(fit.scaler_scale).toHaveLength(14);
     expect(fit.explained_variance_total).toBeCloseTo(0.9, 8);
+  });
+
+  it("fits importance against the model's probabilities", () => {
+    const fit = dataset.index.metadata.fa_fits[config.fitName];
+    const expected = logisticRegression(
+      corpus.scores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    )!;
+    expect(fit.pathway_importance).toEqual(expected.terms.map(term => term.coefficient));
+    expect(fit.pathway_importance_intercept).toBe(expected.intercept);
+  });
+
+  it("labels the conversations as training data", () => {
+    const fit = dataset.index.metadata.fa_fits[config.fitName];
+    expect(fit.source_split).toBe("train");
+    expect(Object.keys(dataset.index.metadata.review_sets!)).toEqual(["train"]);
   });
 
   it("sets pathway score bounds to the corpus column extremes", () => {
