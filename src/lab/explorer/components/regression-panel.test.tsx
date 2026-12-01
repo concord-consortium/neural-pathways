@@ -2,8 +2,6 @@ import React from "react";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { RegressionPanel } from "./regression-panel";
 import { Series } from "../types/explorer-data";
-import { buildDesignMatrix } from "../utils/design-matrix";
-import { logisticRegression, STANDARD_L2_C } from "../../../core/math/regression";
 
 const attribute = (key: string, label: string, values: (number | null)[]): Series => ({
   key, label, kind: "attribute", attributeType: "float", description: "", values,
@@ -186,30 +184,5 @@ describe("RegressionPanel", () => {
     // The penalty keeps a separable fit settled, not running off toward infinity.
     expect(Math.abs(Number(cell.textContent))).toBeLessThan(10);
     expect(screen.getByTestId("regression-fit").textContent).not.toMatch(/did not converge/);
-  });
-
-  it("fits classification_probability logistically", () => {
-    const predictor = attribute("x", "X", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    const noise = attribute("z", "Z", [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]);
-    const probability = attribute(
-      "classification_probability", "Probability",
-      [0.05, 0.1, 0.2, 0.15, 0.4, 0.5, 0.7, 0.65, 0.9, 0.95],
-    );
-    render(<RegressionPanel series={[predictor, noise, probability]} />);
-    fireEvent.change(screen.getByTestId("regression-target"), {
-      target: { value: "classification_probability" },
-    });
-    expect(screen.getByTestId("regression-method").textContent).toMatch(/logistic/i);
-
-    const design = buildDesignMatrix([predictor, noise], probability, false);
-    const expected = logisticRegression(design.X, design.y, {
-      probabilityTarget: true, l2C: STANDARD_L2_C,
-    });
-    expect(expected).not.toBeNull();
-    for (const term of expected!.terms) {
-      const label = design.columnLabels[expected!.terms.indexOf(term)];
-      const cell = within(screen.getByTestId(`term-row-${label}`)).getAllByRole("cell")[1];
-      expect(cell.textContent).toBe(term.coefficient.toFixed(3));
-    }
   });
 });

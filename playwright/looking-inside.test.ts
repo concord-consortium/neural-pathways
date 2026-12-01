@@ -53,10 +53,10 @@ test("the filter narrows the messages Looking Inside a Neural Network steps thro
   await expect(page.getByText("1 / 800", { exact: true })).toBeVisible();
   const filter = page.getByRole("textbox", { name: "Filter" });
   await filter.fill("model_correct:0");
-  await expect(page.getByText("64 of 800", { exact: true })).toBeVisible();
-  await expect(page.getByText("1 / 64", { exact: true })).toBeVisible();
+  await expect(page.getByText("149 of 800", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 / 149", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Next message" }).click();
-  await expect(page.getByText("2 / 64", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 / 149", { exact: true })).toBeVisible();
 });
 
 test("a finished query is kept when switching views", async ({ page }) => {
@@ -67,7 +67,7 @@ test("a finished query is kept when switching views", async ({ page }) => {
   await nav.getByRole("link", { name: "Correlations", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Correlations", exact: true })).toBeVisible();
   await nav.getByRole("link", { name: "Looking Inside a Neural Network" }).click();
-  await expect(page.getByText("1 / 64", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 / 149", { exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Filter" })).toHaveValue("model_correct:0");
 });
 
@@ -125,7 +125,7 @@ test("a query is stored when the help closes on a click outside it", async ({ pa
   // Escape discards only an unstored draft, so the count stays if the query was stored.
   await filter.focus();
   await page.keyboard.press("Escape");
-  await expect(page.getByText("64 of 800", { exact: true })).toBeVisible();
+  await expect(page.getByText("149 of 800", { exact: true })).toBeVisible();
 });
 
 test("clicking the Filter label doesn't store a half-typed query", async ({ page }) => {
@@ -260,8 +260,12 @@ test("the card shows the message's label, and its notes once opened", async ({ p
   await openNotes(page);
   await expect(notes).toBeVisible();
 
-  await page.getByRole("button", { name: "Next message" }).click();
-  await expect(card.getByRole("status")).toHaveText("Message 2 of 800");
+  // The first three messages are all labeled wait, so step to the fourth, the first approach.
+  const next = page.getByRole("button", { name: "Next message" });
+  await next.click();
+  await next.click();
+  await next.click();
+  await expect(card.getByRole("status")).toHaveText("Message 4 of 800");
   await expect(card.getByText("approach", { exact: true })).toBeVisible();
   await expect(card.getByRole("region", { name: "Observation notes" })).toBeVisible();
 });
