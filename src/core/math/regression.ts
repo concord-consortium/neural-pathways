@@ -30,6 +30,23 @@ export interface LogisticResult {
   baselineAccuracy: number;
   converged: boolean;
   n: number;
+  /** Intercept on the standardized scale, like the coefficients. */
+  intercept: number;
+  /** Fitted log-odds for each input row. */
+  linearPredictor: number[];
+}
+
+/**
+ * The L2 strength scikit-learn uses by default, and the NNmaker pipeline's. The
+ * objective is the summed log-loss plus ||w||^2 / (2C), with the intercept unpenalized.
+ */
+export const STANDARD_L2_C = 1;
+
+export interface LogisticOptions {
+  /** Inverse L2 strength C, as in scikit-learn. Omit for an unpenalized fit. */
+  l2C?: number;
+  /** Treat y as probabilities in [0, 1] rather than as a two-valued class label. */
+  probabilityTarget?: boolean;
 }
 
 const MAX_IRLS_ITERATIONS = 25;
@@ -149,19 +166,34 @@ export function multipleRegression(X: number[][], y: number[]): OlsResult | null
  * Returns null when the target is not binary, is all one class, the design is
  * empty, or there are too few rows for the terms. Non-convergence is reported
  * through the converged flag rather than discarding the result.
+ *
+ * With options.probabilityTarget, y holds probabilities used directly as the target;
+ * null is returned when any is outside [0, 1] or they all match. With options.l2C,
+ * the slopes (not the intercept) are shrunk by an L2 penalty.
  */
-export function logisticRegression(X: number[][], y: number[]): LogisticResult | null {
+export function logisticRegression(
+  X: number[][], y: number[], options: LogisticOptions = {}
+): LogisticResult | null {
   const n = y.length;
   if (X.length !== n || n === 0 || X[0].length === 0) return null;
+  const { l2C, probabilityTarget = false } = options;
 
   // Recode to {0, 1} rather than requiring it: the target only needs two distinct
   // values, not literal 0/1 (a filter like review_stars:[1 TO 2] yields {1, 2}). The
   // lower value becomes 0 and the higher becomes 1, and every downstream use of the
   // target — IRLS, accuracy, baseline accuracy — reads the recoded vector.
-  const distinctValues = Array.from(new Set(y)).sort((a, b) => a - b);
-  if (distinctValues.length !== 2) return null;
-  const lowValue = distinctValues[0];
-  const target = y.map(value => (value === lowValue ? 0 : 1));
+  let target: number[];
+  if (probabilityTarget) {
+    if (y.some(value => !(value >= 0 && value <= 1))) return null;
+    const targetSd = standardDeviation(y);
+    if (!Number.isFinite(targetSd) || targetSd === 0) return null;
+    target = y;
+  } else {
+    const distinctValues = Array.from(new Set(y)).sort((a, b) => a - b);
+    if (distinctValues.length !== 2) return null;
+    const lowValue = distinctValues[0];
+    target = y.map(value => (value === lowValue ? 0 : 1));
+  }
 
   const k = X[0].length;
   if (n < k + 2) return null;
@@ -198,6 +230,10 @@ export function logisticRegression(X: number[][], y: number[]): LogisticResult |
       xtwx.push(rowValues);
     }
 
+    if (l2C !== undefined) {
+      for (let j = 1; j < width; j++) xtwx[j][j] += 1 / l2C;
+    }
+
     const xtwz: number[] = [];
     for (let a = 0; a < width; a++) {
       let sum = 0;
@@ -219,15 +255,19 @@ export function logisticRegression(X: number[][], y: number[]): LogisticResult |
     }
   }
 
+  // For a probability target, accuracy and the baseline use the target thresholded at 0.5.
+  const classes = probabilityTarget ? target.map(value => (value >= 0.5 ? 1 : 0)) : target;
+  const linearPredictor: number[] = [];
   let correct = 0;
   for (let i = 0; i < n; i++) {
     let eta = 0;
     for (let j = 0; j < width; j++) eta += design[i][j] * beta[j];
+    linearPredictor.push(eta);
     const predicted = eta >= 0 ? 1 : 0;
-    if (predicted === target[i]) correct++;
+    if (predicted === classes[i]) correct++;
   }
 
-  const positiveRate = mean(target);
+  const positiveRate = mean(classes);
   const baselineAccuracy = Math.max(positiveRate, 1 - positiveRate);
 
   const terms: LogisticTerm[] = [];
@@ -242,5 +282,7 @@ export function logisticRegression(X: number[][], y: number[]): LogisticResult |
     baselineAccuracy,
     converged,
     n,
+    intercept: beta[0],
+    linearPredictor,
   };
 }
