@@ -5,8 +5,10 @@
  *
  * `pathway_importance` is a logistic regression coefficient per pathway — signed
  * log-odds per standard deviation. Generated fits also ship
- * `pathway_importance_intercept`, so their sum is the model's log-odds and
- * thresholding it at zero is its decision boundary. Yelp's published fits don't
+ * `pathway_importance_intercept`, so their sum is nearly the model's log-odds and
+ * thresholding it at zero is nearly its decision boundary. Not exactly: importance
+ * is a penalized fit, so it is slightly shrunk, and a few borderline conversations,
+ * whose probability sits close to 0.5, can flip. Yelp's published fits don't
  * ship an intercept, and it cannot be recovered from the published data, so for
  * them the sum is log-odds WITHOUT an intercept and thresholding it at zero is not
  * exactly the model's decision boundary. That is deliberate: on the yelp test

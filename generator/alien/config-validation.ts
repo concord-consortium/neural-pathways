@@ -179,7 +179,8 @@ function checkBias(config: AlienConfig): void {
   }
   if (rateWhenBiasOn <= rateWhenBiasOff) {
     throw new Error(
-      "hiddenFactor.rateWhenBiasOn must exceed rateWhenBiasOff, or the model has no reason to lean on the bias attribute",
+      "hiddenFactor.rateWhenBiasOn must exceed rateWhenBiasOff, "
+        + "or the model has no reason to lean on the bias attribute",
     );
   }
   if (!(effect > 0)) {
