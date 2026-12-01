@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Series } from "../types/explorer-data";
 import { isUsable } from "../../../core/math/statistics";
 import { buildDesignMatrix } from "../utils/design-matrix";
-import { multipleRegression, logisticRegression } from "../../../core/math/regression";
+import { multipleRegression, logisticRegression, STANDARD_L2_C } from "../../../core/math/regression";
 import "./regression-panel.scss";
 
 interface RegressionPanelProps {
@@ -14,6 +14,8 @@ interface DisplayTerm {
   primary: number;
   partialR: number | null;
 }
+
+const PROBABILITY_TARGET_KEY = "classification_probability";
 
 function distinctUsableCount(values: (number | null)[]): number {
   const seen = new Set<number>();
@@ -72,13 +74,19 @@ export const RegressionPanel: React.FC<RegressionPanelProps> = ({ series }) => {
   // drops as missing). Routing that mismatch to the wrong model is exactly the bug
   // this guards against — the method line and the fit it names must agree.
   const isBinaryTarget = design ? distinctUsableCount(design.y) === 2 : false;
+  // A fraction in [0, 1] (the model's predicted probability) is fitted logistically too.
+  const isProbabilityTarget = target?.key === PROBABILITY_TARGET_KEY;
+  const isLogistic = isBinaryTarget || isProbabilityTarget;
 
   const fit = useMemo(() => {
     if (!design || design.columnLabels.length === 0) return null;
+    if (isProbabilityTarget) {
+      return logisticRegression(design.X, design.y, { probabilityTarget: true, l2C: STANDARD_L2_C });
+    }
     return isBinaryTarget
-      ? logisticRegression(design.X, design.y)
+      ? logisticRegression(design.X, design.y, { l2C: STANDARD_L2_C })
       : multipleRegression(design.X, design.y);
-  }, [design, isBinaryTarget]);
+  }, [design, isBinaryTarget, isProbabilityTarget]);
 
   if (series.length === 0 || !target || !design) return null;
 
@@ -158,8 +166,9 @@ export const RegressionPanel: React.FC<RegressionPanelProps> = ({ series }) => {
       </div>
 
       <div className="explorer-regression-method" data-testid="regression-method">
-        {isBinaryTarget
-          ? "Logistic regression — the target has two values."
+        {isLogistic
+          ? `Logistic regression with an L2 penalty (C = ${STANDARD_L2_C}), as the NNmaker pipeline fits it — ${
+            isProbabilityTarget ? "the target is a probability." : "the target has two values."}`
           : "Least squares — the target is continuous."}
       </div>
 
