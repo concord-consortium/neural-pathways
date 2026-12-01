@@ -208,6 +208,13 @@ describe("flattenItem pathway prediction", () => {
     expect(flat.pathway_prediction_label).toBe("negative");
   });
 
+  it("adds the fit's intercept, which can flip the label", () => {
+    // The weighted sum is 0.9; an intercept of -2 makes it -1.1.
+    const flat = flattenItem(makeItem(), "fit_a", activeYelp, importanceA, -2);
+    expect(flat.pathway_prediction).toBeCloseTo(-1.1, 10);
+    expect(flat.pathway_prediction_label).toBe("negative");
+  });
+
   it("uses the scores of the selected fit", () => {
     // fit_b has two scores [0.1, 0.9], so it needs a two-long importance.
     const flat = flattenItem(makeItem(), "fit_b", activeYelp, [2, 1]);

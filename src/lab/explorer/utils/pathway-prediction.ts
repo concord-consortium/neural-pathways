@@ -1,14 +1,17 @@
 /**
  * What the pathways predict on their own: each pathway score times that
- * pathway's importance in the selected fit, summed.
+ * pathway's importance in the selected fit, summed, plus the fit's intercept
+ * when it ships one.
  *
  * `pathway_importance` is a logistic regression coefficient per pathway — signed
- * log-odds per standard deviation — so this sum is log-odds WITHOUT an intercept,
- * and thresholding it at zero is not exactly the model's decision boundary. That
- * is deliberate: on the yelp test split the corrected variants agree with this one
- * on at least 99.7% of reviews, and the intercept that accompanied the published
- * coefficients cannot be recovered from the published data. See
- * docs/superpowers/specs/2026-09-11-pathway-prediction-design.md.
+ * log-odds per standard deviation. Generated fits also ship
+ * `pathway_importance_intercept`, so their sum is the model's log-odds and
+ * thresholding it at zero is its decision boundary. Yelp's published fits don't
+ * ship an intercept, and it cannot be recovered from the published data, so for
+ * them the sum is log-odds WITHOUT an intercept and thresholding it at zero is not
+ * exactly the model's decision boundary. That is deliberate: on the yelp test
+ * split the corrected variants agree with this one on at least 99.7% of reviews.
+ * See docs/superpowers/specs/2026-09-11-pathway-prediction-design.md.
  *
  * Returns null when the fit carries no usable importance for these scores: a
  * missing, empty, or differently-sized array cannot be paired with them by index.
@@ -16,11 +19,12 @@
 export function pathwayPrediction(
   scores: number[],
   importance: number[] | undefined,
+  intercept?: number,
 ): number | null {
   if (!importance || importance.length === 0) return null;
   if (importance.length !== scores.length) return null;
 
-  let sum = 0;
+  let sum = intercept ?? 0;
   for (let i = 0; i < scores.length; i++) sum += scores[i] * importance[i];
   return sum;
 }

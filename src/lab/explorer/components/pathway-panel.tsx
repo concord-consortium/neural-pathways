@@ -14,6 +14,8 @@ interface PathwayPanelProps {
   showExtents: boolean;
   explainedVariancePerPathway?: number[];
   pathwayImportance?: number[];
+  /** The fit's intercept on the same scale as pathwayImportance, when it ships one. */
+  pathwayImportanceIntercept?: number;
   onPathwayClick?: (index: number) => void;
   selectedPathways?: Set<number>;
   itemNoun: { singular: string; plural: string };
@@ -32,14 +34,14 @@ function computeImportancePercents(importance: number[]): number[] {
 export const PathwayPanel: React.FC<PathwayPanelProps> = ({
   scores, varianceFractions, scaleMode, scaleExtents, showVarianceFractions,
   showExtents, explainedVariancePerPathway, pathwayImportance,
-  onPathwayClick, selectedPathways, itemNoun, classification, classificationLabels
+  pathwayImportanceIntercept, onPathwayClick, selectedPathways, itemNoun, classification, classificationLabels
 }) => {
   const importancePercents = pathwayImportance ? computeImportancePercents(pathwayImportance) : undefined;
   const maxImportance = pathwayImportance
     ? Math.max(...pathwayImportance.map(Math.abs))
     : undefined;
 
-  const prediction = pathwayPrediction(scores, pathwayImportance);
+  const prediction = pathwayPrediction(scores, pathwayImportance, pathwayImportanceIntercept);
   const predictedClass = prediction == null ? null : pathwayPredictionClass(prediction);
   const labelFor = (value: number) => classificationLabels?.[value] ?? String(value);
 
