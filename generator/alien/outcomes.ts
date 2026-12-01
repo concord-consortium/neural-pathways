@@ -2,7 +2,7 @@ import { STANDARD_L2_C, logisticRegression } from "../../src/core/math/regressio
 import { pearson } from "../../src/core/math/statistics";
 import { SolvedAttribute } from "./attributes";
 import { AlienConfig } from "./config-types";
-import { Rng } from "./rng";
+import { Rng, createRng } from "./rng";
 
 export const TARGET_LABELS: Record<number, string> = { 1: "approach", 0: "wait" };
 
@@ -63,10 +63,12 @@ export function solveOutcomes(
     throw new Error(`Bias attribute "${bias.key}" takes only one value; nothing to bias`);
   }
 
-  // Draw order is fixed: the hidden factor first, then the noise, so a config change to one
-  // never reshuffles the other.
+  // The hidden factor has its own stream, and the main stream draws only the n noise values, so
+  // the outcomes stage consumes the same number of main-stream draws as it did before the factor
+  // existed and the draws after it (notes, activations) are unchanged.
   const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.hiddenFactor;
-  const hidden = biasValues.map(value => (rng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
+  const hiddenRng = createRng(config.hiddenFactor.seed);
+  const hidden = biasValues.map(value => (hiddenRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
   const noise: number[] = [];
   for (let i = 0; i < n; i++) noise.push(rng.normal());
 

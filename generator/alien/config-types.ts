@@ -87,6 +87,11 @@ export interface NetworkConfig {
 export interface HiddenFactorConfig {
   /** Name used in checks and the summary. Never emitted. */
   key: string;
+  /**
+   * Seeds the hidden factor's own RNG, so drawing it leaves the main stream, and with it the notes
+   * and activations, as they were.
+   */
+  seed: number;
   /** Share of items with the bias attribute at 1 that have the factor. */
   rateWhenBiasOn: number;
   /** Share of items with the bias attribute at 0 that have the factor. */

@@ -78,6 +78,14 @@ describe("solveOutcomes", () => {
     });
   });
 
+  it("leaves the main random stream where the old outcomes stage left it", () => {
+    const rng = createRng(3);
+    solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, rng);
+    const fresh = createRng(3);
+    for (let i = 0; i < corpus.scores.length; i++) fresh.normal();
+    expect(rng.next()).toBe(fresh.next());
+  });
+
   it("is reproducible", () => {
     const again = solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3));
     expect(again.classification).toEqual(outcomes.classification);

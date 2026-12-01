@@ -51,7 +51,7 @@ export const fourPathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  hiddenFactor: { key: "hungry", rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
+  hiddenFactor: { key: "hungry", seed: 1, rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
   targetOffset: 0.45,
   targetNoiseSd: 0.1,
 
@@ -112,7 +112,7 @@ export const threePathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  hiddenFactor: { key: "hungry", rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
+  hiddenFactor: { key: "hungry", seed: 1, rateWhenBiasOn: 0.75, rateWhenBiasOff: 0.02, effect: 1.5 },
   targetOffset: 0.45,
   targetNoiseSd: 0.1,
   // Looking Inside a Neural Network and Extract the Neural Pathways draw this network, so its shape
