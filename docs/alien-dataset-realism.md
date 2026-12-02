@@ -1,11 +1,11 @@
-# Why the alien dataset needs to be rebuilt
+# Making the alien dataset realistic
 
 The alien dataset was written by hand to demonstrate the method: pathways, the correlations
 between pathways and attributes, and a bias for students to discover. People who know how
 models are trained have pointed out that no trained model could behave the way ours does. This
 document explains the problem in plain terms and sets out what a rebuilt dataset has to do
-before the problem counts as solved. The dataset has since been rebuilt, and "Decisions" near the
-end says how.
+before the problem counts as solved. "Decisions", near the end, says how the current dataset
+does it.
 
 Until "Decisions", the figures below come from the original three-pathway alien dataset, which
 has 800 conversations.
@@ -127,9 +127,10 @@ toward a trained model separately. If that works, it replaces the constructed da
 
 ## Decisions
 
-These were decided while building the fallback. The conversations, their attributes and notes,
-and the pathways are the same as before; only the right answers, the model's predictions and the
-pathway importance changed. The numbers are from the rebuilt three-pathway dataset. The
+These were decided while building the fallback. The rebuild keeps the original conversations,
+their attributes and notes, and the pathways. It replaces the right answers, the model's
+predictions, the pathway importance (which gains an intercept) and alien3's fitted network, and
+names the review set `train`. The numbers are from the rebuilt three-pathway dataset. The
 four-pathway dataset's are close to these.
 
 **Hunger alone, recorded nowhere.** The right answer depends on P0 and on one unrecorded factor,
@@ -137,16 +138,16 @@ four-pathway dataset's are close to these.
 About two thirds of stressed groups are hungry, against 2% of the others. Resource stress itself
 makes no difference to the right answer. The observers never recorded hunger: it isn't an
 attribute, it isn't in the notes, and the data the app loads never mentions it. A check on every
-build confirms that. We left out `guarding_supplies`, the other proposed factor, since hunger
-alone is the closest match to the food-and-quiet example.
+build confirms that.
 
 **The model is fitted to the right answers from the pathways.** Nothing in it is written by
 hand. It is a logistic regression, the standard way to predict a yes-or-no answer from a
 weighted sum, fitted to the right answers using the pathway scores. It can't see hunger, so it
 leans on the pathway that tracks resource stress, which goes along with hunger. That meets the
 fallback's criterion 6 exactly: learning from the right answers produces this model, and a check
-on every build refits it to confirm. The bias pathway now correlates negatively with both the
-right answer (−0.29) and the model's prediction (−0.37), which answers what Carolyn saw.
+on every build refits it to confirm. The bias pathway correlates negatively with both the right
+answer (−0.29) and the model's prediction (−0.37), which answers what Carolyn saw (in the
+original, +0.04 and −0.11).
 
 **Errors in both directions.** A model that was actually fitted is wrong both ways. This one is
 right 81% of the time (the original was right 92% of the time). It is wrong for 37% of stressed
@@ -161,10 +162,8 @@ groups and 11% of the others. Of its 149 errors, 66 said "wait" when the right a
 That is why criterion 2 says the errors are concentrated in the affected group and include the
 members who don't match its average, not that every error is of that kind.
 
-A risk to raise with the curriculum team: without hunger, a student may conclude the model is
-right to be wary of stressed groups, since the right answers back it up. What still shows
-unfairness is that the model is wrong far more often for stressed groups. The unfairness to
-individual groups shows fully once hunger is collected, in a later step of the activity.
+Without hunger, a student may conclude the model is right to be wary of stressed groups; see "A
+later step: collecting hunger" in `possible-activity.md`.
 
 **Importance fitted to the model's probabilities, with regularization.** Pathway importance says
 how much each pathway counts toward the model's prediction. It is fitted to the model's
@@ -177,7 +176,7 @@ they follow an exact rule on the pathways, so the weights grow without limit.
 ## A bonus
 
 A real trained model could support a more advanced follow-on activity. Once students identify
-the unrecorded factors, they could retrain the model with those factors and watch the bias shrink.
+hunger, they could retrain the model with it and watch the bias shrink.
 
 ## Ideas under consideration
 
