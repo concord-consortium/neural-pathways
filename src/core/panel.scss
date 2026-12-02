@@ -53,15 +53,18 @@ $head-height: $head-control-height + $head-padding-top + $head-padding-bottom + 
   font: inherit;
 }
 
-// The legend, rule and controls of a head, which move as one: the group takes the row's slack, which
-// keeps the title at the left and the group at the right, and when the head is too narrow for one
-// line the whole group drops below the title. It wraps inside too, in a head narrower than the
+// The space between the items of a head's tools.
+$head-tools-gap: 10px;
+
+// The legends, rule and controls of a head, which move as one: the group takes the row's slack,
+// which keeps the title at the left and the group at the right, and when the head is too narrow for
+// one line the whole group drops below the title. It wraps inside too, in a head narrower than the
 // group itself.
 @mixin panel-head-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: $head-tools-gap;
   min-width: 0;
   margin-left: auto;
 }

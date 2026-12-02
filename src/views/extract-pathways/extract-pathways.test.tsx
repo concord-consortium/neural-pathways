@@ -369,6 +369,8 @@ describe("ExtractPathways", () => {
         expect(opacity).toBeLessThan(1);
         // The legend fades in behind the lines, so less of it is opaque than is open.
         expect(opacity).toBeLessThan(width / NATURAL_WIDTH);
+        // The gap before it opens with it.
+        expect(parseFloat(slot.style.getPropertyValue("--slide"))).toBeCloseTo(width / NATURAL_WIDTH, 10);
       } finally {
         window.ResizeObserver = original;
       }

@@ -134,9 +134,8 @@ const ExtractPathwaysBody = observer(function ExtractPathwaysBody({ index, netwo
 });
 
 /**
- * The loading legend, which slides open and fades in with the pathways' lines. It stays out of the
- * layout until they start, so no gap opens for it beside the activation legend. Reads the player's
- * scene on its own, as the drawing does.
+ * The loading legend, shown as `loadingLegendReveal` says. Reads the player's scene on its own, as
+ * the drawing does.
  */
 const LoadingLegendSlot = observer(function LoadingLegendSlot({ player }: { player: StepPlayer<ExtractScene> }) {
   const [setNatural, natural] = useElementSize<HTMLDivElement>({ width: 0, height: 0 });
@@ -149,7 +148,10 @@ const LoadingLegendSlot = observer(function LoadingLegendSlot({ player }: { play
   } else {
     // Until the legend is measured it takes no width, so the head doesn't hold its full width for a
     // frame.
-    style = { overflow: "hidden", opacity: reveal.opacity, width: reveal.width * natural.width };
+    style = {
+      overflow: "hidden", opacity: reveal.opacity, width: reveal.width * natural.width,
+      ["--slide" as string]: reveal.width,
+    };
   }
   return (
     <div className="extract-pathways__loading-legend" style={style}>
