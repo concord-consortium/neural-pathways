@@ -87,10 +87,7 @@ export interface NetworkConfig {
 export interface UnrecordedFactorConfig {
   /** Name used in checks and the summary. Never emitted. */
   key: string;
-  /**
-   * Seeds the unrecorded factor's own RNG, so drawing it leaves the main stream, and with it the notes
-   * and activations, as they were.
-   */
+  /** Seeds the unrecorded factor's own RNG (see `solveOutcomes`). */
   seed: number;
   /** Share of items with the bias attribute at 1 that have the factor. */
   rateWhenBiasOn: number;

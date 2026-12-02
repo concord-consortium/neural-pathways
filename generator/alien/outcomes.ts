@@ -63,9 +63,9 @@ export function solveOutcomes(
     throw new Error(`Bias attribute "${bias.key}" takes only one value; nothing to bias`);
   }
 
-  // The unrecorded factor has its own stream, and the main stream draws only the n noise values, so
-  // the outcomes stage consumes the same number of main-stream draws as it did before the factor
-  // existed and the draws after it (notes, activations) are unchanged.
+  // The unrecorded factor has its own stream, and the main stream draws one noise value per
+  // conversation here, so the notes and activations drawn after this stage don't depend on the
+  // unrecorded factor.
   const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
   const unrecordedRng = createRng(config.unrecordedFactor.seed);
   const unrecorded = biasValues.map(value =>
