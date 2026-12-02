@@ -14,7 +14,7 @@ interface PathwayPanelProps {
   showExtents: boolean;
   explainedVariancePerPathway?: number[];
   pathwayImportance?: number[];
-  /** The fit's intercept on the same scale as pathwayImportance, when it ships one. */
+  /** The importance fit's intercept on the same scale as pathwayImportance, when it ships one. */
   pathwayImportanceIntercept?: number;
   onPathwayClick?: (index: number) => void;
   selectedPathways?: Set<number>;

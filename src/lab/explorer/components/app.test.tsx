@@ -416,8 +416,8 @@ describe("App dataset switching", () => {
 
   describe("pathway prediction intercept", () => {
     // One pathway scoring -1 with importance 1: the sum alone says "wait" (-1.00), and only the
-    // fit's intercept of 2 turns it into "approach" (+1.00). So both assertions fail if the app
-    // stops handing the intercept to the pathway panel or to the search's flattened items.
+    // importance fit's intercept of 2 turns it into "approach" (+1.00). So both assertions fail if
+    // the app stops handing the intercept to the pathway panel or to the search's flattened items.
     const fit: S3FaFit = {
       ...makeFit(),
       n_pathways: 1,

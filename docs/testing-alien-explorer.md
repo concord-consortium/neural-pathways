@@ -129,7 +129,7 @@ Try these searches (results header shown from the run used for this document):
 **The pathways agree with the model almost everywhere, and that is what to check.**
 Type `pathway_prediction_matches:false` into the search box: this is the set of
 conversations where what the four pathways add up to (`pathway_prediction`: the
-fit's intercept plus each pathway score times its importance in `alien-fa-4`)
+importance fit's intercept plus each pathway score times its importance in `alien-fa-4`)
 disagrees with what the model actually predicted. The generator fits that importance
 and intercept to the model's own probabilities, so the sum is nearly the model's
 log-odds, and the two should disagree only on a conversation the model itself is

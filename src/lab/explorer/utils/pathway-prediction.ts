@@ -1,7 +1,7 @@
 /**
  * What the pathways predict on their own: each pathway score times that
- * pathway's importance in the selected fit, summed, plus the fit's intercept
- * when it ships one.
+ * pathway's importance in the selected fit, summed, plus the importance fit's
+ * intercept when it ships one.
  *
  * `pathway_importance` is a logistic regression coefficient per pathway — signed
  * log-odds per standard deviation. Generated fits also ship

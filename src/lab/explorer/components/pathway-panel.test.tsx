@@ -150,7 +150,7 @@ describe("PathwayPanel prediction footer", () => {
     expect(screen.getByTestId("pathway-prediction-label").textContent).toBe("positive");
   });
 
-  it("includes the fit's intercept in the sum and the class", () => {
+  it("includes the importance fit's intercept in the sum and the class", () => {
     renderPanel({
       pathwayImportance: positiveImportance, pathwayImportanceIntercept: -3,
       classificationLabels: labels,
