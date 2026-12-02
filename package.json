@@ -4,7 +4,7 @@
   "description": "Concord Consortium neural-pathways",
   "main": "index.js",
   "engines": {
-    "node": ">=22.15"
+    "node": ">=22.18"
   },
   "browserslist": "> 0.2%, last 5 versions, Firefox ESR, not dead, not ie > 0",
   "jest": {

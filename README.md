@@ -38,7 +38,7 @@ The view ids, in lesson order, are in `VIEWS` in [src/app/views.ts](src/app/view
 ### Initial steps
 
 1. Clone this repo and `cd` into it
-2. Run `npm install` to pull dependencies. The project needs Node 22.15 or later
+2. Run `npm install` to pull dependencies. The project needs Node 22.18 or later
 3. Run `npm start` to run `webpack-dev-server` in development mode with hot module replacement
 
 #### Run using HTTPS
