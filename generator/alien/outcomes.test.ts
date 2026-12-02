@@ -1,3 +1,4 @@
+import * as regression from "../../src/core/math/regression";
 import { fourPathwayConfig } from "../alien-config";
 import { createRng } from "./rng";
 import { buildCorpus } from "./conversations";
@@ -105,5 +106,19 @@ describe("solveOutcomes", () => {
         : attribute));
     expect(() => solveOutcomes(corpus.scores, constantBias, fourPathwayConfig, createRng(3)))
       .toThrow(`Bias attribute "${fourPathwayConfig.biasAttributeKey}" takes only one value; nothing to bias`);
+  });
+
+  it("throws when the model's fit does not converge", () => {
+    const realFit = regression.logisticRegression;
+    const spy = jest.spyOn(regression, "logisticRegression").mockImplementation((...args) => {
+      const fit = realFit(...args);
+      return fit && { ...fit, converged: false };
+    });
+    try {
+      expect(() => solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3)))
+        .toThrow("The logistic fit of the target on the pathway scores did not converge");
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

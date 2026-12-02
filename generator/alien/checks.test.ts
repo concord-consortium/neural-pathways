@@ -58,6 +58,15 @@ describe("runChecks", () => {
     expect(failsWith("bias-pathway-agrees", rigged).passed).toBe(false);
   });
 
+  it("fails bias-pathway-agrees when the bias attribute has no pathway", () => {
+    const attributes = fourPathwayConfig.attributes.map(attribute =>
+      (attribute.key === fourPathwayConfig.biasAttributeKey ? { ...attribute, pathway: null } : attribute));
+    const rigged = { ...run, config: { ...run.config, attributes } };
+    const result = failsWith("bias-pathway-agrees", rigged);
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/has no pathway/);
+  });
+
   it("fails model-learned-from-target when the classification is altered", () => {
     const classification = [...run.outcomes.classification];
     classification[0] = 1 - classification[0];

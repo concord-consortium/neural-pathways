@@ -62,6 +62,13 @@ describe("buildDataset", () => {
     expect(fit.pathway_importance_intercept).toBe(expected.intercept);
   });
 
+  it("throws when the importance fit fails", () => {
+    // Probabilities with no spread give the fit nothing to explain, so it returns null.
+    const flat = { ...outcomes, classificationProbability: outcomes.classificationProbability.map(() => 0.5) };
+    expect(() => buildDataset({ corpus, solvedAttributes, outcomes: flat, notes, activations, config }))
+      .toThrow("pathway_importance: the logistic fit failed");
+  });
+
   it("labels the conversations as training data", () => {
     const fit = dataset.index.metadata.fa_fits[config.fitName];
     expect(fit.source_split).toBe("train");
