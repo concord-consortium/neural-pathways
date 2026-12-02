@@ -13,8 +13,8 @@ becomes a decoy (no pathway) and `resource_stressed` moves to P2. Each dataset
 is written into the project's existing S3 data format: pathway scores, exact
 SHAP word attributions, nine coded attributes, and the prediction of a model
 fitted to right answers that lean against resource-stressed groups for a reason
-the data never records. The generator has no UI of its own — everything below is exercised
-from the command line and by reading the JSON it writes.
+the data never records. The generator has no UI of its own — everything below is
+exercised from the command line and by reading the JSON it writes.
 
 Run it with:
 
@@ -206,10 +206,10 @@ that tracks `resource_stressed`. Emit then fits `pathway_importance` to
 `classification_probability` with the same penalty, and writes the fit's
 intercept as `pathway_importance_intercept`.
 
-`hungry` is drawn from its own random stream, seeded by `unrecordedFactor.seed`, so
-it doesn't disturb the main stream. Changing `unrecordedFactor.seed` changes only who
-is hungry and what follows from it: the right answers, the model, its errors,
-the importance, and alien3's network, which is fitted to the model's
+`hungry` is drawn from its own random stream, seeded by `unrecordedFactor.seed`,
+so it doesn't disturb the main stream. Changing `unrecordedFactor.seed` changes
+only who is hungry and what follows from it: the right answers, the model, its
+errors, the importance, and alien3's network, which is fitted to the model's
 classification. The conversations, attributes, notes, activations and
 factor-analysis numbers stay exactly as in the summary above. `hungry` is never
 written to the dataset; the run summary prints it only to show the rates.
@@ -615,9 +615,8 @@ For example, setting `threePathwayConfig`'s `seed` to 777 fails
 This is worth keeping in mind, not something to "fix" by editing the config.
 
 Changing `HUNGER`'s `seed` (the unrecorded factor's, shared by both datasets) instead
-of the main seed redraws only who is hungry: the classification blocks, the bias
-checks and alien3's network move, and everything else matches section 2 exactly.
-The shipped values pass every check at unrecorded-factor seeds 1 to 20.
+of the main seed redraws only who is hungry, as section 2 explains. The shipped
+values pass every check at unrecorded-factor seeds 1 to 20.
 
 Put the seed back: change `fourPathwayConfig`'s `seed` back to `20260803` and rerun
 `npm run generate:alien` to confirm you're back to the section 2 numbers, then
