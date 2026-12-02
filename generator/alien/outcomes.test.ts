@@ -79,7 +79,7 @@ describe("solveOutcomes", () => {
     });
   });
 
-  it("leaves the main random stream where the old outcomes stage left it", () => {
+  it("draws one main-stream normal per conversation", () => {
     const rng = createRng(3);
     solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, rng);
     const fresh = createRng(3);

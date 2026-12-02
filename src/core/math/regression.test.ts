@@ -217,7 +217,7 @@ describe("logisticRegression options", () => {
     return { X, y };
   };
 
-  it("leaves the unpenalized fit unchanged when no options are passed", () => {
+  it("fits without a penalty when no options are passed", () => {
     const X = [[-3], [-2], [-1], [1], [2], [3], [4], [5]];
     const y = [0, 0, 1, 0, 1, 1, 0, 1];
     const plain = logisticRegression(X, y);

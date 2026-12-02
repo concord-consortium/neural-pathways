@@ -9,7 +9,7 @@ describe("pathwayPrediction", () => {
     expect(pathwayPrediction([1, 2], [0.5, -1], 0.25)).toBeCloseTo(0.5 - 2 + 0.25, 10);
   });
 
-  it("is unchanged without an intercept", () => {
+  it("sums only the products when there is no intercept", () => {
     expect(pathwayPrediction([1, 2], [0.5, -1])).toBeCloseTo(-1.5, 10);
   });
 
