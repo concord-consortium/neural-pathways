@@ -74,6 +74,7 @@
     "test:playwright": "playwright test",
     "test:playwright:open": "playwright test --ui",
     "test:playwright:coverage": "cross-env CODE_COVERAGE=true playwright test",
+    "check:playwright": "tsc -p playwright",
     "test:full": "npm-run-all test test:playwright"
   },
   "repository": {
