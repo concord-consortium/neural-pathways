@@ -66,16 +66,19 @@ stressed groups, telling observers to wait, and unsafe around hungry groups it c
 
 Against today's dataset:
 
-| | Today | Rebuilt (simulated) |
-|---|---|---|
-| Model accuracy | 92% | 83% |
-| Error rate, stressed / others | 20% / 3% | 31% / 11% |
-| Errors that said "wait" / "approach" | 59 / 5 | 60 / 75 |
-| Right answer "approach", stressed / others | 53% / 52% | 24% / 71% |
-| `model_correct` with the bias pathway | −0.21 | −0.20 |
-| Error rate by bias-pathway quarter, low to high | 4%, 3%, 5%, 20% | 7%, 10%, 17%, 33% |
-| `model_correct` with `resource_stressed` | −0.29 | −0.24 |
-| Bias pathway with `target` / with `classification` | +0.04 / −0.11 | −0.28 / −0.34 |
+| | Today | Rebuilt (simulated) | Built |
+|---|---|---|---|
+| Model accuracy | 92% | 83% | 81% |
+| Error rate, stressed / others | 20% / 3% | 31% / 11% | 37% / 11% |
+| Errors that said "wait" / "approach" | 59 / 5 | 60 / 75 | 66 / 83 |
+| Right answer "approach", stressed / others | 53% / 52% | 24% / 71% | 26% / 72% |
+| `model_correct` with the bias pathway | −0.21 | −0.20 | −0.19 |
+| Error rate by bias-pathway quarter, low to high | 4%, 3%, 5%, 20% | 7%, 10%, 17%, 33% | 10%, 9%, 20%, 36% |
+| `model_correct` with `resource_stressed` | −0.29 | −0.24 | −0.30 |
+| Bias pathway with `target` / with `classification` | +0.04 / −0.11 | −0.28 / −0.34 | −0.29 / −0.37 |
+
+The "Built" column is the shipped three-pathway dataset, with the tuned values given under "The
+right answer".
 
 Steps 1–7 of [docs/possible-activity.md](../../possible-activity.md) still work. Step 2's numbers
 change, and its claim that most errors are "approach" is wrong today and stays wrong. In step 9, a
@@ -102,15 +105,16 @@ doc should record the decisions in this design.
 ## Approaches considered
 
 **A. The model is a fit to the right answers (chosen).** The generator fits a logistic regression
-of `target` on the pathway scores, and that fit is the model. Criterion 5 holds by construction,
-and a check guards it. The error rates become results instead of inputs, tuned by choosing
-hunger's frequency and strength.
+of `target` on the pathway scores, and that fit is the model. The story's criterion 5 (the realism
+doc's criterion 6) holds by construction, and a check guards it. The error rates become results
+instead of inputs, tuned by choosing hunger's frequency and strength.
 
 **B. We write the model, and a check confirms training would land near it.** This keeps today's
 exact control over error rates, but the model is still written by hand, and the check needs a
 tolerance someone has to defend. Rejected because it leaves the reviewers' objection half answered.
 
-**Dropped: train on the words.** For example, retarget the NPW-34 network at `target`. That is the
+**Dropped: train on the words.** For example, retarget the word-reading network that Looking
+Inside draws (NPW-34) at `target`. That is the
 realism doc's goal, but the pathways would then have to come from the network, which is out of
 scope.
 
@@ -147,7 +151,9 @@ target = 1 if P0 − effect × hungry + offset + noiseSd × ε > 0, else 0
 rate. These replace `errorRateWhenBiasOn`, `errorRateWhenBiasOff` and `logitScale` in the config,
 along with the `sigma` and `beta` bisections. Starting values from the simulation: rates 0.75 and
 0.02, effect 1.5, offset 0.45, noise 0.1. The builder tunes them so the checks pass with the
-numbers in the table above, roughly.
+numbers in the table above, roughly. The shipped values are rates 0.65 and 0.02, effect 2, offset
+0.45 and noise 0.05: the starting values failed `bias-is-detectable` in the four-pathway set
+(−0.167).
 
 `hungry` stays inside the generator. The run keeps it so checks and the summary can use it. It is
 not an attribute, it has no notes, and emit does not write it.
@@ -191,7 +197,8 @@ The emit-time convergence guard stays.
 
 The explorer's regression panel (`src/lab/explorer/components/regression-panel.tsx`) passes the
 same C = 1 penalty for logistic fits, so fitting `classification` on the pathways there converges
-too. It can also fit `classification_probability` logistically, as emit does. This changes the
+too. It doesn't fit `classification_probability`, which isn't one of the panel's series, so
+only emit fits a probability target. This changes the
 panel's logistic coefficients slightly for every dataset, including yelp. That is intended: the
 panel then reports what the NNmaker pipeline would.
 
@@ -225,9 +232,11 @@ hunger values should be tuned so it passes with a margin at the shipped seeds, n
 ### Order of the random draws
 
 `hungry` and the noise are drawn inside `solveOutcomes`, which already runs after the attributes
-and before the notes. Every value after that stage changes for a given seed, so the notes,
-activations, network fit and anything committed from them (such as
-`src/core/network/__fixtures__/alien3-network.json`) are regenerated.
+and before the notes. `hungry` comes from its own random stream, seeded by
+`unrecordedFactor.seed`, and the main stream draws one noise value per conversation, as the old
+outcomes stage did. So the notes and activations come out exactly as before. Only the network is
+refit, because it is fitted to the new classification, and
+`src/core/network/__fixtures__/alien3-network.json` is regenerated.
 
 ### Docs to update
 
@@ -241,6 +250,13 @@ activations, network fit and anything committed from them (such as
 - [docs/pathway-prediction-analysis.md](../../pathway-prediction-analysis.md): the line saying the
   alien importance is fitted without regularization.
 - The doc comment on `pathwayPrediction`, which says leaving out the intercept is deliberate.
+- [docs/testing-alien-explorer.md](../../testing-alien-explorer.md),
+  [docs/testing-attribute-commissioning.md](../../testing-attribute-commissioning.md) and
+  [docs/testing-correlations-view.md](../../testing-correlations-view.md): the numbers, and the
+  penalty's effect on the regression panel.
+- `src/views/model-reasoning/about.md`: the prediction's fixed starting value.
+- `playwright/looking-inside.test.ts`'s error counts, and the regenerated
+  `src/core/network/__fixtures__/alien3-messages.json`.
 
 ## Left to the builder
 
