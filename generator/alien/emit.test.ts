@@ -12,6 +12,7 @@ import { solveOutcomes } from "./outcomes";
 import { TemplateNoteRenderer, renderNotes } from "./notes";
 import { buildDataset, conversationId, conversationText, wordScoreMax, writeDataset } from "./emit";
 import { buildActivations } from "./activations";
+import * as regression from "../../src/core/math/regression";
 import { logisticRegression, STANDARD_L2_C } from "../../src/core/math/regression";
 
 const config = { ...fourPathwayConfig, conversationCount: 200 };
@@ -67,6 +68,20 @@ describe("buildDataset", () => {
     const flat = { ...outcomes, classificationProbability: outcomes.classificationProbability.map(() => 0.5) };
     expect(() => buildDataset({ corpus, solvedAttributes, outcomes: flat, notes, activations, config }))
       .toThrow("pathway_importance: the logistic fit failed");
+  });
+
+  it("throws when the importance fit does not converge", () => {
+    const realFit = regression.logisticRegression;
+    const spy = jest.spyOn(regression, "logisticRegression").mockImplementation((...args) => {
+      const fit = realFit(...args);
+      return fit && { ...fit, converged: false };
+    });
+    try {
+      expect(() => buildDataset({ corpus, solvedAttributes, outcomes, notes, activations, config }))
+        .toThrow("pathway_importance: the logistic fit did not converge within its iteration cap");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("labels the conversations as training data", () => {
