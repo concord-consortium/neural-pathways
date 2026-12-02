@@ -87,6 +87,17 @@ describe("solveOutcomes", () => {
     expect(rng.next()).toBe(fresh.next());
   });
 
+  it("draws the unrecorded factor from its own seed", () => {
+    const reseeded = { ...fourPathwayConfig, unrecordedFactor: { ...fourPathwayConfig.unrecordedFactor, seed: 2 } };
+    const rng = createRng(3);
+    const other = solveOutcomes(corpus.scores, solvedAttributes, reseeded, rng);
+    expect(other.unrecorded).not.toEqual(outcomes.unrecorded);
+    // The main stream is untouched by the reseed: it sits where the shipped seed leaves it.
+    const shipped = createRng(3);
+    solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, shipped);
+    expect(rng.next()).toBe(shipped.next());
+  });
+
   it("is reproducible", () => {
     const again = solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3));
     expect(again.classification).toEqual(outcomes.classification);
