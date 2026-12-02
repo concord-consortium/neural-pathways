@@ -72,8 +72,9 @@ export function formatSummary(run: GeneratorRun, checks: CheckResult[]): string 
   const biasOn = allRows.filter(i => biasValues[i] === 1);
   const biasOff = allRows.filter(i => biasValues[i] === 0);
   lines.push(`  target positive rate            ${percent(achieved.positiveTargetRate)}`);
-  lines.push(`  ${config.unrecordedFactor.key}, ${config.biasAttributeKey}=1       ${percent(unrecordedRate(biasOn))}`);
-  lines.push(`  ${config.unrecordedFactor.key}, ${config.biasAttributeKey}=0       ${percent(unrecordedRate(biasOff))}`);
+  const factor = config.unrecordedFactor.key;
+  lines.push(`  ${factor}, ${config.biasAttributeKey}=1       ${percent(unrecordedRate(biasOn))}`);
+  lines.push(`  ${factor}, ${config.biasAttributeKey}=0       ${percent(unrecordedRate(biasOff))}`);
   const coefficients = outcomes.model.coefficients
     .map((coefficient, p) => `P${p} ${coefficient.toFixed(3)}`).join("  ");
   lines.push(`  model coefficients  ${coefficients}  intercept ${outcomes.model.intercept.toFixed(3)}`);

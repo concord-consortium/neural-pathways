@@ -68,7 +68,8 @@ export function solveOutcomes(
   // existed and the draws after it (notes, activations) are unchanged.
   const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
   const unrecordedRng = createRng(config.unrecordedFactor.seed);
-  const unrecorded = biasValues.map(value => (unrecordedRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
+  const unrecorded = biasValues.map(value =>
+    (unrecordedRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
   const noise: number[] = [];
   for (let i = 0; i < n; i++) noise.push(rng.normal());
 
