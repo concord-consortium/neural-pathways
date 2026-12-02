@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { RegressionPanel } from "./regression-panel";
 import { Series } from "../types/explorer-data";
+import { logisticRegression } from "../../../core/math/regression";
 
 const attribute = (key: string, label: string, values: (number | null)[]): Series => ({
   key, label, kind: "attribute", attributeType: "float", description: "", values,
@@ -184,5 +185,10 @@ describe("RegressionPanel", () => {
     // The penalty keeps a separable fit settled, not running off toward infinity.
     expect(Math.abs(Number(cell.textContent))).toBeLessThan(10);
     expect(screen.getByTestId("regression-fit").textContent).not.toMatch(/did not converge/);
+    // At C = 1 exactly: a fit with the standard penalty gives the coefficient shown.
+    const expected = logisticRegression(
+      x.map((value, i) => [value, [1, 4, 2, 5, 3, 5, 1, 2, 4, 3][i]]), x.map(v => (v > 0 ? 1 : 0)), { l2C: 1 },
+    );
+    expect(Number(cell.textContent)).toBeCloseTo(expected?.terms[0].coefficient as number, 2);
   });
 });
