@@ -171,6 +171,39 @@ describe("StepButtonGroup", () => {
     expect(markers).toEqual([2]);
   });
 
+  it("focuses a pressed button before reporting the press, as a click in Safari doesn't", () => {
+    const focused: (string | null)[] = [];
+    const player = new StepPlayer(timeline, new TestProgress(1), new TestSettings());
+    const onPress = jest.fn(() => focused.push(document.activeElement?.textContent ?? null));
+    render(
+      <>
+        <button type="button">Elsewhere</button>
+        <StepButtonGroup player={player} buttons={BUTTONS} onPress={onPress} />
+      </>,
+    );
+    // fireEvent.click doesn't move focus, as Safari's click doesn't.
+    act(() => button("Elsewhere").focus());
+    fireEvent.click(button("Next"));
+    act(() => button("Elsewhere").focus());
+    fireEvent.click(button("Reset"));
+    expect(focused).toEqual(["Next", "Reset"]);
+    expect(button("Reset")).toHaveFocus();
+  });
+
+  it("leaves focus where it is when an unavailable button is pressed", () => {
+    const player = new StepPlayer(timeline, new TestProgress(0), new TestSettings());
+    render(
+      <>
+        <button type="button">Elsewhere</button>
+        <StepButtonGroup player={player} buttons={BUTTONS} />
+      </>,
+    );
+    act(() => button("Elsewhere").focus());
+    fireEvent.click(button("Later"));
+    fireEvent.click(button("Reset"));
+    expect(button("Elsewhere")).toHaveFocus();
+  });
+
   it("reports nothing for an unavailable Reset", () => {
     const onPress = jest.fn();
     const player = new StepPlayer(timeline, new TestProgress(0), new TestSettings());

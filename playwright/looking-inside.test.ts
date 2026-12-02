@@ -817,14 +817,17 @@ test.describe("the neurons' readouts", () => {
     await expect(neuron(page, "Output Layer: Approach")).toHaveAttribute("aria-pressed", "false");
   });
 
-  // Safari doesn't focus a button it clicks, and element.click() doesn't either.
-  test("keeps focus in the diagram when a step press that doesn't move focus leaves the neuron unreached",
-    async ({ page }) => {
+  // Safari doesn't focus a button it clicks, and element.click() doesn't either; the step button
+  // takes the focus itself.
+  test("moves focus to the pressed step when a step press that doesn't move focus leaves the neuron "
+    + "unreached", async ({ page }) => {
       await stepTo(page, 4);
       await neuron(page, "Output Layer: Wait").focus();
-      await page.getByRole("button", { name: "Step 2" }).evaluate(button => (button as HTMLElement).click());
-      await expect(page.getByRole("button", { name: "Step 2" })).toHaveAttribute("aria-current", "step");
-      await expect(neuron(page, "Input Layer Neuron 1")).toBeFocused();
+      const step2 = page.getByRole("button", { name: "Step 2" });
+      await step2.evaluate(button => (button as HTMLElement).click());
+      await expect(step2).toHaveAttribute("aria-current", "step");
+      await expect(step2).toBeFocused();
+      await expect(neuron(page, "Input Layer Neuron 1")).toHaveAttribute("tabindex", "0");
     });
 
   test.describe("the rings", () => {

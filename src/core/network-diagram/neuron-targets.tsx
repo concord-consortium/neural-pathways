@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import { ForwardPass } from "../network/forward";
 import { NetworkLayout } from "./layout";
 import {
-  formatActivation, neuronName, NeuronRef, NeuronRings, sameNeuron, unitAt
+  formatActivation, neuronName, NeuronRef, NeuronRings, sameNeuron, spokenNumber, unitAt
 } from "./neuron";
 import { neuronAfterKey } from "./neuron-navigation";
 
@@ -27,14 +27,6 @@ export interface NeuronInteraction {
   onFocusChange(neuron: NeuronRef | undefined, visible: boolean): void;
   onToggle(neuron: NeuronRef): void;
   onClear(): void;
-}
-
-/**
- * An activation for a neuron's name, with an ASCII minus: some speech engines skip U+2212, which
- * `formatActivation` shows, depending on their punctuation setting. The prototype's label does the same.
- */
-function spokenActivation(value: number): string {
-  return value.toFixed(2);
 }
 
 /** Each target is this much wider than its circle, half each side, so the pointer doesn't have to be exactly on it. */
@@ -96,11 +88,12 @@ export const NeuronTargets: React.FC<NeuronTargetsProps> = ({ layout, pass, outp
   // The neuron with focus, from its focus event to its blur.
   const focusedRef = useRef<NeuronRef>(undefined);
 
-  // A step press can leave the focused neuron unreached without moving focus, as a click on a step
-  // button does in Safari, which doesn't focus the button. Its button is gone, and focus would fall to
-  // the page, so it goes to the Tab stop instead. The browser may not have let go of the old button
-  // yet, or may have dropped focus without a blur. With nothing reached there is no Tab stop, so the
-  // view hears that the focus is gone, as a blur would have told it.
+  // Something other than a focus change can leave the focused neuron unreached, such as a click in
+  // Safari on the message card's Next, which doesn't focus the button but shows a message the steps
+  // haven't reached as far. The neuron's button is gone, and focus would fall to the page, so it goes
+  // to the Tab stop instead. The browser may not have let go of the old button yet, or may have
+  // dropped focus without a blur. With nothing reached there is no Tab stop, so the view hears that
+  // the focus is gone, as a blur would have told it.
   useLayoutEffect(() => {
     const lost = focusedRef.current;
     if (!lost || lost.column < reachedColumns) {
@@ -183,7 +176,7 @@ export const NeuronTargets: React.FC<NeuronTargetsProps> = ({ layout, pass, outp
       };
       targets.push(reached ? (
         <g key={`${c}-${unit}`} role="button" aria-pressed={sameNeuron(rings.pinned, neuron)}
-          aria-label={`${neuronName(neuron, lastColumn, outputLabels)}, activation ${spokenActivation(value)}`}
+          aria-label={`${neuronName(neuron, lastColumn, outputLabels)}, activation ${spokenNumber(value)}`}
           tabIndex={sameNeuron(tabStop, neuron) ? 0 : -1} data-column={c} data-unit={unit}
           onClick={onClick}
           onPointerEnter={() => onHover(neuron)} onPointerLeave={() => onHover(undefined)}
