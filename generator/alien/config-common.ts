@@ -365,13 +365,12 @@ export const THRESHOLDS: Thresholds = {
   importanceProbabilityTolerance: 0.05,
   // Items the importance-based prediction may classify differently from the model. The penalty
   // shrinks importance slightly below the model's weights, so a conversation whose probability is
-  // within about 0.01 of 0.5 can flip. Across reseeds of the shipped unrecorded-factor values, 500 per
-  // dataset and 1,000 in all (ten main seeds by fifty unrecorded-factor seeds in each), the count was 0
-  // to 2 in 87% and more than 5 once, so a limit of 2 would fail about one reseed in eight on data
-  // that is fine.
-  // The probability tolerance above still bounds how far the two may drift apart.
+  // within about 0.01 of 0.5 can flip. Across 1,000 reseeds of the shipped values (in each dataset,
+  // ten main seeds by fifty unrecorded-factor seeds), the count was 0 to 2 in 87% and more than 5
+  // once. A limit of 2 would fail about one reseed in eight on data that is fine. The probability
+  // tolerance above still bounds how far the two may drift apart.
   importanceMismatchMax: 5,
-  // Guards that errors are unfair: fed bias items are wrongly told to wait this many times as often as anyone.
+  // Guards that errors are unfair: fed bias items are wrongly told to wait at this many times the overall rate.
   unfairWaitRatioMin: 2,
   detectableBiasMin: 0.2,
   minWordOccurrences: 100,
