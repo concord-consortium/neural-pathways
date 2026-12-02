@@ -130,21 +130,22 @@ describe("validateConfig", () => {
 
   it("rejects an unrecorded factor rate outside (0, 1)", () => {
     for (const [field, value] of [
-      ["rateWhenBiasOn", 1], ["rateWhenBiasOn", 1.2], ["rateWhenBiasOff", 0], ["rateWhenBiasOff", -0.1],
+      ["rateWhenBiasOn", 1], ["rateWhenBiasOn", 1.2], ["rateWhenBiasOn", NaN],
+      ["rateWhenBiasOff", 0], ["rateWhenBiasOff", -0.1], ["rateWhenBiasOff", NaN],
     ] as const) {
       const config = clone();
       config.unrecordedFactor.rateWhenBiasOn = 0.9;
       config.unrecordedFactor.rateWhenBiasOff = 0.1;
       config.unrecordedFactor[field] = value;
-      expect(() => validateConfig(config)).toThrow(/rateWhenBias/);
+      expect(() => validateConfig(config)).toThrow(`unrecordedFactor.${field} must be between 0 and 1 exclusive`);
     }
   });
 
   it("rejects an unrecorded factor with no effect", () => {
-    for (const effect of [0, -1]) {
+    for (const effect of [0, -1, NaN]) {
       const config = clone();
       config.unrecordedFactor.effect = effect;
-      expect(() => validateConfig(config)).toThrow(/effect/);
+      expect(() => validateConfig(config)).toThrow("unrecordedFactor.effect must be positive");
     }
   });
 
@@ -156,10 +157,12 @@ describe("validateConfig", () => {
     }
   });
 
-  it("rejects a negative target noise", () => {
-    const config = clone();
-    config.targetNoiseSd = -0.1;
-    expect(() => validateConfig(config)).toThrow(/targetNoiseSd/);
+  it("rejects a negative or missing target noise", () => {
+    for (const noise of [-0.1, NaN]) {
+      const config = clone();
+      config.targetNoiseSd = noise;
+      expect(() => validateConfig(config)).toThrow("targetNoiseSd must not be negative");
+    }
   });
 
   it("rejects a binary attribute whose values do not start at 0", () => {
