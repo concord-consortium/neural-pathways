@@ -3,6 +3,9 @@
   "version": "0.0.1",
   "description": "Concord Consortium neural-pathways",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.15"
+  },
   "browserslist": "> 0.2%, last 5 versions, Firefox ESR, not dead, not ie > 0",
   "jest": {
     "preset": "ts-jest/presets/js-with-ts",
@@ -42,6 +45,8 @@
   "scripts": {
     "prestart": "npm run generate:alien",
     "start": "webpack serve --server-type http",
+    "prestart:coverage": "npm run generate:alien",
+    "start:coverage": "cross-env CODE_COVERAGE=true webpack serve --server-type http",
     "prestart:secure": "npm run generate:alien",
     "start:secure": "webpack serve",
     "prestart:secure:no-certs": "npm run generate:alien",
@@ -68,6 +73,7 @@
     "test:coverage:watch": "jest --coverage --watchAll",
     "test:playwright": "playwright test",
     "test:playwright:open": "playwright test --ui",
+    "test:playwright:coverage": "cross-env CODE_COVERAGE=true playwright test",
     "test:full": "npm-run-all test test:playwright"
   },
   "repository": {
@@ -81,7 +87,6 @@
   },
   "homepage": "https://github.com/concord-consortium/neural-pathways#readme",
   "devDependencies": {
-    "@bgotink/playwright-coverage": "^0.3.2",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.4.1",
     "@eslint/js": "^9.22.0",
     "@eslint/json": "^1.2.0",
@@ -93,6 +98,7 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.0.12",
     "@types/react-dom": "^19.0.4",
     "@typescript-eslint/eslint-plugin": "^8.26.1",
@@ -119,6 +125,7 @@
     "jest": "^30.3.0",
     "jest-environment-jsdom": "^30.3.0",
     "mini-css-extract-plugin": "^2.9.2",
+    "monocart-coverage-reports": "^3.3.1",
     "npm-run-all": "^4.1.5",
     "postcss-loader": "^8.1.1",
     "sass": "^1.86.0",

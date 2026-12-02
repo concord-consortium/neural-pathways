@@ -38,7 +38,7 @@ The view ids, in lesson order, are in `VIEWS` in [src/app/views.ts](src/app/view
 ### Initial steps
 
 1. Clone this repo and `cd` into it
-2. Run `npm install` to pull dependencies
+2. Run `npm install` to pull dependencies. The project needs Node 22.15 or later
 3. Run `npm start` to run `webpack-dev-server` in development mode with hot module replacement
 
 #### Run using HTTPS
@@ -115,6 +115,20 @@ Or use `npm run test:playwright:open` to open the interactive test runner.
 When writing Playwright tests, prefer accessible locators over CSS selectors or `data-testid` attributes.
 See the [Playwright locator guide](https://playwright.dev/docs/locators#quick-guide) for the recommended priority:
 `getByRole` > `getByText` > `getByLabel` > `getByPlaceholder` > `getByTestId`.
+
+On CI, the Playwright job uploads its coverage to Codecov under the `playwright` flag. The coverage comes
+from Chromium's built-in (V8) coverage, mapped to the source files by
+[monocart-coverage-reports](https://github.com/cenfun/monocart-coverage-reports); see
+[`playwright/lib/coverage.ts`](playwright/lib/coverage.ts).
+
+MCR counts statement lines by parsing the code, so the `playwright` lines in Codecov closely match the
+`jest` ones. Two differences remain. MCR also counts a line where an untested branch starts on its own
+line, such as the `? ...` arm of a conditional, which Jest counts only as a branch. And it doesn't count
+`import` lines, because webpack handles the imports itself, while Jest does; Jest hits them in every
+file it loads, so this only matters for files that only Playwright runs, such as the lab's.
+
+To collect it locally, start the dev server with `npm run start:coverage`, which builds source map files
+the coverage needs, and run `npm run test:playwright:coverage`. The report is in `test-results/coverage/`.
 
 ## License
 
