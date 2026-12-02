@@ -54,13 +54,14 @@ the item sits to the pathways' decision boundary. See §6.
 `src/lab/explorer/utils/pathway-prediction.ts` computes, for an item and a fit:
 
 ```
-pathway_prediction = Σ scoreᵢ × importanceᵢ
+pathway_prediction = Σ scoreᵢ × importanceᵢ (+ intercept)
 ```
 
 — each pathway score times that pathway's `pathway_importance` in the selected fit,
-summed. `pathway_importance` is a per-pathway logistic regression coefficient
-(signed log-odds per standard deviation), so this sum is log-odds **without an
-intercept**. The threshold is `sum ≥ 0` is class 1, matching `logisticRegression`'s
+summed, plus `pathway_importance_intercept` when the fit ships one, as the generated
+alien fits do. Yelp's fits don't, and this note is about Yelp. `pathway_importance`
+is a per-pathway logistic regression coefficient (signed log-odds per standard
+deviation), so for Yelp this sum is log-odds **without an intercept**. The threshold is `sum ≥ 0` is class 1, matching `logisticRegression`'s
 `eta >= 0` rule (`src/core/math/regression.ts`). There is no re-standardization
 of the scores and no recovered intercept — see §3 for why.
 
