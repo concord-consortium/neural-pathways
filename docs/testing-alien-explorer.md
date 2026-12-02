@@ -67,7 +67,7 @@ nembu arvek h...`. Click the first one.
 
 - A meta row above the text carries three labels: the **right answer** (e.g.
   `wait`), the **prediction badge** — `predicted: wait (38.7%)` in the
-  conversation observed here — and a small `alien` source tag. The percentage is the
+  conversation observed here — and a small `train` source tag. The percentage is the
   model's probability of `approach`, so a `wait` prediction reads below 50%. The
   badge follows the `predicted: approach`/`predicted: wait` pattern named in the
   spec.
