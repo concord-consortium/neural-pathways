@@ -234,7 +234,7 @@ function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
   };
 }
 
-function hungerIsHidden(run: GeneratorRun): CheckResult {
+function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
   const { config, dataset, notes } = run;
   const key = config.unrecordedFactor.key.toLowerCase();
   const pattern = /\bhung(er|ry)\b/i;
@@ -452,7 +452,7 @@ export function runChecks(run: GeneratorRun): CheckResult[] {
     modelLearnedFromTarget(run),
     importanceExplainsModel(run),
     errorsIncludeUnfairWaits(run),
-    hungerIsHidden(run),
+    hungerIsUnrecorded(run),
     decoysAreDecoys(run),
     pathwaysAreOrthogonal(run),
     faRecoversPathways(run),

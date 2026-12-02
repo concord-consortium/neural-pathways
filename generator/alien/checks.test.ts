@@ -133,6 +133,46 @@ describe("runChecks", () => {
     expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
   });
 
+  describe("hunger-is-unrecorded names each output that leaks", () => {
+    const leakIn = (rigged: GeneratorRun) => failsWith("hunger-is-unrecorded", rigged);
+
+    it("the index", () => {
+      const { metadata } = run.dataset.index;
+      const attributes = [...(metadata.attributes ?? []), {
+        key: "fed", label: "Fed", description: "Whether the group showed signs of hunger.", type: "binary" as const,
+      }];
+      const index = { ...run.dataset.index, metadata: { ...metadata, attributes } };
+      const result = leakIn({ ...run, dataset: { ...run.dataset, index } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the index$/);
+    });
+
+    it("the SHAP buckets", () => {
+      const shapBuckets = new Map(run.dataset.shapBuckets);
+      shapBuckets.set("zz", { reviews: [], note: "hungry" } as never);
+      const result = leakIn({ ...run, dataset: { ...run.dataset, shapBuckets } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the SHAP buckets$/);
+    });
+
+    it("the activation buckets", () => {
+      const activationBuckets = new Map(run.dataset.activationBuckets);
+      activationBuckets.set("zz", { note: "hungry" } as never);
+      const result = leakIn({ ...run, dataset: { ...run.dataset, activationBuckets } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the activation buckets$/);
+    });
+
+    it("the configured key, even a word the hunger pattern misses", () => {
+      const config = { ...run.config, unrecordedFactor: { ...run.config.unrecordedFactor, key: "famished" } };
+      const notes = [...run.notes];
+      notes[0] = `${notes[0]} The group looked famished.`;
+      const result = leakIn({ ...run, config, notes });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the notes$/);
+    });
+  });
+
   it("fails bias-is-detectable when the model never errs on the biased group", () => {
     const rigged = {
       ...run,
