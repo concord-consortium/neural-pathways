@@ -24,10 +24,10 @@ export interface Outcomes {
   /** 1 where the classification matched the target, 0 where it did not. */
   modelCorrect: number[];
   /**
-   * Whether each conversation has the hidden factor (0 or 1). Internal to the generator: it is never
+   * Whether each conversation has the unrecorded factor (0 or 1). Internal to the generator: it is never
    * written to an attribute, a note or the dataset.
    */
-  hidden: number[];
+  unrecorded: number[];
   /** The logistic fit of the target on the pathway scores; it applies to the raw scores directly. */
   model: { coefficients: number[]; intercept: number };
   achieved: OutcomeSummary;
@@ -63,20 +63,20 @@ export function solveOutcomes(
     throw new Error(`Bias attribute "${bias.key}" takes only one value; nothing to bias`);
   }
 
-  // The hidden factor has its own stream, and the main stream draws only the n noise values, so
+  // The unrecorded factor has its own stream, and the main stream draws only the n noise values, so
   // the outcomes stage consumes the same number of main-stream draws as it did before the factor
   // existed and the draws after it (notes, activations) are unchanged.
-  const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.hiddenFactor;
-  const hiddenRng = createRng(config.hiddenFactor.seed);
-  const hidden = biasValues.map(value => (hiddenRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
+  const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
+  const unrecordedRng = createRng(config.unrecordedFactor.seed);
+  const unrecorded = biasValues.map(value => (unrecordedRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
   const noise: number[] = [];
   for (let i = 0; i < n; i++) noise.push(rng.normal());
 
-  // The truth depends on the pathway and the hidden factor, never on the bias attribute itself.
+  // The truth depends on the pathway and the unrecorded factor, never on the bias attribute itself.
   const target: number[] = truthScore.map((z, i) =>
-    (z - effect * hidden[i] + config.targetOffset + config.targetNoiseSd * noise[i] > 0 ? 1 : 0));
+    (z - effect * unrecorded[i] + config.targetOffset + config.targetNoiseSd * noise[i] > 0 ? 1 : 0));
 
-  // The model is fitted without the hidden factor, so it leans on whatever pathway tracks it.
+  // The model is fitted without the unrecorded factor, so it leans on whatever pathway tracks it.
   const fit = logisticRegression(scores, target, { l2C: STANDARD_L2_C });
   if (!fit || !fit.converged) {
     throw new Error("The logistic fit of the target on the pathway scores did not converge");
@@ -96,7 +96,7 @@ export function solveOutcomes(
     classification,
     classificationProbability,
     modelCorrect,
-    hidden,
+    unrecorded,
     model: { coefficients: fit.terms.map(term => term.coefficient), intercept: fit.intercept },
     achieved: {
       errorRateWhenBiasOn,

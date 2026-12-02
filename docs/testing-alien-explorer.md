@@ -167,7 +167,7 @@ showing observer's-note text instead of the alien-language conversation text.
 
 This is the point of the alien dataset: the classifier is wrong far more often on
 conversations where `resource_stressed` is true. The generator plants that bias in
-the right answers the model is trained on, through a hidden factor (hunger) that no
+the right answers the model is trained on, through an unrecorded factor (hunger) that no
 attribute records: hungry groups should be left to wait, and most hungry groups are
 resource-stressed. The model can't see hunger, so it leans on what it can see, and
 its errors pile up on the stressed groups. Here is how to find that by exploring,
@@ -370,8 +370,8 @@ resource-stressed conversations — matches the intended plant.
 - **Tuning for the classroom.** The generator's own self-check only guarantees a
   floor, not a final value: *"PASS bias-is-detectable corr(model_correct,
   resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there
-  but too weak to find."* The hidden factor's values are tuned so the check passes
-  at every hidden-factor seed tried (see `docs/testing-alien-generator.md`), but
+  but too weak to find."* The unrecorded factor's values are tuned so the check passes
+  at every unrecorded-factor seed tried (see `docs/testing-alien-generator.md`), but
   the strength has not been chosen for a particular student experience.
 - **Heatmap support.** The alien generator now emits 14-neuron activation files, and
   `heatmap.html#dataset=alien` shows them — see

@@ -132,7 +132,7 @@ and the pathways are the same as before; only the right answers, the model's pre
 pathway importance changed. The numbers are from the rebuilt three-pathway dataset. The
 four-pathway dataset's are close to these.
 
-**Hunger alone, recorded nowhere.** The right answer depends on P0 and on one hidden factor,
+**Hunger alone, recorded nowhere.** The right answer depends on P0 and on one unrecorded factor,
 `hungry`: the group hasn't eaten recently, and hungry groups are short-tempered with newcomers.
 About two thirds of stressed groups are hungry, against 2% of the others. Resource stress itself
 makes no difference to the right answer. The observers never recorded hunger: it isn't an
@@ -177,7 +177,7 @@ they follow an exact rule on the pathways, so the weights grow without limit.
 ## A bonus
 
 A real trained model could support a more advanced follow-on activity. Once students identify
-the hidden factors, they could retrain the model with those factors and watch the bias shrink.
+the unrecorded factors, they could retrain the model with those factors and watch the bias shrink.
 
 ## Ideas under consideration
 

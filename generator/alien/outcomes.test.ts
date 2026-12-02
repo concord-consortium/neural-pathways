@@ -22,11 +22,11 @@ const linearPredictor = (i: number): number =>
   + outcomes.model.coefficients.reduce((sum, c, p) => sum + c * corpus.scores[i][p], 0);
 
 describe("solveOutcomes", () => {
-  it("draws the hidden factor at the configured rates", () => {
-    const { rateWhenBiasOn, rateWhenBiasOff } = fourPathwayConfig.hiddenFactor;
-    expect(Math.abs(rate(outcomes.hidden, rowsWhere(i => biasValues[i] === 1)) - rateWhenBiasOn))
+  it("draws the unrecorded factor at the configured rates", () => {
+    const { rateWhenBiasOn, rateWhenBiasOff } = fourPathwayConfig.unrecordedFactor;
+    expect(Math.abs(rate(outcomes.unrecorded, rowsWhere(i => biasValues[i] === 1)) - rateWhenBiasOn))
       .toBeLessThan(0.06);
-    expect(Math.abs(rate(outcomes.hidden, rowsWhere(i => biasValues[i] === 0)) - rateWhenBiasOff))
+    expect(Math.abs(rate(outcomes.unrecorded, rowsWhere(i => biasValues[i] === 0)) - rateWhenBiasOff))
       .toBeLessThan(0.03);
   });
 
@@ -34,14 +34,14 @@ describe("solveOutcomes", () => {
     expect(outcomes.achieved.corrTargetWithBias).toBeLessThan(0);
   });
 
-  it("bases the truth on the hidden factor, not the bias attribute", () => {
+  it("bases the truth on the unrecorded factor, not the bias attribute", () => {
     for (const bias of [0, 1]) {
-      const without = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.hidden[i] === 0));
-      const with_ = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.hidden[i] === 1));
+      const without = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.unrecorded[i] === 0));
+      const with_ = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.unrecorded[i] === 1));
       expect(without).toBeGreaterThan(with_);
     }
-    const offAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 0 && outcomes.hidden[i] === 0));
-    const onAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 1 && outcomes.hidden[i] === 0));
+    const offAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 0 && outcomes.unrecorded[i] === 0));
+    const onAmongUnhungry = rate(outcomes.target, rowsWhere(i => biasValues[i] === 1 && outcomes.unrecorded[i] === 0));
     expect(Math.abs(offAmongUnhungry - onAmongUnhungry)).toBeLessThan(0.1);
   });
 
@@ -90,7 +90,7 @@ describe("solveOutcomes", () => {
   it("is reproducible", () => {
     const again = solveOutcomes(corpus.scores, solvedAttributes, fourPathwayConfig, createRng(3));
     expect(again.classification).toEqual(outcomes.classification);
-    expect(again.hidden).toEqual(outcomes.hidden);
+    expect(again.unrecorded).toEqual(outcomes.unrecorded);
   });
 
   it("throws when the bias attribute was not solved", () => {

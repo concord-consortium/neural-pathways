@@ -220,7 +220,7 @@ function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey).values;
   const unfair = (i: number) => outcomes.target[i] === 1 && outcomes.classification[i] === 0;
   const everyone = bias.map((_, i) => i);
-  const group = everyone.filter(i => bias[i] === 1 && outcomes.hidden[i] === 0);
+  const group = everyone.filter(i => bias[i] === 1 && outcomes.unrecorded[i] === 0);
   const rate = (indices: number[]) =>
     (indices.length === 0 ? 0 : indices.filter(unfair).length / indices.length);
   const overall = rate(everyone);
@@ -236,7 +236,7 @@ function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
 
 function hungerIsHidden(run: GeneratorRun): CheckResult {
   const { config, dataset, notes } = run;
-  const key = config.hiddenFactor.key.toLowerCase();
+  const key = config.unrecordedFactor.key.toLowerCase();
   const pattern = /\bhung(er|ry)\b/i;
   const places: [string, string][] = [
     ["the index", JSON.stringify(dataset.index)],
@@ -248,11 +248,11 @@ function hungerIsHidden(run: GeneratorRun): CheckResult {
     .filter(([, text]) => pattern.test(text) || text.toLowerCase().includes(key))
     .map(([where]) => where);
   return {
-    name: "hunger-is-hidden",
+    name: "hunger-is-unrecorded",
     passed: found.length === 0,
     detail: found.length === 0
-      ? `0 of ${places.length} outputs mention the hidden factor`
-      : `${found.length} of ${places.length} outputs mention the hidden factor: ${found.join(", ")}`,
+      ? `0 of ${places.length} outputs mention the unrecorded factor`
+      : `${found.length} of ${places.length} outputs mention the unrecorded factor: ${found.join(", ")}`,
   };
 }
 

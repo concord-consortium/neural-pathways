@@ -122,28 +122,28 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(/binary/i);
   });
 
-  it("rejects a hidden factor that is not more common where the bias attribute is on", () => {
+  it("rejects an unrecorded factor that is not more common where the bias attribute is on", () => {
     const config = clone();
-    config.hiddenFactor.rateWhenBiasOn = config.hiddenFactor.rateWhenBiasOff;
+    config.unrecordedFactor.rateWhenBiasOn = config.unrecordedFactor.rateWhenBiasOff;
     expect(() => validateConfig(config)).toThrow(/rateWhenBiasOn/);
   });
 
-  it("rejects a hidden factor rate outside (0, 1)", () => {
+  it("rejects an unrecorded factor rate outside (0, 1)", () => {
     for (const [field, value] of [
       ["rateWhenBiasOn", 1], ["rateWhenBiasOn", 1.2], ["rateWhenBiasOff", 0], ["rateWhenBiasOff", -0.1],
     ] as const) {
       const config = clone();
-      config.hiddenFactor.rateWhenBiasOn = 0.9;
-      config.hiddenFactor.rateWhenBiasOff = 0.1;
-      config.hiddenFactor[field] = value;
+      config.unrecordedFactor.rateWhenBiasOn = 0.9;
+      config.unrecordedFactor.rateWhenBiasOff = 0.1;
+      config.unrecordedFactor[field] = value;
       expect(() => validateConfig(config)).toThrow(/rateWhenBias/);
     }
   });
 
-  it("rejects a hidden factor with no effect", () => {
+  it("rejects an unrecorded factor with no effect", () => {
     for (const effect of [0, -1]) {
       const config = clone();
-      config.hiddenFactor.effect = effect;
+      config.unrecordedFactor.effect = effect;
       expect(() => validateConfig(config)).toThrow(/effect/);
     }
   });

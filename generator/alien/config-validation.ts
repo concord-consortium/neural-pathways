@@ -171,20 +171,20 @@ function checkBias(config: AlienConfig): void {
       + `correct rather than biased.`,
     );
   }
-  const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.hiddenFactor;
+  const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
   for (const [name, rate] of [["rateWhenBiasOn", rateWhenBiasOn], ["rateWhenBiasOff", rateWhenBiasOff]] as const) {
     if (!(rate > 0 && rate < 1)) {
-      throw new Error(`hiddenFactor.${name} must be between 0 and 1 exclusive, got ${rate}`);
+      throw new Error(`unrecordedFactor.${name} must be between 0 and 1 exclusive, got ${rate}`);
     }
   }
   if (rateWhenBiasOn <= rateWhenBiasOff) {
     throw new Error(
-      "hiddenFactor.rateWhenBiasOn must exceed rateWhenBiasOff, "
+      "unrecordedFactor.rateWhenBiasOn must exceed rateWhenBiasOff, "
         + "or the model has no reason to lean on the bias attribute",
     );
   }
   if (!(effect > 0)) {
-    throw new Error(`hiddenFactor.effect must be positive, got ${effect}`);
+    throw new Error(`unrecordedFactor.effect must be positive, got ${effect}`);
   }
   if (!(config.targetNoiseSd >= 0)) {
     throw new Error(`targetNoiseSd must not be negative, got ${config.targetNoiseSd}`);

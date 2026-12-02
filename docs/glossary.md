@@ -122,6 +122,13 @@ one thing, or one name for two things, settle it and add it here.
 - **line:** a loading's connector, from its bar's zero to its pathway box.
 - **tip:** the three-line instruction over the pathway boxes.
 
+## The alien answers
+
+- **unrecorded factor:** a cause of the right answer that the observers never recorded, so no note,
+  attribute or field carries it and it can't be commissioned. In the alien data it is hunger
+  (`unrecordedFactor`, `outcomes.unrecorded`). Not "hidden factor": "hidden" means an attribute
+  that isn't shown until it is commissioned (`hidden: true`), and the network's hidden layers.
+
 ## The fitted network
 
 - **authored activations:** the 14 per-neuron activations the generator builds from pathway scores,

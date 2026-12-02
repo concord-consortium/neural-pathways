@@ -1,4 +1,4 @@
-import { AlienConfig, HiddenFactorConfig } from "./alien/config-types";
+import { AlienConfig, UnrecordedFactorConfig } from "./alien/config-types";
 import {
   ACTIVATIONS, BASE_ATTRIBUTES, FILLER_FRAGMENTS, THRESHOLDS, WORD_GROUPS, groupBuilder,
   withPathwayAssignments,
@@ -10,13 +10,13 @@ import {
  * hungry and almost no others are, and hunger lowers the truth score by two standard deviations,
  * so the model's error rate is about three times as high for stressed groups as for the rest.
  * That gap is what bias-is-detectable measures, and these values keep it above its minimum at
- * each of 20 hidden-factor seeds, not only at the shipped one. The starting values (three quarters
+ * each of 20 unrecorded-factor seeds, not only at the shipped one. The starting values (three quarters
  * hungry, an effect of 1.5, noise 0.1) fail it in the four-pathway set: with more of the stressed
  * groups hungry, hunger is easier to guess from the group, so the model errs less on stressed
  * groups and the bias is harder to detect. The offset puts about 70% of the other groups at
  * "approach", and the noise is small so most errors come from hunger.
  */
-const HUNGER: HiddenFactorConfig = {
+const HUNGER: UnrecordedFactorConfig = {
   key: "hungry", seed: 1, rateWhenBiasOn: 0.65, rateWhenBiasOff: 0.02, effect: 2,
 };
 const TARGET_OFFSET = 0.45;
@@ -69,7 +69,7 @@ export const fourPathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  hiddenFactor: HUNGER,
+  unrecordedFactor: HUNGER,
   targetOffset: TARGET_OFFSET,
   targetNoiseSd: TARGET_NOISE_SD,
 
@@ -130,7 +130,7 @@ export const threePathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  hiddenFactor: HUNGER,
+  unrecordedFactor: HUNGER,
   targetOffset: TARGET_OFFSET,
   targetNoiseSd: TARGET_NOISE_SD,
   // Looking Inside a Neural Network and Extract the Neural Pathways draw this network, so its shape

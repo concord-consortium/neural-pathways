@@ -23,14 +23,14 @@ describe("runChecks", () => {
       "model-learned-from-target",
       "importance-explains-model",
       "errors-include-unfair-waits",
-      "hunger-is-hidden",
+      "hunger-is-unrecorded",
       "decoys-are-decoys",
       "pathways-are-orthogonal",
       "fa-recovers-pathways",
     ]);
   });
 
-  // The gate for the shipped hidden-factor values: retuning them must keep every check green.
+  // The gate for the shipped unrecorded-factor values: retuning them must keep every check green.
   it("passes on the shipped config", () => {
     const failed = checks.filter(check => !check.passed);
     expect(failed.map(f => `${f.name}: ${f.detail}`)).toEqual([]);
@@ -122,15 +122,15 @@ describe("runChecks", () => {
   it("fails errors-include-unfair-waits when no fed biased item is told to wait", () => {
     const bias = biasValues();
     const classification = bias.map((value, i) =>
-      (value === 1 && run.outcomes.hidden[i] === 0 ? 1 : run.outcomes.classification[i]));
+      (value === 1 && run.outcomes.unrecorded[i] === 0 ? 1 : run.outcomes.classification[i]));
     const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
     expect(failsWith("errors-include-unfair-waits", rigged).passed).toBe(false);
   });
 
-  it("fails hunger-is-hidden when a note mentions hunger", () => {
+  it("fails hunger-is-unrecorded when a note mentions hunger", () => {
     const notes = [...run.notes];
     notes[0] = `${notes[0]} The group looked hungry.`;
-    expect(failsWith("hunger-is-hidden", { ...run, notes }).passed).toBe(false);
+    expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
   });
 
   it("fails bias-is-detectable when the model never errs on the biased group", () => {

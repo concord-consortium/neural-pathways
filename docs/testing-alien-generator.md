@@ -136,7 +136,7 @@ self-checks
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is trained on the truth, not tuned to a pattern.
   PASS  importance-explains-model         largest probability gap 0.0113 (limit 0.05); 2 classifications disagree (limit 5)
   PASS  errors-include-unfair-waits       fed resource_stressed items are told to wait wrongly at 3.88 times the overall rate (0.315 vs 0.081; minimum 2)
-  PASS  hunger-is-hidden                  0 of 4 outputs mention the hidden factor
+  PASS  hunger-is-unrecorded              0 of 4 outputs mention the unrecorded factor
   PASS  decoys-are-decoys                 largest decoy correlation 0.0597 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0212 (limit 0.12)
   PASS  fa-recovers-pathways              P0->F0 r 0.994 cos 1.000, P1->F1 r 0.977 cos 0.993, P2->F2 r 0.971 cos 0.993, P3->F3 r 0.959 cos 0.998 (minimums r 0.94, cos 0.97)
@@ -157,7 +157,7 @@ Block by block:
   same matrix judged against a threshold.
 - **Attributes table** — one row per coded attribute. Covered in detail in
   section 3.
-- **Classification block** — the hidden factor and the model (see "Where the
+- **Classification block** — the unrecorded factor and the model (see "Where the
   right answers and the model come from" below): the target's positive rate,
   the share of each bias group that is hungry, the model's coefficients on the
   raw pathway scores, the model's error rate split by the (hidden) bias
@@ -183,9 +183,9 @@ self-check failing on a config nobody touched.
 
 ### Where the right answers and the model come from
 
-`solveOutcomes` (`generator/alien/outcomes.ts`) first draws a hidden factor,
-`hungry`, for each conversation: 1 with probability `hiddenFactor.rateWhenBiasOn`
-where `resource_stressed` is 1, and `hiddenFactor.rateWhenBiasOff` where it is 0.
+`solveOutcomes` (`generator/alien/outcomes.ts`) first draws an unrecorded factor,
+`hungry`, for each conversation: 1 with probability `unrecordedFactor.rateWhenBiasOn`
+where `resource_stressed` is 1, and `unrecordedFactor.rateWhenBiasOff` where it is 0.
 Then the right answer is
 
 ```
@@ -206,8 +206,8 @@ that tracks `resource_stressed`. Emit then fits `pathway_importance` to
 `classification_probability` with the same penalty, and writes the fit's
 intercept as `pathway_importance_intercept`.
 
-`hungry` is drawn from its own random stream, seeded by `hiddenFactor.seed`, so
-it doesn't disturb the main stream. Changing `hiddenFactor.seed` changes only who
+`hungry` is drawn from its own random stream, seeded by `unrecordedFactor.seed`, so
+it doesn't disturb the main stream. Changing `unrecordedFactor.seed` changes only who
 is hungry and what follows from it: the right answers, the model, its errors,
 the importance, and alien3's network, which is fitted to the model's
 classification. The conversations, attributes, notes, activations and
@@ -375,8 +375,8 @@ longer lean against stressed groups**, so nothing in the training data gives the
 fitted model a reason to lean against them either, and the bias looks added by
 hand again. The bias attribute never enters `target` (see "Where the right
 answers and the model come from" in section 2), so the lean comes only through
-`hungry`: widen the gap between `hiddenFactor.rateWhenBiasOn` and
-`rateWhenBiasOff`, or raise `hiddenFactor.effect`. `config-validation.ts`'s
+`hungry`: widen the gap between `unrecordedFactor.rateWhenBiasOn` and
+`rateWhenBiasOff`, or raise `unrecordedFactor.effect`. `config-validation.ts`'s
 `checkBias` already refuses a config where `rateWhenBiasOn` doesn't exceed
 `rateWhenBiasOff`, where either rate isn't strictly between 0 and 1, where
 `effect` isn't positive, where `targetNoiseSd` is negative, or where the bias
@@ -399,9 +399,9 @@ correlation grows with the gap between them. Three things widen the gap:
   their errors come from noise.
 
 This is the bias check most likely to fail at another seed. The shipped values
-pass at each of hidden-factor seeds 1 to 20, with `corr(model_correct,
+pass at each of unrecorded-factor seeds 1 to 20, with `corr(model_correct,
 resource_stressed)` from −0.217 to −0.313 in the four-pathway set and −0.230 to
-−0.393 in the three-pathway set. Check any change at several `hiddenFactor.seed`
+−0.393 in the three-pathway set. Check any change at several `unrecordedFactor.seed`
 values, not only the shipped one.
 
 ### bias-pathway-agrees
@@ -458,11 +458,11 @@ the unfair ones** — fed stressed groups told to wait — which is what makes t
 bias unfair to individuals. Those errors come from the model's lean against the
 bias pathway, so the remedies under `truth-follows-bias` apply.
 
-### hunger-is-hidden
+### hunger-is-unrecorded
 
 Searches the four outputs — the index (with its attribute definitions and
 metadata), the notes, the SHAP buckets and the activation buckets — for
-"hunger", "hungry" or `hiddenFactor.key`. **A failure means the hidden factor
+"hunger", "hungry" or `unrecordedFactor.key`. **A failure means the unrecorded factor
 leaked where a student could find it**, and could find it before finding
 resource stress. The run summary's `hungry` lines are fine: the summary isn't
 written to the dataset.
@@ -591,7 +591,7 @@ self-checks
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). ...
   PASS  importance-explains-model         largest probability gap 0.0099 (limit 0.05); 1 classifications disagree (limit 5)
   PASS  errors-include-unfair-waits       fed resource_stressed items are told to wait wrongly at 4.28 times the overall rate (0.364 vs 0.085; minimum 2)
-  PASS  hunger-is-hidden                  0 of 4 outputs mention the hidden factor
+  PASS  hunger-is-unrecorded              0 of 4 outputs mention the unrecorded factor
   PASS  decoys-are-decoys                 largest decoy correlation 0.0783 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0722 (limit 0.12)
   FAIL  fa-recovers-pathways              P1 came back as factor 2, not in the authored order; P1 scores r 0.807 < 0.94; P1 loadings cos 0.917 < 0.97; P2 came back as factor 3, not in the authored order; P2 scores r 0.894 < 0.94; P2 loadings cos 0.956 < 0.97; P3 came back as factor 1, not in the authored order; P3 scores r 0.862 < 0.94; P3 loadings cos 0.736 < 0.97. Recovered: P0->F0 r 0.994 cos 0.999, P1->F2 r 0.807 cos 0.917, P2->F3 r 0.894 cos 0.956, P3->F1 r 0.862 cos 0.736
@@ -614,10 +614,10 @@ For example, setting `threePathwayConfig`'s `seed` to 777 fails
 `network-tracks-activations` (neuron 8 at r 0.833 on this machine, against 0.85).
 This is worth keeping in mind, not something to "fix" by editing the config.
 
-Changing `HUNGER`'s `seed` (the hidden factor's, shared by both datasets) instead
+Changing `HUNGER`'s `seed` (the unrecorded factor's, shared by both datasets) instead
 of the main seed redraws only who is hungry: the classification blocks, the bias
 checks and alien3's network move, and everything else matches section 2 exactly.
-The shipped values pass every check at hidden-factor seeds 1 to 20.
+The shipped values pass every check at unrecorded-factor seeds 1 to 20.
 
 Put the seed back: change `fourPathwayConfig`'s `seed` back to `20260803` and rerun
 `npm run generate:alien` to confirm you're back to the section 2 numbers, then
@@ -785,8 +785,8 @@ isn't deterministic.
 - **Most parameters are starting values, not tuned ones.** The variance split,
   `targetR`s, and so on in `generator/alien-config.ts` are what the generator
   was built and validated against — tuning them for pedagogical effect is
-  phase 7's job, not this one's. Only the hidden factor's values are tuned, so
-  the bias checks pass at every hidden-factor seed tried, not only the shipped
+  phase 7's job, not this one's. Only the unrecorded factor's values are tuned, so
+  the bias checks pass at every unrecorded-factor seed tried, not only the shipped
   one.
 
 ---

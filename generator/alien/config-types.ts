@@ -84,11 +84,11 @@ export interface NetworkConfig {
   maxEpochs: number;
 }
 
-export interface HiddenFactorConfig {
+export interface UnrecordedFactorConfig {
   /** Name used in checks and the summary. Never emitted. */
   key: string;
   /**
-   * Seeds the hidden factor's own RNG, so drawing it leaves the main stream, and with it the notes
+   * Seeds the unrecorded factor's own RNG, so drawing it leaves the main stream, and with it the notes
    * and activations, as they were.
    */
   seed: number;
@@ -162,10 +162,10 @@ export interface AlienConfig {
   /** Pathway the truth genuinely depends on. */
   truthPathway: number;
   /**
-   * A hidden factor the truth depends on and the model never sees. It is common where the bias
+   * An unrecorded factor the truth depends on and the model never sees. It is common where the bias
    * attribute is on, so the model, fitted without it, learns to lean on the bias attribute's pathway.
    */
-  hiddenFactor: HiddenFactorConfig;
+  unrecordedFactor: UnrecordedFactorConfig;
   /** Added to the truth score before it is thresholded at 0; sets the share of items that are approach. */
   targetOffset: number;
   /** Standard deviation of the noise added to the truth score, in standard deviations of the truth pathway. */

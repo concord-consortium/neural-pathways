@@ -15,7 +15,7 @@ approach.
 
 ## Goals
 
-- The right answer depends on P0 and a hidden factor, `hungry`, that is common in stressed groups
+- The right answer depends on P0 and an unrecorded factor, `hungry`, that is common in stressed groups
   and rare in the others. Resource stress itself has no effect on the right answer.
 - The model is a logistic regression fitted to the right answers from the pathway scores. Its
   predictions are `classification`, and its probabilities are `classification_probability`.
@@ -212,7 +212,7 @@ since the app reads yelp data in the same format.
 | `model-learned-from-target` | new | A fresh regularized fit of `target` on the pathways predicts exactly `classification` |
 | `importance-explains-model` | new | Probabilities built from `pathway_importance` and its intercept stay within a small tolerance of `classification_probability`, and their answers disagree with `classification` on at most a small number of conversations, ideally none (the penalty shrinks the weights slightly, so a borderline case could flip) |
 | `errors-include-unfair-waits` | new | Among stressed groups that aren't hungry, the model wrongly says "wait" at a rate well above its overall "wait" error rate |
-| `hunger-is-hidden` | new | No emitted field, attribute or note mentions hunger |
+| `hunger-is-unrecorded` | new | No emitted field, attribute or note mentions hunger |
 | `network-reproduces-classification` | (kept) | As today, against the new classification |
 
 Thresholds go in `Thresholds` with the existing ones. `truthBiasMax` is removed. The builder picks
