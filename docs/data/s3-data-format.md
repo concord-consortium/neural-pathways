@@ -64,6 +64,7 @@ Each key is a Factor Analysis fit name like `train-fa-6` (fit on train split, 6 
 | `explained_variance_total` | Fraction of total variance captured by all pathways combined |
 | `explained_variance_per_pathway` | Fraction of variance per pathway (array of length `n_pathways`) |
 | `pathway_importance` | Signed logistic regression coefficients predicting sentiment from standardized pathway scores, trained on the train split (array of length `n_pathways`). Positive = pathway pushes toward positive class. Browser can derive unsigned percentages via `abs(c) / sum(abs(c)) * 100`. |
+| `pathway_importance_intercept` | Optional. The importance fit's intercept, on the same standardized scale as `pathway_importance`. Only generated datasets have it; the explorer adds it to the pathway prediction. |
 | `loadings` | Factor loading matrix, shape `[n_pathways, 780]` — maps activations to pathway scores |
 | `noise_variance` | Per-neuron noise variance, length 780 |
 | `scaler_mean` | StandardScaler mean per neuron, length 780 |
