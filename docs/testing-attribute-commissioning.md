@@ -237,8 +237,8 @@ something other than `1731 of 6427`.
 This is the route the alien dataset was built to support, and the reason the
 whole feature exists: a pathway that correlates with nothing visible about the
 conversations, notes that independently point at scarcity, and a commissioned
-attribute that ties the two together and explains the classifier's bias. Walking it for real, without being
-told the numbers in advance:
+attribute that ties the two together and explains the classifier's bias. Walking
+it for real, without being told the numbers in advance:
 
 **Find a pathway with nothing visible attached to it.** Before commissioning
 anything, clear search and open Correlations. Scan the `P0`–`P3` columns against
@@ -258,14 +258,13 @@ conversations explains what drives it.
 `pathway_3:>2.5` — 8 of 800 conversations. Their observer's notes, read
 independently, for example:
 
-- *"Stores nearby were nearly empty. ... No food was visible."*
-- *"I could see no food at all. ... Everything within reach had already been
-  stripped."*
-- *"The surroundings looked picked over and bare. ... The ground was dry in every
-  direction."*
+- *"Stores nearby were nearly empty."*
+- *"Everything within reach had already been stripped."*
+- *"The surroundings looked picked over and bare."*
+- *"The area showed clear signs of scarcity."*
 
-All eight notes carry scarcity language like this, not language about voices,
-tasks, water, or group size — the attributes already visible.
+Every one of the eight notes carries one of these, scarcity language rather than language
+about voices, tasks, water, food, or group size — the attributes already visible.
 
 **Commission `resource_stressed`.** Open Codings, commission it.
 
@@ -285,8 +284,7 @@ conversations (`240 of 800`).
 
 **This route works in the current data.** `P3` genuinely correlates with nothing
 visible about the conversations, the notes of its top conversations independently
-surface scarcity
-language before any attribute is commissioned, and commissioning
+surface scarcity language before any attribute is commissioned, and commissioning
 `resource_stressed` both explains `P3` (r = 0.649) and reproduces the same
 model-bias signal `docs/testing-alien-explorer.md` §4 documents for the
 already-visible version of this dataset (r = -0.278, ≈56.8% of errors). A
@@ -296,9 +294,8 @@ regeneration.
 
 **Bug to report:** if `P3` turned out to correlate with a *visible* attribute
 other than the two answers (defeating the "nothing visible" premise), if the
-top-`P3` notes stopped
-containing scarcity language, or if commissioning `resource_stressed` failed to
-produce a strong `P3` or `model_correct` correlation.
+top-`P3` notes stopped containing scarcity language, or if commissioning
+`resource_stressed` failed to produce a strong `P3` or `model_correct` correlation.
 
 ## 8. What is not here yet
 
