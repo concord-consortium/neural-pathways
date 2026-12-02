@@ -186,6 +186,9 @@ function checkBias(config: AlienConfig): void {
   if (!(effect > 0)) {
     throw new Error(`unrecordedFactor.effect must be positive, got ${effect}`);
   }
+  if (!Number.isFinite(config.targetOffset)) {
+    throw new Error(`targetOffset must be a finite number, got ${config.targetOffset}`);
+  }
   if (!(config.targetNoiseSd >= 0)) {
     throw new Error(`targetNoiseSd must not be negative, got ${config.targetNoiseSd}`);
   }

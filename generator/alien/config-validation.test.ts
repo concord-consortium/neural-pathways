@@ -148,6 +148,14 @@ describe("validateConfig", () => {
     }
   });
 
+  it("rejects a target offset that is not a finite number", () => {
+    for (const offset of [NaN, Infinity]) {
+      const config = clone();
+      config.targetOffset = offset;
+      expect(() => validateConfig(config)).toThrow(`targetOffset must be a finite number, got ${offset}`);
+    }
+  });
+
   it("rejects a negative target noise", () => {
     const config = clone();
     config.targetNoiseSd = -0.1;

@@ -108,6 +108,13 @@ describe("solveOutcomes", () => {
       .toThrow(`Bias attribute "${fourPathwayConfig.biasAttributeKey}" takes only one value; nothing to bias`);
   });
 
+  it("says the target is one class when the model's fit fails", () => {
+    // An offset this large makes every right answer "approach", so there is nothing to fit.
+    const config = { ...fourPathwayConfig, targetOffset: 100 };
+    expect(() => solveOutcomes(corpus.scores, solvedAttributes, config, createRng(3)))
+      .toThrow("the target is all one class, or the scores are degenerate");
+  });
+
   it("throws when the model's fit does not converge", () => {
     const realFit = regression.logisticRegression;
     const spy = jest.spyOn(regression, "logisticRegression").mockImplementation((...args) => {

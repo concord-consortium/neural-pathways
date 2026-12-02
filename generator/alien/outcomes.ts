@@ -79,7 +79,13 @@ export function solveOutcomes(
 
   // The model is fitted without the unrecorded factor, so it leans on whatever pathway tracks it.
   const fit = logisticRegression(scores, target, { l2C: STANDARD_L2_C });
-  if (!fit || !fit.converged) {
+  if (!fit) {
+    throw new Error(
+      "The logistic fit of the target on the pathway scores failed: the target is all one class, or the "
+      + "scores are degenerate. Check targetOffset and the unrecorded factor's effect.",
+    );
+  }
+  if (!fit.converged) {
     throw new Error("The logistic fit of the target on the pathway scores did not converge");
   }
   const classification = fit.linearPredictor.map(value => (value >= 0 ? 1 : 0));
