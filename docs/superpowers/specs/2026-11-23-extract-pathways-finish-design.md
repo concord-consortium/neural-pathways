@@ -1,4 +1,4 @@
-# Extract the Neural Pathways, Finished: Picking, the Keys, and the 562 px Height — Design
+# Extract the Neural Pathways, Finished: Picking, the Legends, and the 562 px Height — Design
 
 NPW-24. Builds on NPW-33 (Setup, Collect a Message), NPW-48 (Collect All Messages, Extract
 Pathways), NPW-38 (Animate and speed), NPW-44 (About) and NPW-75 (the Interactive leaves out the
@@ -13,10 +13,10 @@ prototype does next, and makes the view fit the Activity Player on a Chromebook:
 1. **Picking.** Once the pathways are drawn, a student can pick one of the 14 lifted neurons or one
    of the three pathway boxes to see only its loadings, by mouse or keyboard. Picking it again shows
    them all. A three-line tip says what to do.
-2. **The panel head's keys.** The head gets the neuron activation legend (NPW-23's
+2. **The panel head's legends.** The head gets the neuron activation legend (NPW-23's
    `ActivationLegend`) and a divider to the left of Animate and speed. Once the pathways are
-   extracted, a loading legend slides in beside the legend.
-3. **The fallback font.** The title, the keys and the Animate controls fit, or wrap, even when
+   extracted, a loading legend slides in beside the activation legend.
+3. **The fallback font.** The title, the legends and the Animate controls fit, or wrap, even when
    Barlow Condensed hasn't loaded.
 4. **The 562 px height.** As an Interactive, the view fits 1024 × 562 without the page scrolling.
 
@@ -226,15 +226,15 @@ technology; the caption and signs are read. Colors stay in forced colors, like t
 
 ### The loading legend's slide
 
-Before the pathways are extracted the key takes no room: not displayed, so the head's gap doesn't
-open beside it. As Extract Pathways' lines arrive (`scene.pathways.lines` going 0 to 1), the key
+Before the pathways are extracted the legend takes no room: not displayed, so the head's gap doesn't
+open beside it. As Extract Pathways' lines arrive (`scene.pathways.lines` going 0 to 1), the legend
 widens from 0 to its measured width, and its opacity fades in from 0.35 of the way through, as
 `showLoadKey` does (widen over the whole, fade over 0.7 of it starting at 0.35), so it reaches 0.93
-as the lines end. At rest after Extract Pathways it is shown in full. Driving it from `lines` means
+as the lines end. The gap before it opens in step with its width. At rest after Extract Pathways it is shown in full. Driving it from `lines` means
 speed, Animate off and reduced motion apply as they do to the lines, and coming back to the view
 shows it at once.
 
-The key is shown when `pathwaysDone` (or the scene's `pathways.lines > 0`), and hidden otherwise,
+The legend is shown once the scene's lines start (`pathways.lines > 0`), and hidden otherwise,
 including after Reset.
 
 ### Without the web font
@@ -249,7 +249,7 @@ and the page may then scroll down at 562 px: that is accepted, as in Looking Ins
 
 `CANVAS_HEIGHT` is 404, down from 440. With the web fonts loaded, at the minimum layout width, the
 Interactive is then 9 + 44 + 9 + (80 + 404) + 16 = 562 px, provided the head stays one line there
-with both keys shown. The builder confirms that, and that the minimum layout width (now computed by
+with both legends shown. The builder confirms that, and that the minimum layout width (now computed by
 `minCanvasWidth` at the new height) still holds the head on one line; if it doesn't, the minimum
 layout width is raised to where it does, as NPW-23 did for Looking Inside.
 
@@ -284,7 +284,7 @@ Switching views and back lands in "At rest, nothing picked" if the pathways are 
 - **pick:** the one lifted neuron or pathway whose loadings are shown alone, or none.
   `PathwaysPick`.
 - **tip:** the three-line instruction over the pathway boxes.
-- **loading legend:** `LoadingLegend`, the head's key for the loading bars, beside the activation
+- **loading legend:** `LoadingLegend`, the head's legend for the loading bars, beside the activation
   legend. The story and the prototype call it the loading key; code and docs say loading legend.
 
 ## Prototype comparison
@@ -326,11 +326,11 @@ Switching views and back lands in "At rest, nothing picked" if the pathways are 
 
 ### Manual, once, before the PR
 Compare against the prototype in the Activity Player preview size (1024 × 562): the picture after
-Extract Pathways, a picked neuron, a picked pathway, the tip, the head with both keys.
+Extract Pathways, a picked neuron, a picked pathway, the tip, the head with both legends.
 
 ## Docs
 
-- The view's README: what's here (pick, targets, tip, keys), the Size section for 404 px and the
+- The view's README: what's here (pick, targets, tip, legends), the Size section for 404 px and the
   new minimum layout size, and "Still to come" removed.
 - `docs/view-state.md`: the pick under "Deliberately not kept".
 - `docs/glossary.md`: the terms above.

@@ -141,8 +141,8 @@ directions. It allows content that needs a two-dimensional layout, such as a dia
   the head is 89 px tall rather than 62, at 990 px and at 910 px alike. Its items wrap rather than
   overflow, so nothing runs past the panel at 910 px or at 480 px, and the panels' smallest grows
   with the head, so the page scrolls down sooner. Extract the Neural Pathways' head, which holds
-  both legends, is on one line in the fallback font only from about 993 px, against 801 px with the
-  web fonts. Below that it is 90 px tall rather than 62, and below about 975 px About drops below
+  both legends, is on one line in the fallback font only from about 993 px (its README gives the
+  width with the web fonts). Below that it is 90 px tall rather than 62, and below about 975 px About drops below
   the steps, so at the view's 915 px minimum a 562 px Interactive scrolls down 78 px. It fits the
   designed 1024 × 562 either way. Nothing in the head runs past the panel at 480 px or at 915 px.
   These were measured in Chromium on a Mac. Only the messages' font, Spline Sans Mono, is served

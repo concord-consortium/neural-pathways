@@ -120,7 +120,7 @@ $two-columns-width: layout.$width + 10px + $step-row-width;
   @include panel.panel-head-title;
 }
 
-// The legend, the rule and the controls, which move as one.
+// The legend, the rule and the controls (see `panel-head-tools`).
 .looking-inside__network-tools {
   @include panel.panel-head-tools;
 }

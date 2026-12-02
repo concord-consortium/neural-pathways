@@ -88,11 +88,12 @@ export const NeuronTargets: React.FC<NeuronTargetsProps> = ({ layout, pass, outp
   // The neuron with focus, from its focus event to its blur.
   const focusedRef = useRef<NeuronRef>(undefined);
 
-  // Something other than a focus change can leave the focused neuron unreached, such as a click on
-  // a button in Safari, which doesn't focus the button. The neuron's button is gone, and focus
-  // would fall to the page, so it goes to the Tab stop instead. The browser may not have let go of
-  // the old button yet, or may have dropped focus without a blur. With nothing reached there is no
-  // Tab stop, so the view hears that the focus is gone, as a blur would have told it.
+  // Something other than a focus change can leave the focused neuron unreached, such as a click in
+  // Safari on the message card's Next, which doesn't focus the button but shows a message the steps
+  // haven't reached as far. The neuron's button is gone, and focus would fall to the page, so it goes
+  // to the Tab stop instead. The browser may not have let go of the old button yet, or may have
+  // dropped focus without a blur. With nothing reached there is no Tab stop, so the view hears that
+  // the focus is gone, as a blur would have told it.
   useLayoutEffect(() => {
     const lost = focusedRef.current;
     if (!lost || lost.column < reachedColumns) {

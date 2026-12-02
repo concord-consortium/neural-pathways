@@ -64,8 +64,8 @@ The panel's head must also hold the title, both legends and the Animate controls
 Playwright on a Mac, with Extract Pathways done, the head stays one line down to an Interactive
 801 px wide, 114 px under the minimum. Chrome on Linux draws text about 2 px wider (see Looking
 Inside's README), which doesn't touch that. In the fallback font, which is wider, the head wraps
-below about 993 px, the legends and the controls dropping below the title, and the page then
-scrolls down in a 562 px Interactive (`docs/accessibility.md` has the sizes). That is accepted, as
+sooner, the legends and the controls dropping below the title, and the page then scrolls down in a
+562 px Interactive (`docs/accessibility.md` has those sizes). That is accepted, as
 it is for Looking Inside's head.
 
 About sits at the right end of the step row, with the steps centered on the panel. Below 820 px it

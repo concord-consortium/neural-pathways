@@ -93,8 +93,7 @@ it is a real rewrite, the `lab` original may stay until nothing in `lab` needs i
 - `loading-legend/`: `LoadingLegend`, the legend for a loading bar: the caption "Loading" over two
   stacked bars, one running left from the middle for "−" and one running right for "+". The bars are
   `aria-hidden` and keep their colors in forced-colors mode, on a white backing of their own; the
-  caption and signs are the text. A
-  view places it in its own head, beside `ActivationLegend`.
+  caption and signs are the text. A view places it in its own head, beside `ActivationLegend`.
 - `animation-controls/`: the Animate checkbox and the Slow/Medium/Fast speed slider, for any view
   whose state is `Animated`. The step player reads the same two values from the state the view
   gives it, so a view places the control and passes its state to both.
