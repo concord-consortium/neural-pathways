@@ -90,6 +90,47 @@ describe("runChecks", () => {
     expect(failsWith("importance-explains-model", rigged).passed).toBe(false);
   });
 
+  const withImportance = (scale: number): GeneratorRun => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const fit = fits[fitName];
+    const riggedFits = {
+      ...fits,
+      [fitName]: {
+        ...fit,
+        pathway_importance: fit.pathway_importance.map(value => scale * value),
+        pathway_importance_intercept: scale * (fit.pathway_importance_intercept as number),
+      },
+    };
+    const metadata = { ...run.dataset.index.metadata, fa_fits: riggedFits };
+    return { ...run, dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } } };
+  };
+
+  it("fails importance-explains-model on the probability gap alone", () => {
+    // Shrinking the importance fit, intercept included, moves every probability toward 0.5 but
+    // flips almost no labels.
+    const rigged = withImportance(0.75);
+    const result = failsWith("importance-explains-model", rigged);
+    expect(result.passed).toBe(false);
+    const [, gap, mismatches] = /largest probability gap ([\d.]+).*?(\d+) classifications disagree/
+      .exec(result.detail) as RegExpExecArray;
+    expect(Number(gap)).toBeGreaterThan(fourPathwayConfig.thresholds.importanceProbabilityTolerance);
+    expect(Number(mismatches)).toBeLessThanOrEqual(fourPathwayConfig.thresholds.importanceMismatchMax);
+  });
+
+  it("fails importance-explains-model on the disagreements alone", () => {
+    const thresholds = { ...run.config.thresholds, importanceProbabilityTolerance: 1, importanceMismatchMax: 0 };
+    const result = failsWith("importance-explains-model", { ...run, config: { ...run.config, thresholds } });
+    expect(result.passed).toBe(false);
+    expect(result.detail).not.toMatch(/ 0 classifications disagree/);
+  });
+
+  it("fails bias-pathway-agrees when the right answers lean the other way", () => {
+    // Only the target changes: the model still leans against the group, the right answers don't.
+    const rigged = { ...run, outcomes: { ...run.outcomes, target: [...biasValues()] } };
+    expect(failsWith("bias-pathway-agrees", rigged).passed).toBe(false);
+  });
+
   it("fails importance-explains-model, naming the field, when the fit has no intercept", () => {
     const fitName = fourPathwayConfig.fitName;
     const fits = run.dataset.index.metadata.fa_fits;
