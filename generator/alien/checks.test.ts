@@ -168,6 +168,23 @@ describe("runChecks", () => {
     expect(failsWith("errors-include-unfair-waits", rigged).passed).toBe(false);
   });
 
+  it("compares the fed biased group's unfair waits with everyone's", () => {
+    // The ratio the check should measure, against every conversation as the baseline. Thresholds a
+    // hair either side of it decide pass and fail, so measuring against another baseline fails.
+    const bias = biasValues();
+    const { target, classification, unrecorded } = run.outcomes;
+    const unfair = (i: number) => target[i] === 1 && classification[i] === 0;
+    const everyone = bias.map((_, i) => i);
+    const group = everyone.filter(i => bias[i] === 1 && unrecorded[i] === 0);
+    const rate = (rows: number[]) => rows.filter(unfair).length / rows.length;
+    const ratio = rate(group) / rate(everyone);
+    const withMinimum = (unfairWaitRatioMin: number) => failsWith("errors-include-unfair-waits", {
+      ...run, config: { ...run.config, thresholds: { ...run.config.thresholds, unfairWaitRatioMin } },
+    });
+    expect(withMinimum(ratio - 1e-9).passed).toBe(true);
+    expect(withMinimum(ratio + 1e-9).passed).toBe(false);
+  });
+
   it("fails hunger-is-unrecorded when a note mentions hunger", () => {
     const notes = [...run.notes];
     notes[0] = `${notes[0]} The group looked hungry.`;
