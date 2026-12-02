@@ -14,6 +14,7 @@ import { extractGeometry, minCanvasWidth } from "./extract-geometry";
 import { flightDuration } from "./flight";
 import { extractPathwaysSceneAt } from "./pathways-timeline";
 import { pathwaysLayout } from "./pathways-layout";
+import { PathwaysPick } from "./pick";
 import { TIP_LINES } from "./pick-targets";
 import { setupSceneAt } from "./setup-timeline";
 
@@ -24,11 +25,11 @@ const scales = networkScales(fixtureNetwork, passes);
 // jsdom has no ResizeObserver, so the drawing lays out at its narrowest.
 const geometry = extractGeometry(SIZES, 0);
 
-function renderDrawing(scene: ExtractScene, atRest = true) {
+function renderDrawing(scene: ExtractScene, atRest = true, pick: PathwaysPick = undefined) {
   return render(
     <ExtractDrawing network={fixtureNetwork} passes={passes} scales={scales} outputLabels={LABELS} scene={scene}
       headingId="panel-head" deckSize={passes.length}
-      loadings={fixtureLoadings} pick={undefined} onPick={jest.fn()} atRest={atRest} />,
+      loadings={fixtureLoadings} pick={pick} onPick={jest.fn()} atRest={atRest} />,
   );
 }
 
@@ -357,6 +358,20 @@ describe("ExtractDrawing", () => {
       view.unmount();
       renderDrawing(deckRestScene(SIZES, 20));
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
+  it("ignores a pick while a step plays, drawing and describing every loading", () => {
+    jest.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    try {
+      renderDrawing(pathwaysRestScene(SIZES, 20, fixtureLoadings), false, { kind: "neuron", index: 3 });
+      expect(screen.getByRole("img", {
+        name: "The 14 hidden neurons, with their loadings on three pathways drawn from all 20 messages.",
+      })).toBeInTheDocument();
+      expect(screen.getAllByTestId("pathway-line")).toHaveLength(42);
+      expect(screen.queryByTestId("pick-ring")).not.toBeInTheDocument();
     } finally {
       jest.restoreAllMocks();
     }

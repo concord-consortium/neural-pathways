@@ -118,6 +118,22 @@ describe("PickTargets", () => {
     expect(neuronButtons()[13].tabIndex).toBe(0);
   });
 
+  it("moves the boxes' Tab stop with End, Home and the arrow keys, within the three boxes", () => {
+    renderTargets();
+    const boxes = boxButtons();
+    boxes[0].focus();
+    fireEvent.keyDown(boxes[0], { key: "End" });
+    expect(boxes[2]).toHaveFocus();
+    expect(boxes.map(box => box.tabIndex)).toEqual([-1, -1, 0]);
+    expect(fireEvent.keyDown(boxes[2], { key: "ArrowDown" })).toBe(true);
+    expect(boxes[2]).toHaveFocus();
+    fireEvent.keyDown(boxes[2], { key: "ArrowUp" });
+    expect(boxes[1]).toHaveFocus();
+    fireEvent.keyDown(boxes[1], { key: "Home" });
+    expect(boxes[0]).toHaveFocus();
+    expect(boxes.map(box => box.tabIndex)).toEqual([0, -1, -1]);
+  });
+
   it("moves the Tab stop to what is clicked", () => {
     renderTargets();
     fireEvent.click(screen.getByRole("button", { name: neuronName(6) }));
@@ -158,6 +174,13 @@ describe("PickTargets", () => {
         names={NAMES} pick={{ kind: "neuron", index: 3 }} onPick={jest.fn()} />,
     );
     expect(pressed()).toEqual([screen.getByRole("button", { name: neuronName(3) })]);
+  });
+
+  it("leaves the hover ring off the picked neuron, whose pick ring shows already", () => {
+    renderTargets({ kind: "neuron", index: 3 });
+    // eslint-disable-next-line testing-library/no-node-access -- the hover ring is a circle in the target
+    const hasHoverRing = (button: HTMLElement) => !!button.querySelector(".pick-targets__hover-ring");
+    expect(neuronButtons().map(hasHoverRing)).toEqual(NAMES.map((_, k) => k !== 3));
   });
 
   it("shows the tip's three lines, hidden from assistive technology", () => {

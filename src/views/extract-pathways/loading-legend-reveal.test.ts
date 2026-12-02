@@ -1,4 +1,3 @@
-import { clamp01 } from "../../core/network-diagram/easing";
 import { finishedPathways, restScene } from "./extract-scene";
 import { loadingLegendReveal } from "./loading-legend-reveal";
 
@@ -20,10 +19,21 @@ describe("loadingLegendReveal", () => {
     expect(loadingLegendReveal(sceneWithLines(0))).toBeUndefined();
   });
 
-  it("widens with the lines and fades in a little later", () => {
+  it("widens with the lines, still transparent until they are 0.35 drawn", () => {
+    expect(loadingLegendReveal(sceneWithLines(0.2))).toEqual({ width: 0.2, opacity: 0 });
+    expect(loadingLegendReveal(sceneWithLines(0.35))).toEqual({ width: 0.35, opacity: 0 });
+  });
+
+  it("fades in behind the lines once they pass 0.35", () => {
     const reveal = loadingLegendReveal(sceneWithLines(0.5));
     expect(reveal!.width).toBe(0.5);
-    expect(reveal!.opacity).toBeCloseTo(clamp01(0.15 / 0.7), 10);
+    expect(reveal!.opacity).toBeCloseTo(0.2143, 4);
+  });
+
+  it("is at its full width but not quite opaque when the lines finish, before the pathways are done", () => {
+    const reveal = loadingLegendReveal(sceneWithLines(1));
+    expect(reveal!.width).toBe(1);
+    expect(reveal!.opacity).toBeCloseTo(0.9286, 4);
   });
 
   it("is fully shown once the pathways are done", () => {
