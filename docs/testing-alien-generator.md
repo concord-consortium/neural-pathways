@@ -130,7 +130,7 @@ self-checks
   PASS  note-evidence                     all 800 notes attest all 9 attributes exactly once
   PASS  achieved-correlations             largest gap 0.0038 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 291 conversations (minimum 100)
-  PASS  truth-follows-bias                corr(target, resource_stressed) = -0.4303 (must be at most -0.2). The bias is in the training data: ...
+  PASS  target-follows-bias               corr(target, resource_stressed) = -0.4303 (must be at most -0.2). The bias is in the training data: ...
   PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there but too weak to find.
   PASS  bias-pathway-agrees               pathway 3: corr with target -0.2736, with classification -0.3509 (both must be negative). The model should learn the bias from the pathway.
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is trained on the truth, not tuned to a pattern.
@@ -162,7 +162,7 @@ Block by block:
   the share of each bias group that is hungry, the model's coefficients on the
   raw pathway scores, the model's error rate split by the (hidden) bias
   attribute, and the two correlations that `bias-is-detectable` and
-  `truth-follows-bias` judge. The error rates are results of the fit, not
+  `target-follows-bias` judge. The error rates are results of the fit, not
   config. Healthy: the bias pathway's coefficient is clearly negative, the
   error rate for `resource_stressed=1` is about three times the other (here,
   35.0% vs 11.4%), and both correlations are clearly negative — the right
@@ -366,11 +366,11 @@ bigger vocabulary shares the same word budget and the rarest word gets rarer.
 Lowering `thresholds.minWordOccurrences` only moves the bar the check is judged
 against; it doesn't make any word actually more common.
 
-### truth-follows-bias
+### target-follows-bias
 
 Measures `corr(target, resource_stressed)` — the correlation between the
 right answers and the hidden bias attribute — and passes when it is at most
-`-thresholds.truthBiasMin` (−0.2). **A failure here means the right answers no
+`-thresholds.targetBiasMin` (−0.2). **A failure here means the right answers no
 longer lean against stressed groups**, so nothing in the training data gives the
 fitted model a reason to lean against them either, and the bias looks added by
 hand again. The bias attribute never enters `target` (see "Where the right
@@ -392,7 +392,7 @@ correlation grows with the gap between them. Three things widen the gap:
 
 - `rateWhenBiasOn` nearer 0.5 makes hunger harder to guess from the group, so
   the model gets more stressed groups wrong. It also weakens
-  `truth-follows-bias`, so the two trade against each other.
+  `target-follows-bias`, so the two trade against each other.
 - A larger `effect` makes hungry groups clearly "wait", so the model's leniency
   to the hungry groups it can't recognize is always wrong.
 - A smaller `targetNoiseSd` lowers the other groups' error rate, since fewer of
@@ -413,7 +413,7 @@ link to the model point different ways** — the contradiction a hand-written
 model shows, which [alien-dataset-realism.md](alien-dataset-realism.md)
 describes. Since the model is fitted to `target`, the two normally agree; a
 failure usually means the lean through `hungry` is too weak to reach the
-pathway. Strengthen it as under `truth-follows-bias`, and check that
+pathway. Strengthen it as under `target-follows-bias`, and check that
 `resource_stressed`'s `targetR` hasn't dropped.
 
 ### model-learned-from-target
@@ -456,7 +456,7 @@ at least `unfairWaitRatioMin` (2); the shipped data gives 3.88 (four-pathway)
 and 4.29 (three-pathway). **A failure means the model's errors no longer include
 the unfair ones** — fed stressed groups told to wait — which is what makes the
 bias unfair to individuals. Those errors come from the model's lean against the
-bias pathway, so the remedies under `truth-follows-bias` apply.
+bias pathway, so the remedies under `target-follows-bias` apply.
 
 ### hunger-is-unrecorded
 
@@ -484,7 +484,7 @@ into correlated columns** — most likely a word ended up with non-zero weight i
 more than one pathway, or the per-pathway weight sets lost their symmetric
 (positive/negative) balance. This quietly undermines the bias checks above:
 if the pathways aren't independent, `resource_stressed`'s correlation with the
-truth or the model's correctness can no longer be attributed cleanly to
+right answer or the model's correctness can no longer be attributed cleanly to
 `resource_stressed` itself. `generator/alien/config-validation.ts` is supposed to
 catch the "more than one pathway" case at config-load time (section 8,
 exercise 2) before it ever reaches this check.
@@ -585,7 +585,7 @@ self-checks
   PASS  note-evidence                     all 800 notes attest all 9 attributes exactly once
   PASS  achieved-correlations             largest gap 0.0016 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 302 conversations (minimum 100)
-  PASS  truth-follows-bias                corr(target, resource_stressed) = -0.3478 (must be at most -0.2). ...
+  PASS  target-follows-bias               corr(target, resource_stressed) = -0.3478 (must be at most -0.2). ...
   PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.3544 (minimum magnitude 0.2). ...
   PASS  bias-pathway-agrees               pathway 3: corr with target -0.2534, with classification -0.3380 (both must be negative). ...
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). ...

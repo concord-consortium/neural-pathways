@@ -107,8 +107,8 @@ export interface Thresholds {
   decoyMax: number;
   /** Largest |r| allowed between two different pathways. */
   pathwayOrthogonalityMax: number;
-  /** Smallest -corr(target, bias attribute); below it the truth does not carry the bias. */
-  truthBiasMin: number;
+  /** Smallest -corr(target, bias attribute); below it the right answers don't carry the bias. */
+  targetBiasMin: number;
   /** Largest |difference| between a probability rebuilt from the emitted importance and classification_probability. */
   importanceProbabilityTolerance: number;
   /** Most items whose classification may disagree with the sign of the importance-based prediction. */
@@ -162,7 +162,7 @@ export interface AlienConfig {
   /** Pathway the truth genuinely depends on. */
   truthPathway: number;
   /**
-   * An unrecorded factor the truth depends on and the model never sees. It is common where the bias
+   * An unrecorded factor the right answer depends on and the model never sees. It is common where the bias
    * attribute is on, so the model, fitted without it, learns to lean on the bias attribute's pathway.
    */
   unrecordedFactor: UnrecordedFactorConfig;

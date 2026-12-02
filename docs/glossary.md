@@ -124,6 +124,10 @@ one thing, or one name for two things, settle it and add it here.
 
 ## The alien answers
 
+- **right answer:** whether approaching a group was a good idea, which the model is fitted to
+  (`target`, labeled "Actual answer" in the explorer). Not "truth" or "ground truth", though the
+  pathway it rests on is the **truth pathway** (`truthPathway`).
+
 - **unrecorded factor:** a cause of the right answer that the observers never recorded, so no note,
   attribute or field carries it and it can't be commissioned. In the alien data it is hunger
   (`unrecordedFactor`, `outcomes.unrecorded`). Not "hidden factor": "hidden" means an attribute

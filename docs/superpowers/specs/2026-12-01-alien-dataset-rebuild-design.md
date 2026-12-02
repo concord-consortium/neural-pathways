@@ -206,7 +206,7 @@ since the app reads yelp data in the same format.
 
 | Check | Replaces | Passes when |
 |---|---|---|
-| `truth-follows-bias` | `truth-is-unbiased` | `corr(target, bias attribute)` is at most a negative threshold: the right answers lean against stressed groups |
+| `target-follows-bias` | `truth-is-unbiased` | `corr(target, bias attribute)` is at most a negative threshold: the right answers lean against stressed groups |
 | `bias-is-detectable` | (kept) | `|corr(model_correct, bias attribute)|` is at least `detectableBiasMin` |
 | `bias-pathway-agrees` | new | The bias pathway's correlations with `target` and with `classification` have the same sign, and both are negative |
 | `model-learned-from-target` | new | A fresh regularized fit of `target` on the pathways predicts exactly `classification` |

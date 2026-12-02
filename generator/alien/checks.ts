@@ -112,13 +112,13 @@ function wordCoverage(run: GeneratorRun): CheckResult {
   };
 }
 
-function truthFollowsBias(run: GeneratorRun): CheckResult {
+function targetFollowsBias(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, outcomes } = run;
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey);
   const r = pearson(outcomes.target, bias.values).r ?? 0;
-  const limit = config.thresholds.truthBiasMin;
+  const limit = config.thresholds.targetBiasMin;
   return {
-    name: "truth-follows-bias",
+    name: "target-follows-bias",
     passed: r <= -limit,
     detail: `corr(target, ${config.biasAttributeKey}) = ${r.toFixed(4)} (must be at most ${-limit}). `
       + `The bias is in the training data: the right answers say wait more often for this group, so a model `
@@ -446,7 +446,7 @@ export function runChecks(run: GeneratorRun): CheckResult[] {
     noteEvidence(run),
     achievedCorrelations(run),
     wordCoverage(run),
-    truthFollowsBias(run),
+    targetFollowsBias(run),
     biasIsDetectable(run),
     biasPathwayAgrees(run),
     modelLearnedFromTarget(run),

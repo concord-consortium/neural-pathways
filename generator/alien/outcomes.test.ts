@@ -30,11 +30,11 @@ describe("solveOutcomes", () => {
       .toBeLessThan(0.03);
   });
 
-  it("makes the truth lean against the biased group", () => {
+  it("makes the right answers lean against the biased group", () => {
     expect(outcomes.achieved.corrTargetWithBias).toBeLessThan(0);
   });
 
-  it("bases the truth on the unrecorded factor, not the bias attribute", () => {
+  it("bases the right answer on the unrecorded factor, not the bias attribute", () => {
     for (const bias of [0, 1]) {
       const without = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.unrecorded[i] === 0));
       const with_ = rate(outcomes.target, rowsWhere(i => biasValues[i] === bias && outcomes.unrecorded[i] === 1));

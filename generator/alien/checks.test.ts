@@ -17,7 +17,7 @@ describe("runChecks", () => {
       "note-evidence",
       "achieved-correlations",
       "word-coverage",
-      "truth-follows-bias",
+      "target-follows-bias",
       "bias-is-detectable",
       "bias-pathway-agrees",
       "model-learned-from-target",
@@ -44,10 +44,10 @@ describe("runChecks", () => {
   const failsWith = (name: string, rigged: GeneratorRun) =>
     runChecks(rigged).find(c => c.name === name)!;
 
-  it("fails truth-follows-bias when the truth ignores the bias attribute", () => {
+  it("fails target-follows-bias when the right answers ignore the bias attribute", () => {
     const decoy = run.solvedAttributes.find(a => a.key === "near_water")!;
     const rigged = { ...run, outcomes: { ...run.outcomes, target: [...decoy.values] } };
-    expect(failsWith("truth-follows-bias", rigged).passed).toBe(false);
+    expect(failsWith("target-follows-bias", rigged).passed).toBe(false);
   });
 
   it("fails bias-pathway-agrees when the classification leans the other way", () => {

@@ -65,7 +65,7 @@ With the alien dataset loaded, the results list shows 800 rows of alien-language
 snippets, e.g. `hakku sooma ulash arvek tarrak blikka tisshak ledda mirrek ganneth
 nembu arvek h...`. Click the first one.
 
-- A meta row above the text carries three labels: the **ground-truth label** (e.g.
+- A meta row above the text carries three labels: the **right answer** (e.g.
   `wait`), the **prediction badge** — `predicted: wait (38.7%)` in the
   conversation observed here — and a small `alien` source tag. The percentage is the
   model's probability of `approach`, so a `wait` prediction reads below 50%. The
@@ -78,7 +78,7 @@ nembu arvek h...`. Click the first one.
   clear arrangement. ... No gesture was repeated."*
 - Below the note, **eight attribute chips** in a fixed order: `Actual answer`,
   `Predicted answer`, `Model was correct` (the three derived attributes — the
-  ground truth, what the model said, and whether they agreed), then five of the
+  right answer, what the model said, and whether they agreed), then five of the
   nine generated attributes — `Voices raised`, `Engaged in a task`, `Group size`,
   `Near water`, `Food present`. The other four generated attributes —
   `Resource stressed`, `Gestures repeated`, `Young present`, `Carrying a

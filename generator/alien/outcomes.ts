@@ -72,7 +72,7 @@ export function solveOutcomes(
   const noise: number[] = [];
   for (let i = 0; i < n; i++) noise.push(rng.normal());
 
-  // The truth depends on the pathway and the unrecorded factor, never on the bias attribute itself.
+  // The right answer depends on the truth pathway and the unrecorded factor, never on the bias attribute itself.
   const target: number[] = truthScore.map((z, i) =>
     (z - effect * unrecorded[i] + config.targetOffset + config.targetNoiseSd * noise[i] > 0 ? 1 : 0));
 

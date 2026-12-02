@@ -359,8 +359,8 @@ export const THRESHOLDS: Thresholds = {
   // entirely fine.
   decoyMax: 0.15,
   pathwayOrthogonalityMax: 0.12,
-  // The truth must correlate this negatively with the bias attribute, so the bias comes from the training data.
-  truthBiasMin: 0.2,
+  // The right answers must correlate this negatively with the bias attribute, so the bias comes from the training data.
+  targetBiasMin: 0.2,
   // Guards the emitted importance: the app's prediction from it must stay this near the model's probability.
   importanceProbabilityTolerance: 0.05,
   // Items the importance-based prediction may classify differently from the model. The penalty
