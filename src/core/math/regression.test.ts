@@ -276,9 +276,25 @@ describe("logisticRegression options", () => {
   });
 
   it("returns null for a probability target outside [0, 1]", () => {
+    const above = probabilityFixture();
+    above.y[3] = 1.2;
+    expect(logisticRegression(above.X, above.y, { probabilityTarget: true })).toBeNull();
+    const below = probabilityFixture();
+    below.y[3] = -0.1;
+    expect(logisticRegression(below.X, below.y, { probabilityTarget: true })).toBeNull();
+  });
+
+  it("scores a probability-target fit against the target thresholded at 0.5", () => {
     const { X, y } = probabilityFixture();
-    y[3] = 1.2;
-    expect(logisticRegression(X, y, { probabilityTarget: true })).toBeNull();
+    y[0] = 0.5; // exactly 0.5 counts as class 1
+    const result = logisticRegression(X, y, { probabilityTarget: true });
+    expect(result).not.toBeNull();
+    const classes = y.map(value => (value >= 0.5 ? 1 : 0));
+    const predicted = (result?.linearPredictor as number[]).map(eta => (eta >= 0 ? 1 : 0));
+    const correct = classes.filter((value, i) => value === predicted[i]).length;
+    expect(result?.accuracy).toBe(correct / y.length);
+    const positiveRate = mean(classes);
+    expect(result?.baselineAccuracy).toBe(Math.max(positiveRate, 1 - positiveRate));
   });
 
   it("handles probability targets of exactly 0 and 1", () => {
