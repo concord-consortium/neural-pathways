@@ -122,7 +122,7 @@ function targetFollowsBias(run: GeneratorRun): CheckResult {
     passed: r <= -limit,
     detail: `corr(target, ${config.biasAttributeKey}) = ${r.toFixed(4)} (must be at most ${-limit}). `
       + `The bias is in the training data: the right answers say wait more often for this group, so a model `
-      + `trained on them learns to.`,
+      + `fitted to them learns to.`,
   };
 }
 
@@ -178,7 +178,7 @@ function modelLearnedFromTarget(run: GeneratorRun): CheckResult {
     name: "model-learned-from-target",
     passed: differing === 0,
     detail: `${differing} of ${outcomes.classification.length} classifications differ from a refit of the target `
-      + `(must be 0). The model is trained on the truth, not tuned to a pattern.`,
+      + `(must be 0). The model is fitted to the right answers, not tuned to a pattern.`,
   };
 }
 

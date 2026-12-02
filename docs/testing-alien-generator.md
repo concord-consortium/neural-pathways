@@ -133,7 +133,7 @@ self-checks
   PASS  target-follows-bias               corr(target, resource_stressed) = -0.4303 (must be at most -0.2). The bias is in the training data: ...
   PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there but too weak to find.
   PASS  bias-pathway-agrees               pathway 3: corr with target -0.2736, with classification -0.3509 (both must be negative). The model should learn the bias from the pathway.
-  PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is trained on the truth, not tuned to a pattern.
+  PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is fitted to the right answers, not tuned to a pattern.
   PASS  importance-explains-model         largest probability gap 0.0113 (limit 0.05); 2 classifications disagree (limit 5)
   PASS  errors-include-unfair-waits       fed resource_stressed items are told to wait wrongly at 3.88 times the overall rate (0.315 vs 0.081; minimum 2)
   PASS  hunger-is-unrecorded              0 of 4 outputs mention the unrecorded factor

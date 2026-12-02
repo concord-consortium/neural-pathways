@@ -127,6 +127,10 @@ one thing, or one name for two things, settle it and add it here.
 - **right answer:** whether approaching a group was a good idea, which the model is fitted to
   (`target`, labeled "Actual answer" in the explorer). Not "truth" or "ground truth", though the
   pathway it rests on is the **truth pathway** (`truthPathway`).
+- **the model:** the logistic fit of the right answers on the pathway scores (`outcomes.model`), whose
+  answers are `classification`. It is fitted, not trained, like the fitted network: it is fitted
+  to all 800 conversations, with nothing held out. Text students read calls those conversations
+  the training data.
 
 - **unrecorded factor:** a cause of the right answer that the observers never recorded, so no note,
   attribute or field carries it and it can't be commissioned. In the alien data it is hunger

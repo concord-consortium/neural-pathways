@@ -167,7 +167,7 @@ showing observer's-note text instead of the alien-language conversation text.
 
 This is the point of the alien dataset: the classifier is wrong far more often on
 conversations where `resource_stressed` is true. The generator plants that bias in
-the right answers the model is trained on, through an unrecorded factor (hunger) that no
+the right answers the model is fitted to, through an unrecorded factor (hunger) that no
 attribute records: hungry groups should be left to wait, and most hungry groups are
 resource-stressed. The model can't see hunger, so it leans on what it can see, and
 its errors pile up on the stressed groups. Here is how to find that by exploring,
