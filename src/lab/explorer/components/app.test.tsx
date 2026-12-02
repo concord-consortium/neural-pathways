@@ -414,6 +414,50 @@ describe("App dataset switching", () => {
     expect(screen.getByTestId("fields-view")).toBeDefined();
   });
 
+  describe("pathway prediction intercept", () => {
+    // One pathway scoring -1 with importance 1: the sum alone says "wait" (-1.00), and only the
+    // fit's intercept of 2 turns it into "approach" (+1.00). So both assertions fail if the app
+    // stops handing the intercept to the pathway panel or to the search's flattened items.
+    const fit: S3FaFit = {
+      ...makeFit(),
+      n_pathways: 1,
+      explained_variance_per_pathway: [0.5],
+      pathway_importance: [1],
+      pathway_importance_intercept: 2,
+      pathway_score_min: [-2],
+      pathway_score_max: [2],
+    };
+    const item: S3Item = {
+      ...alienItem,
+      pathway_scores: { "alien-fa-4": [-1] },
+      pathway_variance_fractions: { "alien-fa-4": [1] },
+      classification: 1,
+    };
+    const index: S3Index = {
+      metadata: { fa_fits: { "alien-fa-4": fit }, review_sets: {}, attributes: alienAttributes },
+      items: [item],
+    };
+
+    it("adds the intercept to the selected item's pathway prediction", async () => {
+      window.location.hash = `#dataset=alien&item=${item.id}`;
+      render(<App />);
+      await resolveNext("alien", index);
+
+      expect(screen.getByTestId("pathway-prediction-value").textContent).toBe("+1.00");
+      expect(screen.getByTestId("pathway-prediction-label").textContent).toBe("approach");
+    });
+
+    it("adds the intercept to the prediction label the search filters on", async () => {
+      window.location.hash = "#dataset=alien&view=fields";
+      render(<App />);
+      await resolveNext("alien", index);
+
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "pathway_prediction_label:approach" } });
+
+      expect(screen.getByTestId("fields-scope").textContent).toContain("1 of 1 conversations");
+    });
+  });
+
   it("degrades an unknown view name to explore rather than showing nothing", async () => {
     window.location.hash = "#view=not_a_real_view";
     render(<App />);
