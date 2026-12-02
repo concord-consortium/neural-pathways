@@ -57,7 +57,7 @@ jobs:
         run: aws s3 sync ./playwright-report "s3://models-resources/neural-pathways/playwright-report/$DEPLOY_PATH" --delete --cache-control "no-cache, max-age=0"
         env:
           DEPLOY_PATH: ${{ steps.s3-deploy-path.outputs.deployPath }}
-      - uses: daun/playwright-report-summary@v3
+      - uses: daun/playwright-report-summary@v4
         if: always()
         with:
           report-file: test-results/results.json
