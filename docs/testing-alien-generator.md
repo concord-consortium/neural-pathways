@@ -193,10 +193,9 @@ target = 1 if P0 − effect × hungry + targetOffset + targetNoiseSd × ε > 0, 
 ```
 
 where `P0` is the truth pathway's score and `ε` is standard normal. The bias
-attribute itself never enters it. The values (`HUNGER`, `TARGET_OFFSET` and
-`TARGET_NOISE_SD` in `generator/alien-config.ts`, shared by both datasets, with a
-comment explaining them) are rates 0.65 and 0.02, effect 2, offset 0.45 and
-noise 0.05.
+attribute itself never enters it. The values are `HUNGER`, `TARGET_OFFSET` and
+`TARGET_NOISE_SD` in `generator/alien-config.ts`, shared by both datasets; the
+comment there explains them.
 
 The model is a logistic regression of `target` on the pathway scores, with an
 L2 penalty at C = 1 as in scikit-learn and the NNmaker pipeline. Its probability
@@ -402,7 +401,7 @@ Three things widen the gap:
 
 This is the bias check most likely to fail at another seed. The shipped values
 pass at each of unrecorded-factor seeds 1 to 20, with `corr(model_correct,
-resource_stressed)` from −0.217 to −0.313 in the four-pathway set and −0.230 to
+resource_stressed)` from −0.216 to −0.313 in the four-pathway set and −0.230 to
 −0.393 in the three-pathway set. Check any change at several `unrecordedFactor.seed`
 values, not only the shipped one.
 
