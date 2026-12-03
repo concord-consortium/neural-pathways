@@ -15,8 +15,7 @@ import type { CoverageReportOptions, V8CoverageEntry } from "monocart-coverage-r
 // The dev server reads CODE_COVERAGE too, and with it set builds the .map files the coverage needs.
 export const collectCoverage = !!process.env.CODE_COVERAGE;
 
-// A webpack bundle: the app's, the heatmap's or the explorer's. This leaves out the pages' inline
-// scripts.
+// A webpack bundle, not a page's inline script.
 const isBundle = (entry: V8CoverageEntry) => /\/assets\/[^/]+\.js$/.test(entry.url);
 
 const rootDir = path.join(__dirname, "..", "..");
@@ -43,7 +42,7 @@ export const coverageOptions: CoverageReportOptions = {
   // loader modules that insert them), SVGs (as SVGR components) and Markdown (as text) are mapped
   // too, but none of them is JavaScript source, and Jest doesn't measure them either. A path that
   // isn't a file here comes from a wrong source map, such as a dependency's inline one, so it is
-  // left out and global teardown reports no coverage.
+  // left out; global teardown fails only when every file is.
   sourceFilter: (sourcePath) =>
     sourcePath.startsWith("src/") && /\.(js|jsx|ts|tsx)$/.test(sourcePath) &&
     fs.existsSync(path.join(rootDir, sourcePath)),
