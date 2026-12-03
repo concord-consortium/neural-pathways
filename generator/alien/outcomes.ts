@@ -28,7 +28,10 @@ export interface Outcomes {
    * written to an attribute, a note or the dataset.
    */
   unrecorded: number[];
-  /** The logistic fit of the target on the pathway scores; it applies to the raw scores directly. */
+  /**
+   * The logistic fit of the target on the pathway scores. The scores are already standardized
+   * across the corpus, so it applies to them directly.
+   */
   model: { coefficients: number[]; intercept: number };
   achieved: OutcomeSummary;
 }
