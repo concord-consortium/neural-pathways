@@ -2,7 +2,7 @@ import { messageWords } from "../message-text";
 import { Network } from "./network";
 
 export interface ForwardPass {
-  /** How many times each vocabulary word appears, in vocabulary order. */
+  /** The network's input in vocabulary order: word counts, or word shares when the network takes shares. */
   input: number[];
   /** Each layer's output, in layer order. The last is the logits. */
   layers: number[][];
@@ -17,9 +17,18 @@ export function wordCounts(vocabulary: readonly string[], text: string): number[
   return vocabulary.map(word => counts.get(word) ?? 0);
 }
 
-/** Runs `text` through the network, fed its `wordCounts`. */
+/** Each vocabulary word's count in `text` divided by the total count of vocabulary words in `text`; all zeros when there are none. */
+export function wordShares(vocabulary: readonly string[], text: string): number[] {
+  const counts = wordCounts(vocabulary, text);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return total === 0 ? counts : counts.map(count => count / total);
+}
+
+/** Runs `text` through the network, fed its `wordCounts`, or its `wordShares` when the network takes shares. */
 export function forward(network: Network, text: string): ForwardPass {
-  const input = wordCounts(network.vocabulary, text);
+  const input = network.input === "shares"
+    ? wordShares(network.vocabulary, text)
+    : wordCounts(network.vocabulary, text);
   const layers: number[][] = [];
   let previous: number[] = input;
   for (const layer of network.layers) {
