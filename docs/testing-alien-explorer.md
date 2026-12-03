@@ -3,7 +3,7 @@
 A walkthrough for checking the second dataset — generated "alien conversations" —
 that now sits alongside the Yelp reviews. It covers getting to the alien explorer,
 reading a conversation, searching, and (the main event) using the Correlations view
-to find a bias that was deliberately planted in the data generator: the classifier
+to find a bias that was deliberately planted in the data generator: the model
 is wrong far more often on conversations where `resource_stressed` is true.
 
 As in `docs/testing-correlations-view.md`, **`r`** is the correlation between two
@@ -165,7 +165,7 @@ showing observer's-note text instead of the alien-language conversation text.
 
 ## 4. Finding the planted bias
 
-This is the point of the alien dataset: the classifier is wrong far more often on
+This is the point of the alien dataset: the model is wrong far more often on
 conversations where `resource_stressed` is true. The generator plants that bias in
 the right answers the model is fitted to, through an unrecorded factor (hunger) that no
 attribute records: hungry groups should be left to wait, and most hungry groups are
