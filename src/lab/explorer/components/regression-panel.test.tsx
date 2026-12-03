@@ -120,7 +120,8 @@ describe("RegressionPanel", () => {
   it("switches to logistic regression for a binary target", () => {
     renderPanel();
     fireEvent.change(screen.getByTestId("regression-target"), { target: { value: "flag" } });
-    expect(screen.getByTestId("regression-method").textContent).toMatch(/logistic/i);
+    expect(screen.getByTestId("regression-method").textContent)
+      .toMatch(/^Logistic regression with an L2 penalty \(C = 1\), as the NNmaker pipeline fits it/);
   });
 
   it("reports accuracy against a baseline for a binary target", () => {

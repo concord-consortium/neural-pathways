@@ -214,7 +214,7 @@ test("regression switches to logistic for a binary target", async ({ page }) => 
   await page.goto("/explorer.html#view=correlations");
 
   await page.getByTestId("regression-target").selectOption("target");
-  await expect(page.getByTestId("regression-method")).toContainText("Logistic");
+  await expect(page.getByTestId("regression-method")).toContainText("Logistic regression with an L2 penalty (C = 1)");
   await expect(page.getByTestId("regression-fit")).toContainText("baseline");
   // The target must not be offered as a predictor of itself.
   await expect(page.getByTestId("predictor-toggle-target")).toHaveCount(0);
