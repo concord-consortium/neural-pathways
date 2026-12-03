@@ -8,11 +8,12 @@ describe("alienConfigs", () => {
     expect(alienConfigs).toEqual([fourPathwayConfig, threePathwayConfig]);
   });
 
-  it("gives each dataset its own output directory, fit name and review set", () => {
+  it("gives each dataset its own output directory and fit name", () => {
     // writeDataset deletes outputDir before writing, so two configs sharing one
-    // would leave only the second dataset on disk. Sharing a fitName or
-    // reviewSetName would collide inside the emitted metadata instead.
-    for (const field of ["outputDir", "fitName", "reviewSetName"] as const) {
+    // would leave only the second dataset on disk. Sharing a fitName would
+    // collide inside the emitted metadata instead. Each dataset is its own
+    // index, so both can name their one review set "train".
+    for (const field of ["outputDir", "fitName"] as const) {
       expect(new Set(alienConfigs.map(config => config[field])).size).toBe(alienConfigs.length);
     }
   });

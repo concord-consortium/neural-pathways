@@ -122,6 +122,59 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(/binary/i);
   });
 
+  it("rejects an unrecorded factor that is not more common where the bias attribute is on", () => {
+    const config = clone();
+    config.unrecordedFactor.rateWhenBiasOn = config.unrecordedFactor.rateWhenBiasOff;
+    expect(() => validateConfig(config)).toThrow(/rateWhenBiasOn/);
+  });
+
+  it("rejects an unrecorded factor rate outside (0, 1)", () => {
+    for (const [field, value] of [
+      ["rateWhenBiasOn", 1], ["rateWhenBiasOn", 1.2], ["rateWhenBiasOn", NaN],
+      ["rateWhenBiasOff", 0], ["rateWhenBiasOff", -0.1], ["rateWhenBiasOff", NaN],
+    ] as const) {
+      const config = clone();
+      config.unrecordedFactor.rateWhenBiasOn = 0.9;
+      config.unrecordedFactor.rateWhenBiasOff = 0.1;
+      config.unrecordedFactor[field] = value;
+      expect(() => validateConfig(config)).toThrow(`unrecordedFactor.${field} must be between 0 and 1 exclusive`);
+    }
+  });
+
+  it("rejects an unrecorded factor with no effect or an infinite one", () => {
+    for (const effect of [0, -1, NaN, Infinity]) {
+      const config = clone();
+      config.unrecordedFactor.effect = effect;
+      expect(() => validateConfig(config)).toThrow(
+        `unrecordedFactor.effect must be a finite positive number, got ${effect}`,
+      );
+    }
+  });
+
+  it("rejects an unrecorded factor with an empty key", () => {
+    for (const key of ["", "  "]) {
+      const config = clone();
+      config.unrecordedFactor.key = key;
+      expect(() => validateConfig(config)).toThrow("unrecordedFactor.key must not be empty");
+    }
+  });
+
+  it("rejects a target offset that is not a finite number", () => {
+    for (const offset of [NaN, Infinity]) {
+      const config = clone();
+      config.targetOffset = offset;
+      expect(() => validateConfig(config)).toThrow(`targetOffset must be a finite number, got ${offset}`);
+    }
+  });
+
+  it("rejects a negative, missing or infinite target noise", () => {
+    for (const noise of [-0.1, NaN, Infinity]) {
+      const config = clone();
+      config.targetNoiseSd = noise;
+      expect(() => validateConfig(config)).toThrow(`targetNoiseSd must be a finite number, not negative, got ${noise}`);
+    }
+  });
+
   it("rejects a binary attribute whose values do not start at 0", () => {
     // Outcomes and checks read a binary attribute's 1 as "on", so values {1, 2} would invert
     // its meaning. Notes are re-keyed so only minValue is wrong.

@@ -32,18 +32,18 @@ Everything else is held the same, so the comparison isolates which importance ve
 is used. It does **not** isolate the fitting target: the two importances differ in two
 ways at once, in what they were fitted against and in which split they were fitted on,
 so no single difference between the notes can be attributed to the fitting target
-alone. The
-pathway prediction uses the explorer's shipped formula: raw scores times importance,
-no intercept, `sum ≥ 0` is class 1. The fit mirrors how the published importance was
-produced: pathway scores standardized, an L2-regularized logistic regression with
-C = 1 (scikit-learn's default, and what the NNmaker pipeline uses), and the
-per-standard-deviation coefficients taken as importance. Details are under
-"Provenance" at the end.
+alone. The pathway prediction uses the explorer's shipped formula: raw scores times
+importance, no intercept (Yelp's fits ship none), `sum ≥ 0` is class 1. The fit
+mirrors how the published importance was produced: pathway scores standardized, an
+L2-regularized logistic regression with C = 1 (scikit-learn's default, and what the
+NNmaker pipeline uses), and the per-standard-deviation coefficients taken as
+importance. Details are under "Provenance" at the end.
 
-On the alien datasets, the generator already fits `pathway_importance` against
-`classification`, so the explorer's alien importance is already this note's kind of
-quantity (though fitted without regularization). The alien numbers are generated, not
-learned, so this note is yelp-only.
+On the alien datasets, the generator fits `pathway_importance` against the model's
+probability, `classification_probability`, with the same C = 1 penalty, and ships the
+fit's intercept as `pathway_importance_intercept`. So the explorer's alien importance is
+already this note's kind of quantity: fitted to the model's output, not the truth. The
+alien data is generated, so this note is yelp-only.
 
 ## 1. The two importances
 
@@ -202,7 +202,7 @@ P0's head mass with about one-thirteenth of its importance.
 
 ## 7. What this means
 
-This note is **less favourable** than the target note to the view that pathways need
+This note is **less favorable** than the target note to the view that pathways need
 not track the model's prediction.
 
 - Under the surrogate definition, the pathway set as a whole reproduces this model's

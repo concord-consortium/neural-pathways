@@ -1,7 +1,8 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { RegressionPanel } from "./regression-panel";
 import { Series } from "../types/explorer-data";
+import { logisticRegression } from "../../../core/math/regression";
 
 const attribute = (key: string, label: string, values: (number | null)[]): Series => ({
   key, label, kind: "attribute", attributeType: "float", description: "", values,
@@ -119,7 +120,8 @@ describe("RegressionPanel", () => {
   it("switches to logistic regression for a binary target", () => {
     renderPanel();
     fireEvent.change(screen.getByTestId("regression-target"), { target: { value: "flag" } });
-    expect(screen.getByTestId("regression-method").textContent).toMatch(/logistic/i);
+    expect(screen.getByTestId("regression-method").textContent)
+      .toMatch(/^Logistic regression with an L2 penalty \(C = 1\), as the NNmaker pipeline fits it/);
   });
 
   it("reports accuracy against a baseline for a binary target", () => {
@@ -168,5 +170,26 @@ describe("RegressionPanel", () => {
       "term-row-Sparse",
       "term-row-Flag",
     ]);
+  });
+
+  it("shows finite coefficients for a target the predictors separate", () => {
+    const x = [-3, -2, -1, -0.5, 0.5, 1, 2, 3, -4, 4];
+    const separable: Series[] = [
+      attribute("x", "X", x),
+      attribute("noise", "Noise", [1, 4, 2, 5, 3, 5, 1, 2, 4, 3]),
+      attribute("above", "Above", x.map(v => (v > 0 ? 1 : 0))),
+    ];
+    render(<RegressionPanel series={separable} />);
+    fireEvent.change(screen.getByTestId("regression-target"), { target: { value: "above" } });
+    const cell = within(screen.getByTestId("term-row-X")).getAllByRole("cell")[1];
+    expect(Number.isFinite(Number(cell.textContent))).toBe(true);
+    // The penalty keeps a separable fit settled, not running off toward infinity.
+    expect(Math.abs(Number(cell.textContent))).toBeLessThan(10);
+    expect(screen.getByTestId("regression-fit").textContent).not.toMatch(/did not converge/);
+    // At C = 1 exactly: a fit with the standard penalty gives the coefficient shown.
+    const expected = logisticRegression(
+      x.map((value, i) => [value, [1, 4, 2, 5, 3, 5, 1, 2, 4, 3][i]]), x.map(v => (v > 0 ? 1 : 0)), { l2C: 1 },
+    );
+    expect(Number(cell.textContent)).toBeCloseTo(expected?.terms[0].coefficient as number, 2);
   });
 });

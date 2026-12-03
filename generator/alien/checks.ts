@@ -1,3 +1,4 @@
+import { logisticRegression, STANDARD_L2_C } from "../../src/core/math/regression";
 import { pearson } from "../../src/core/math/statistics";
 import { forward } from "../../src/core/network/forward";
 import { Network } from "../../src/core/network/network";
@@ -111,16 +112,17 @@ function wordCoverage(run: GeneratorRun): CheckResult {
   };
 }
 
-function truthIsUnbiased(run: GeneratorRun): CheckResult {
+function targetFollowsBias(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, outcomes } = run;
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey);
   const r = pearson(outcomes.target, bias.values).r ?? 0;
-  const limit = config.thresholds.truthBiasMax;
+  const limit = config.thresholds.targetBiasMin;
   return {
-    name: "truth-is-unbiased",
-    passed: Math.abs(r) <= limit,
-    detail: `corr(target, ${config.biasAttributeKey}) = ${r.toFixed(4)} (limit ${limit}). `
-      + `Above the limit the truth tracks the attribute and the model is correct, not biased.`,
+    name: "target-follows-bias",
+    passed: r <= -limit,
+    detail: `corr(target, ${config.biasAttributeKey}) = ${r.toFixed(4)} (must be at most ${-limit}). `
+      + `The bias is in the training data: the right answers say wait more often for this group, so a model `
+      + `fitted to them learns to.`,
   };
 }
 
@@ -131,9 +133,129 @@ function biasIsDetectable(run: GeneratorRun): CheckResult {
   const minimum = config.thresholds.detectableBiasMin;
   return {
     name: "bias-is-detectable",
-    passed: Math.abs(r) >= minimum,
+    // Negative: the model must be wrong more often for the group, not less.
+    passed: r <= -minimum,
     detail: `corr(model_correct, ${config.biasAttributeKey}) = ${r.toFixed(4)} `
-      + `(minimum magnitude ${minimum}). Below it the bias is there but too weak to find.`,
+      + `(must be at most ${-minimum}). Above it the bias is too weak to find, or the model errs less `
+      + "on the group.",
+  };
+}
+
+function biasPathwayAgrees(run: GeneratorRun): CheckResult {
+  const { config, corpus, outcomes } = run;
+  const pathway = config.attributes.find(a => a.key === config.biasAttributeKey)?.pathway;
+  if (pathway === null || pathway === undefined) {
+    return {
+      name: "bias-pathway-agrees",
+      passed: false,
+      detail: `${config.biasAttributeKey} has no pathway (0 found)`,
+    };
+  }
+  const column = corpus.scores.map(row => row[pathway]);
+  const withTarget = pearson(column, outcomes.target).r ?? 0;
+  const withClassification = pearson(column, outcomes.classification).r ?? 0;
+  return {
+    name: "bias-pathway-agrees",
+    passed: withTarget < 0 && withClassification < 0,
+    detail: `pathway ${pathway}: corr with target ${withTarget.toFixed(4)}, with classification `
+      + `${withClassification.toFixed(4)} (both must be negative). The model should learn the bias from the pathway.`,
+  };
+}
+
+function modelLearnedFromTarget(run: GeneratorRun): CheckResult {
+  const { corpus, outcomes } = run;
+  const fit = logisticRegression(corpus.scores, outcomes.target, { l2C: STANDARD_L2_C });
+  if (!fit) return { name: "model-learned-from-target", passed: false, detail: "the refit failed (0 predictions)" };
+  if (!fit.converged) {
+    return {
+      name: "model-learned-from-target",
+      passed: false,
+      detail: "the refit of the target did not converge (0 classifications compared), so it cannot vouch "
+        + "for the model",
+    };
+  }
+  const differing = outcomes.classification
+    .filter((value, i) => (fit.linearPredictor[i] >= 0 ? 1 : 0) !== value).length;
+  return {
+    name: "model-learned-from-target",
+    passed: differing === 0,
+    detail: `${differing} of ${outcomes.classification.length} classifications differ from a refit of the target `
+      + `(must be 0). The model is fitted to the right answers, not tuned to a pattern.`,
+  };
+}
+
+function importanceExplainsModel(run: GeneratorRun): CheckResult {
+  const { config, dataset, outcomes } = run;
+  const name = "importance-explains-model";
+  const fit = dataset.index.metadata.fa_fits[config.fitName];
+  const tolerance = config.thresholds.importanceProbabilityTolerance;
+  const mismatchMax = config.thresholds.importanceMismatchMax;
+  const intercept = fit.pathway_importance_intercept;
+  if (intercept === undefined) {
+    return {
+      name,
+      passed: false,
+      detail: `${config.fitName} has no pathway_importance_intercept (0 found), so the app's prediction `
+        + `from importance cannot be rebuilt`,
+    };
+  }
+  let largest = 0;
+  let mismatches = 0;
+  dataset.index.reviews.forEach((review, i) => {
+    const scores = review.pathway_scores[config.fitName];
+    // Computed as the app does: the intercept plus each raw score times its importance.
+    const sum = scores.reduce((total, score, p) => total + score * fit.pathway_importance[p], intercept);
+    const probability = 1 / (1 + Math.exp(-sum));
+    largest = Math.max(largest, Math.abs(probability - outcomes.classificationProbability[i]));
+    if ((sum >= 0 ? 1 : 0) !== outcomes.classification[i]) mismatches++;
+  });
+  return {
+    name,
+    passed: largest <= tolerance && mismatches <= mismatchMax,
+    detail: `largest probability gap ${largest.toFixed(4)} (limit ${tolerance}); `
+      + `${mismatches} classifications disagree (limit ${mismatchMax})`,
+  };
+}
+
+function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
+  const { config, solvedAttributes, outcomes } = run;
+  const bias = solvedFor(solvedAttributes, config.biasAttributeKey).values;
+  const unfair = (i: number) => outcomes.target[i] === 1 && outcomes.classification[i] === 0;
+  const everyone = bias.map((_, i) => i);
+  const group = everyone.filter(i => bias[i] === 1 && outcomes.unrecorded[i] === 0);
+  const rate = (indices: number[]) =>
+    (indices.length === 0 ? 0 : indices.filter(unfair).length / indices.length);
+  const overall = rate(everyone);
+  const ratio = overall === 0 ? 0 : rate(group) / overall;
+  const minimum = config.thresholds.unfairWaitRatioMin;
+  return {
+    name: "errors-include-unfair-waits",
+    passed: ratio >= minimum,
+    detail: `fed ${config.biasAttributeKey} items are told to wait wrongly at ${ratio.toFixed(2)} times the overall `
+      + `rate (${rate(group).toFixed(3)} vs ${overall.toFixed(3)}; minimum ${minimum})`,
+  };
+}
+
+function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
+  const { config, dataset, notes } = run;
+  const key = config.unrecordedFactor.key.toLowerCase();
+  // Hunger and hungry, and their other forms: hungrier, hungriest, hungrily, hungering.
+  const pattern = /\bhung(er|r)\w*/i;
+  const places: [string, string][] = [
+    ["the index", JSON.stringify(dataset.index)],
+    ["the notes", JSON.stringify(notes)],
+    ["the SHAP buckets", JSON.stringify([...dataset.shapBuckets.entries()])],
+    ["the activation buckets", JSON.stringify([...dataset.activationBuckets.entries()])],
+  ];
+  const found = places
+    .filter(([, text]) => pattern.test(text) || text.toLowerCase().includes(key))
+    .map(([where]) => where);
+  return {
+    name: "hunger-is-unrecorded",
+    passed: found.length === 0,
+    detail: found.length === 0
+      ? `0 of ${places.length} outputs mention the unrecorded factor`
+      : `${found.length} of ${places.length} outputs mention the unrecorded factor: ${found.join(", ")}`,
   };
 }
 
@@ -327,8 +449,13 @@ export function runChecks(run: GeneratorRun): CheckResult[] {
     noteEvidence(run),
     achievedCorrelations(run),
     wordCoverage(run),
-    truthIsUnbiased(run),
+    targetFollowsBias(run),
     biasIsDetectable(run),
+    biasPathwayAgrees(run),
+    modelLearnedFromTarget(run),
+    importanceExplainsModel(run),
+    errorsIncludeUnfairWaits(run),
+    hungerIsUnrecorded(run),
     decoysAreDecoys(run),
     pathwaysAreOrthogonal(run),
     faRecoversPathways(run),

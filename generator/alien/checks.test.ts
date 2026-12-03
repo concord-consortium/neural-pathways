@@ -1,3 +1,6 @@
+import * as regression from "../../src/core/math/regression";
+import { pearson } from "../../src/core/math/statistics";
+import { forward } from "../../src/core/network/forward";
 import { fourPathwayConfig, threePathwayConfig } from "../alien-config";
 import { assignByShares } from "./attributes";
 import { generate, GeneratorRun } from "./pipeline";
@@ -7,21 +10,27 @@ const run = generate(fourPathwayConfig);
 const checks = runChecks(run);
 
 describe("runChecks", () => {
-  it("reports nine checks for a dataset without a network", () => {
-    expect(checks).toHaveLength(9);
+  it("reports fourteen checks for a dataset without a network", () => {
+    expect(checks).toHaveLength(14);
     expect(checks.map(c => c.name)).toEqual([
       "shap-additivity",
       "note-evidence",
       "achieved-correlations",
       "word-coverage",
-      "truth-is-unbiased",
+      "target-follows-bias",
       "bias-is-detectable",
+      "bias-pathway-agrees",
+      "model-learned-from-target",
+      "importance-explains-model",
+      "errors-include-unfair-waits",
+      "hunger-is-unrecorded",
       "decoys-are-decoys",
       "pathways-are-orthogonal",
       "fa-recovers-pathways",
     ]);
   });
 
+  // The gate for the shipped unrecorded-factor values: retuning them must keep every check green.
   it("passes on the shipped config", () => {
     const failed = checks.filter(check => !check.passed);
     expect(failed.map(f => `${f.name}: ${f.detail}`)).toEqual([]);
@@ -31,14 +40,203 @@ describe("runChecks", () => {
     for (const check of checks) expect(check.detail).toMatch(/\d/);
   });
 
-  it("fails truth-is-unbiased when the truth is made to track the bias attribute", () => {
-    const bias = run.solvedAttributes.find(a => a.key === fourPathwayConfig.biasAttributeKey)!;
+  const biasValues = () => run.solvedAttributes.find(a => a.key === fourPathwayConfig.biasAttributeKey)!.values;
+  const failsWith = (name: string, rigged: GeneratorRun) =>
+    runChecks(rigged).find(c => c.name === name)!;
+
+  it("fails target-follows-bias when the right answers ignore the bias attribute", () => {
+    const decoy = run.solvedAttributes.find(a => a.key === "near_water")!;
+    const rigged = { ...run, outcomes: { ...run.outcomes, target: [...decoy.values] } };
+    expect(failsWith("target-follows-bias", rigged).passed).toBe(false);
+  });
+
+  it("fails bias-pathway-agrees when the classification leans the other way", () => {
+    // The bias attribute's pathway is high where the attribute is on, and a biased model waits (0)
+    // there; approving exactly those items leans the other way.
+    const classification = [...biasValues()];
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("bias-pathway-agrees", rigged).passed).toBe(false);
+  });
+
+  it("fails bias-pathway-agrees when the bias attribute has no pathway", () => {
+    const attributes = fourPathwayConfig.attributes.map(attribute =>
+      (attribute.key === fourPathwayConfig.biasAttributeKey ? { ...attribute, pathway: null } : attribute));
+    const rigged = { ...run, config: { ...run.config, attributes } };
+    const result = failsWith("bias-pathway-agrees", rigged);
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/has no pathway/);
+  });
+
+  it("fails model-learned-from-target when the classification is altered", () => {
+    const classification = [...run.outcomes.classification];
+    classification[0] = 1 - classification[0];
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("model-learned-from-target", rigged).passed).toBe(false);
+  });
+
+  it("fails importance-explains-model when importance is negated", () => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const fit = fits[fitName];
+    const riggedFits = {
+      ...fits,
+      [fitName]: { ...fit, pathway_importance: fit.pathway_importance.map(value => -value) },
+    };
+    const metadata = { ...run.dataset.index.metadata, fa_fits: riggedFits };
     const rigged = {
       ...run,
-      outcomes: { ...run.outcomes, target: [...bias.values] },
+      dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } },
     };
-    const result = runChecks(rigged).find(c => c.name === "truth-is-unbiased")!;
+    expect(failsWith("importance-explains-model", rigged).passed).toBe(false);
+  });
+
+  const withImportance = (scale: number): GeneratorRun => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const fit = fits[fitName];
+    const riggedFits = {
+      ...fits,
+      [fitName]: {
+        ...fit,
+        pathway_importance: fit.pathway_importance.map(value => scale * value),
+        pathway_importance_intercept: scale * (fit.pathway_importance_intercept as number),
+      },
+    };
+    const metadata = { ...run.dataset.index.metadata, fa_fits: riggedFits };
+    return { ...run, dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } } };
+  };
+
+  it("fails importance-explains-model on the probability gap alone", () => {
+    // Shrinking the importance fit, intercept included, moves every probability toward 0.5 but
+    // flips almost no labels.
+    const rigged = withImportance(0.75);
+    const result = failsWith("importance-explains-model", rigged);
     expect(result.passed).toBe(false);
+    const [, gap, mismatches] = /largest probability gap ([\d.]+).*?(\d+) classifications disagree/
+      .exec(result.detail) as RegExpExecArray;
+    expect(Number(gap)).toBeGreaterThan(fourPathwayConfig.thresholds.importanceProbabilityTolerance);
+    expect(Number(mismatches)).toBeLessThanOrEqual(fourPathwayConfig.thresholds.importanceMismatchMax);
+  });
+
+  it("fails importance-explains-model on the disagreements alone", () => {
+    const thresholds = { ...run.config.thresholds, importanceProbabilityTolerance: 1, importanceMismatchMax: 0 };
+    const result = failsWith("importance-explains-model", { ...run, config: { ...run.config, thresholds } });
+    expect(result.passed).toBe(false);
+    expect(result.detail).not.toMatch(/ 0 classifications disagree/);
+  });
+
+  it("fails bias-pathway-agrees when the right answers lean the other way", () => {
+    // Only the target changes: the model still leans against the group, the right answers don't.
+    const rigged = { ...run, outcomes: { ...run.outcomes, target: [...biasValues()] } };
+    expect(failsWith("bias-pathway-agrees", rigged).passed).toBe(false);
+  });
+
+  it("fails importance-explains-model, naming the field, when the fit has no intercept", () => {
+    const fitName = fourPathwayConfig.fitName;
+    const fits = run.dataset.index.metadata.fa_fits;
+    const { pathway_importance_intercept: _dropped, ...fitWithoutIntercept } = fits[fitName];
+    const metadata = { ...run.dataset.index.metadata, fa_fits: { ...fits, [fitName]: fitWithoutIntercept } };
+    const rigged = {
+      ...run,
+      dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } },
+    };
+    const result = failsWith("importance-explains-model", rigged);
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/pathway_importance_intercept/);
+  });
+
+  it("fails model-learned-from-target when the refit does not converge", () => {
+    const realFit = regression.logisticRegression;
+    const spy = jest.spyOn(regression, "logisticRegression").mockImplementation((...args) => {
+      const fit = realFit(...args);
+      return fit && { ...fit, converged: false };
+    });
+    try {
+      const result = failsWith("model-learned-from-target", run);
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/converge/);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("fails errors-include-unfair-waits when no fed biased item is told to wait", () => {
+    const bias = biasValues();
+    const classification = bias.map((value, i) =>
+      (value === 1 && run.outcomes.unrecorded[i] === 0 ? 1 : run.outcomes.classification[i]));
+    const rigged = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(failsWith("errors-include-unfair-waits", rigged).passed).toBe(false);
+  });
+
+  it("compares the fed biased group's unfair waits with everyone's", () => {
+    // The ratio the check should measure, against every conversation as the baseline. Thresholds a
+    // hair either side of it decide pass and fail, so measuring against another baseline fails.
+    const bias = biasValues();
+    const { target, classification, unrecorded } = run.outcomes;
+    const unfair = (i: number) => target[i] === 1 && classification[i] === 0;
+    const everyone = bias.map((_, i) => i);
+    const group = everyone.filter(i => bias[i] === 1 && unrecorded[i] === 0);
+    const rate = (rows: number[]) => rows.filter(unfair).length / rows.length;
+    const ratio = rate(group) / rate(everyone);
+    const withMinimum = (unfairWaitRatioMin: number) => failsWith("errors-include-unfair-waits", {
+      ...run, config: { ...run.config, thresholds: { ...run.config.thresholds, unfairWaitRatioMin } },
+    });
+    expect(withMinimum(ratio - 1e-9).passed).toBe(true);
+    expect(withMinimum(ratio + 1e-9).passed).toBe(false);
+  });
+
+  it("fails hunger-is-unrecorded when a note mentions hunger", () => {
+    const notes = [...run.notes];
+    notes[0] = `${notes[0]} The group looked hungry.`;
+    expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
+  });
+
+  it("fails hunger-is-unrecorded on other forms of the word", () => {
+    for (const word of ["hungrier", "hungriest", "hungering"]) {
+      const notes = [...run.notes];
+      notes[0] = `${notes[0]} The group seemed ${word}.`;
+      expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
+    }
+  });
+
+  describe("hunger-is-unrecorded names each output that leaks", () => {
+    const leakIn = (rigged: GeneratorRun) => failsWith("hunger-is-unrecorded", rigged);
+
+    it("the index", () => {
+      const { metadata } = run.dataset.index;
+      const attributes = [...(metadata.attributes ?? []), {
+        key: "fed", label: "Fed", description: "Whether the group showed signs of hunger.", type: "binary" as const,
+      }];
+      const index = { ...run.dataset.index, metadata: { ...metadata, attributes } };
+      const result = leakIn({ ...run, dataset: { ...run.dataset, index } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the index$/);
+    });
+
+    it("the SHAP buckets", () => {
+      const shapBuckets = new Map(run.dataset.shapBuckets);
+      shapBuckets.set("zz", { reviews: [], note: "hungry" } as never);
+      const result = leakIn({ ...run, dataset: { ...run.dataset, shapBuckets } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the SHAP buckets$/);
+    });
+
+    it("the activation buckets", () => {
+      const activationBuckets = new Map(run.dataset.activationBuckets);
+      activationBuckets.set("zz", { note: "hungry" } as never);
+      const result = leakIn({ ...run, dataset: { ...run.dataset, activationBuckets } });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the activation buckets$/);
+    });
+
+    it("the configured key, even a word the hunger pattern misses", () => {
+      const config = { ...run.config, unrecordedFactor: { ...run.config.unrecordedFactor, key: "famished" } };
+      const notes = [...run.notes];
+      notes[0] = `${notes[0]} The group looked famished.`;
+      const result = leakIn({ ...run, config, notes });
+      expect(result.passed).toBe(false);
+      expect(result.detail).toMatch(/: the notes$/);
+    });
   });
 
   it("fails bias-is-detectable when the model never errs on the biased group", () => {
@@ -51,6 +249,13 @@ describe("runChecks", () => {
     };
     const result = runChecks(rigged).find(c => c.name === "bias-is-detectable")!;
     expect(result.passed).toBe(false);
+  });
+
+  it("fails bias-is-detectable when the model errs only outside the biased group", () => {
+    // A strong positive correlation: large in size, but the model is never wrong for the group.
+    const modelCorrect = biasValues().map(value => (value === 1 ? 1 : 0));
+    const rigged = { ...run, outcomes: { ...run.outcomes, modelCorrect } };
+    expect(failsWith("bias-is-detectable", rigged).passed).toBe(false);
   });
 
   it("fails shap-additivity when a SHAP entry's base value is perturbed", () => {
@@ -156,8 +361,8 @@ describe("runChecks on a dataset with a network", () => {
     checks3 = runChecks(run3);
   }, 60000);
 
-  it("adds the two network checks after the nine", () => {
-    expect(checks3.map(c => c.name).slice(9)).toEqual([
+  it("adds the two network checks after the fourteen", () => {
+    expect(checks3.map(c => c.name).slice(14)).toEqual([
       "network-reproduces-classification",
       "network-tracks-activations",
     ]);
@@ -220,14 +425,21 @@ describe("runChecks on a dataset with a network", () => {
   });
 
   it("fails just above the weakest unit's r, naming only that unit, and passes just below it", () => {
-    const [, neuron, r] = find(checks3, "network-tracks-activations").detail.match(/neuron (\d+) at r (0\.\d{3})/)!;
+    const [, neuron] = find(checks3, "network-tracks-activations").detail.match(/neuron (\d+) at r (0\.\d{3})/)!;
+    // Each unit's r unrounded, since two units can round to the same three decimals.
+    const network = run3.dataset.index.metadata.network!;
+    const units = run3.dataset.texts.map(text => forward(network, text).layers.slice(1, -1).flat());
+    const rs = run3.activations.standardized[0].map((_, j) =>
+      pearson(units.map(row => row[j]), run3.activations.standardized.map(row => row[j])).r!);
+    const [weakest, next] = [...rs].sort((a, b) => a - b);
     const at = (networkTrackingMin: number) => find(runChecks({
       ...run3, config: { ...run3.config, thresholds: { ...run3.config.thresholds, networkTrackingMin } },
     }), "network-tracks-activations");
-    const above = at(Number(r) + 0.001);
+    const between = (weakest + next) / 2;
+    const above = at(between);
     expect(above.passed).toBe(false);
-    expect(above.detail).toBe(`neuron ${neuron} r ${r} (minimum ${Number(r) + 0.001})`);
-    expect(at(Number(r) - 0.001).passed).toBe(true);
+    expect(above.detail).toBe(`neuron ${neuron} r ${weakest.toFixed(3)} (minimum ${between})`);
+    expect(at(weakest - 1e-9).passed).toBe(true);
   });
 
   it("fails both when the dataset carries no network", () => {

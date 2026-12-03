@@ -359,7 +359,19 @@ export const THRESHOLDS: Thresholds = {
   // entirely fine.
   decoyMax: 0.15,
   pathwayOrthogonalityMax: 0.12,
-  truthBiasMax: 0.08,
+  // The right answers must correlate this negatively with the bias attribute, so the bias comes from the training data.
+  targetBiasMin: 0.2,
+  // Guards the emitted importance: the app's prediction from it must stay this near the model's probability.
+  importanceProbabilityTolerance: 0.05,
+  // Items the importance-based prediction may classify differently from the model. The penalty
+  // shrinks importance slightly below the model's weights, so a conversation whose probability is
+  // within about 0.01 of 0.5 can flip. Across 1,000 reseeds of the shipped values (in each dataset,
+  // ten main seeds by fifty unrecorded-factor seeds), the count was 0 to 2 in 87% and more than 5
+  // once. A limit of 2 would fail about one reseed in eight on data that is fine. The probability
+  // tolerance above still bounds how far the two may drift apart.
+  importanceMismatchMax: 5,
+  // Guards that errors are unfair: fed bias items are wrongly told to wait at this many times the overall rate.
+  unfairWaitRatioMin: 2,
   detectableBiasMin: 0.2,
   minWordOccurrences: 100,
   shapTolerance: 1e-9,

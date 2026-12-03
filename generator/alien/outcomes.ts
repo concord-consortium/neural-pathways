@@ -1,7 +1,8 @@
+import { STANDARD_L2_C, logisticRegression } from "../../src/core/math/regression";
 import { pearson } from "../../src/core/math/statistics";
 import { SolvedAttribute } from "./attributes";
 import { AlienConfig } from "./config-types";
-import { Rng } from "./rng";
+import { Rng, createRng } from "./rng";
 
 export const TARGET_LABELS: Record<number, string> = { 1: "approach", 0: "wait" };
 
@@ -22,18 +23,18 @@ export interface Outcomes {
   classificationProbability: number[];
   /** 1 where the classification matched the target, 0 where it did not. */
   modelCorrect: number[];
-  /** Solved noise scale on the truth. */
-  sigmaTarget: number;
-  /** Solved coefficient on the bias attribute. Negative. */
-  beta: number;
+  /**
+   * Whether each conversation has the unrecorded factor (0 or 1). Internal to the generator: it is never
+   * written to an attribute, a note or the dataset.
+   */
+  unrecorded: number[];
+  /**
+   * The logistic fit of the target on the pathway scores. The scores are already standardized
+   * across the corpus, so it applies to them directly.
+   */
+  model: { coefficients: number[]; intercept: number };
   achieved: OutcomeSummary;
 }
-
-const BISECTION_ROUNDS = 60;
-const MAX_SIGMA = 5;
-const MIN_BETA = -5;
-/** Largest gap between a requested error rate and the achieved one before solveOutcomes throws. */
-const ERROR_RATE_TOLERANCE = 0.02;
 
 function errorRateOver(
   indices: number[], truth: number[], predicted: number[],
@@ -58,15 +59,6 @@ export function solveOutcomes(
   const truthScore = scores.map(row => row[config.truthPathway]);
   const n = truthScore.length;
 
-  // Drawn once, then only rescaled by sigma, so both bisections are deterministic.
-  const noise: number[] = [];
-  for (let i = 0; i < n; i++) noise.push(rng.normal());
-
-  const targetAt = (sigma: number): number[] =>
-    truthScore.map((z, i) => (z + sigma * noise[i] > 0 ? 1 : 0));
-  const classificationAt = (bCoeff: number): number[] =>
-    truthScore.map((z, i) => (z + bCoeff * biasValues[i] > 0 ? 1 : 0));
-
   const offIndices: number[] = [];
   const onIndices: number[] = [];
   for (let i = 0; i < n; i++) (biasValues[i] === 1 ? onIndices : offIndices).push(i);
@@ -74,64 +66,33 @@ export function solveOutcomes(
     throw new Error(`Bias attribute "${bias.key}" takes only one value; nothing to bias`);
   }
 
-  // Step 1: sigma against the unbiased group, where beta cannot matter. More
-  // noise on the truth means more disagreement with the model, so the error rate
-  // rises monotonically with sigma.
-  let sigmaLow = 0;
-  let sigmaHigh = MAX_SIGMA;
-  for (let round = 0; round < BISECTION_ROUNDS; round++) {
-    const middle = (sigmaLow + sigmaHigh) / 2;
-    const rate = errorRateOver(offIndices, targetAt(middle), classificationAt(0));
-    if (rate < config.errorRateWhenBiasOff) sigmaLow = middle;
-    else sigmaHigh = middle;
-  }
-  const sigmaTarget = (sigmaLow + sigmaHigh) / 2;
-  const target = targetAt(sigmaTarget);
+  // The unrecorded factor has its own stream, and the main stream draws one noise value per
+  // conversation here, so the notes and activations drawn after this stage don't depend on the
+  // unrecorded factor.
+  const { rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
+  const unrecordedRng = createRng(config.unrecordedFactor.seed);
+  const unrecorded = biasValues.map(value =>
+    (unrecordedRng.next() < (value === 1 ? rateWhenBiasOn : rateWhenBiasOff) ? 1 : 0));
+  const noise: number[] = [];
+  for (let i = 0; i < n; i++) noise.push(rng.normal());
 
-  const achievedOffRate = errorRateOver(offIndices, target, classificationAt(0));
-  if (Math.abs(achievedOffRate - config.errorRateWhenBiasOff) > ERROR_RATE_TOLERANCE) {
-    const reachableOffRate = errorRateOver(offIndices, targetAt(MAX_SIGMA), classificationAt(0));
+  // The right answer depends on the truth pathway and the unrecorded factor, never on the bias attribute itself.
+  const target: number[] = truthScore.map((z, i) =>
+    (z - effect * unrecorded[i] + config.targetOffset + config.targetNoiseSd * noise[i] > 0 ? 1 : 0));
+
+  // The model is fitted without the unrecorded factor, so it leans on whatever pathway tracks it.
+  const fit = logisticRegression(scores, target, { l2C: STANDARD_L2_C });
+  if (!fit) {
     throw new Error(
-      `errorRateWhenBiasOff: requested ${config.errorRateWhenBiasOff} but sigma saturated at the `
-      + `MAX_SIGMA=${MAX_SIGMA} rail, achieving only ${achievedOffRate.toFixed(4)} (reachable limit `
-      + `${reachableOffRate.toFixed(4)}). Lower errorRateWhenBiasOff toward that limit; noise on the `
-      + `truth cannot push the off-group error rate any higher than this.`,
+      "The logistic fit of the target on the pathway scores failed: the target is all one class, or the "
+      + "scores are degenerate. Check targetOffset and the unrecorded factor's effect.",
     );
   }
-
-  // Step 2: beta against the biased group. beta runs negative, and as it falls, an
-  // on-group item flips 1 -> 0 at beta = -z. When target = 1 that flip adds an
-  // error; when target = 0 it removes one instead, so a falling beta does not
-  // raise the error rate unconditionally. It does raise it here because target and
-  // classification agree on the large majority of on-group items at beta = 0, so
-  // most flips add an error rather than remove one — true at the shipped config,
-  // not a general guarantee.
-  let betaLow = MIN_BETA;
-  let betaHigh = 0;
-  for (let round = 0; round < BISECTION_ROUNDS; round++) {
-    const middle = (betaLow + betaHigh) / 2;
-    const rate = errorRateOver(onIndices, target, classificationAt(middle));
-    if (rate < config.errorRateWhenBiasOn) betaHigh = middle;
-    else betaLow = middle;
+  if (!fit.converged) {
+    throw new Error("The logistic fit of the target on the pathway scores did not converge");
   }
-  const beta = (betaLow + betaHigh) / 2;
-
-  const achievedOnRate = errorRateOver(onIndices, target, classificationAt(beta));
-  if (Math.abs(achievedOnRate - config.errorRateWhenBiasOn) > ERROR_RATE_TOLERANCE) {
-    const reachableOnRate = errorRateOver(onIndices, target, classificationAt(MIN_BETA));
-    throw new Error(
-      `errorRateWhenBiasOn: requested ${config.errorRateWhenBiasOn} but beta saturated at the `
-      + `MIN_BETA=${MIN_BETA} rail, achieving only ${achievedOnRate.toFixed(4)} (reachable limit `
-      + `${reachableOnRate.toFixed(4)}). Lower errorRateWhenBiasOn toward that limit; the bias `
-      + `coefficient cannot push the on-group error rate any higher than this.`,
-    );
-  }
-
-  const classification = classificationAt(beta);
-  const classificationProbability = truthScore.map((z, i) => {
-    const logit = config.logitScale * (z + beta * biasValues[i]);
-    return 1 / (1 + Math.exp(-logit));
-  });
+  const classification = fit.linearPredictor.map(value => (value >= 0 ? 1 : 0));
+  const classificationProbability = fit.linearPredictor.map(value => 1 / (1 + Math.exp(-value)));
   const modelCorrect = target.map((value, i) => (value === classification[i] ? 1 : 0));
 
   const errorRateWhenBiasOn = errorRateOver(onIndices, target, classification);
@@ -145,8 +106,8 @@ export function solveOutcomes(
     classification,
     classificationProbability,
     modelCorrect,
-    sigmaTarget,
-    beta,
+    unrecorded,
+    model: { coefficients: fit.terms.map(term => term.coefficient), intercept: fit.intercept },
     achieved: {
       errorRateWhenBiasOn,
       errorRateWhenBiasOff,

@@ -122,6 +122,21 @@ one thing, or one name for two things, settle it and add it here.
 - **line:** a loading's connector, from its bar's zero to its pathway box.
 - **tip:** the three-line instruction over the pathway boxes.
 
+## The alien answers
+
+- **right answer:** whether approaching a group was a good idea, which the model is fitted to
+  (`target`, labeled "Actual answer" in the explorer). Not "truth" or "ground truth", though the
+  pathway it rests on is the **truth pathway** (`truthPathway`).
+- **the model:** the logistic fit of the right answers on the pathway scores (`outcomes.model`), whose
+  answers are `classification`. It is fitted, not trained, like the fitted network: it is fitted
+  to all 800 conversations, with nothing held out. Text students read calls those conversations
+  the training data.
+
+- **unrecorded factor:** a cause of the right answer that the observers never recorded, so no note,
+  attribute or field carries it and it can't be commissioned. In the alien data it is hunger
+  (`unrecordedFactor`, `outcomes.unrecorded`). Not "hidden factor": "hidden" means an attribute
+  that isn't shown until it is commissioned (`hidden: true`), and the network's hidden layers.
+
 ## The fitted network
 
 - **authored activations:** the 14 per-neuron activations the generator builds from pathway scores,
@@ -130,8 +145,11 @@ one thing, or one name for two things, settle it and add it here.
 - **fitted network:** the network the generator fits to approximate the authored activations and
   reproduce `classification` (`fitNetwork`, `metadata.network`, `alien3Network`). It is fitted,
   not trained: it reproduces these 800 messages, with nothing held out.
-- **fit:** two kinds, so say which where both could be meant: a **factor-analysis fit**, one entry
-  of `fa_fits`, whose loadings and pathway scores the views show; and the fitted network.
+- **fit:** several kinds, so say which where more than one could be meant: a **factor-analysis
+  fit**, one entry of `fa_fits`, whose loadings and pathway scores the views show; the fitted
+  network; and, in the alien data, the model (see above) and the **importance fit**, which fits
+  the model's probabilities from the pathway scores and is stored in the factor-analysis fit's
+  entry as `pathway_importance` and `pathway_importance_intercept`.
 - **tracking unit:** a hidden unit after the embedding, fitted toward one authored neuron. Hidden
   Layer 1's unit *u* tracks neuron *u*; Hidden Layer 2's unit *u* tracks neuron 8 + *u*.
 - **noise ceiling:** about the most a word-fed unit can correlate with its authored neuron: √(1 − its

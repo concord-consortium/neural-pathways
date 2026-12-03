@@ -284,9 +284,10 @@ be almost entirely borrowed from them, and it has little left to say on its own.
 
 Select `Actual sentiment` in the target dropdown.
 
-- The method line flips to **`Logistic regression — the target has two values.`**
+- The method line flips to **`Logistic regression with an L2 penalty (C = 1), as
+  the NNmaker pipeline fits it — the target has two values.`**
 - `R²` is replaced by accuracy against a baseline. With every attribute checked you
-  should see **`accuracy 100.0% · baseline 50.0% · did not converge`**.
+  should see **`accuracy 100.0% · baseline 50.0%`**.
 - `Actual sentiment` itself disappears from the predictor checkbox list — it can no
   longer be one of its own predictors.
 
@@ -294,15 +295,16 @@ The baseline is the majority-class rate: the accuracy you'd get by always guessi
 the more common label. Accuracy at or below baseline would mean the checked
 attributes carry no useful signal at all. What you actually see here is the
 opposite extreme: `Review rating` correlates `0.96` with `Actual sentiment` in this
-dataset — almost one-to-one — so the fit finds a near-perfect separator between the
-two classes. That is also why the line adds **`did not converge`**: the solver
-keeps pushing the coefficients larger, chasing a boundary that never quite settles,
-so it stops at the iteration limit rather than reaching a stable answer. Accuracy
-is still computed from wherever the fit landed, which is why it can read 100% even
-though the method flagged the fit as unstable. If a target this lopsided against
-its own predictors *doesn't* carry the `did not converge` note, that is worth
-reporting — the flag exists precisely for this situation, so the reader knows to
-trust the coefficients less even when the accuracy number looks great.
+dataset — almost one-to-one — so the fit finds a perfect separator between the two
+classes. Without a penalty, a separable fit never settles: the solver keeps pushing
+the coefficients larger, chasing a boundary it can always sharpen, and stops at the
+iteration limit. The L2 penalty, at the same strength (C = 1) the NNmaker pipeline
+fits with, charges for large coefficients, so the fit settles on finite ones and
+converges. Here `Review rating`'s coefficient reads about **`7.5`**, where an
+unpenalized fit would stop near 24 without converging. So the line carries no
+`did not converge` note even at 100% accuracy. The note is still there for a fit
+that runs out of iterations for some other reason; on a separable target like this
+one, its absence is expected, not a bug.
 
 Switch the target back to `P0` before continuing.
 
@@ -402,10 +404,11 @@ pasted to a colleague.
   view.md`'s Known rough edges for why it was excluded and why that reason is now
   historical rather than something you can trigger from the UI. Picking it as the
   target is also the one place the redundancy is still visible: with interactions
-  on it fits **`accuracy 100.0% · baseline 52.0% · did not converge`**, because
-  `Actual sentiment × Model was correct` plus those two main effects reproduce
-  `Predicted sentiment` exactly — a tautology, not a finding. (With interactions
-  off it reads `accuracy 97.5% · baseline 52.0%` and converges normally.)
+  on it fits **`accuracy 100.0% · baseline 52.0%`**, because `Actual sentiment ×
+  Model was correct` plus those two main effects reproduce `Predicted sentiment`
+  exactly — a tautology, not a finding. The fit is separable, but the L2 penalty
+  (§12) keeps its coefficients finite, so it converges with no `did not converge`
+  note. (With interactions off it reads `accuracy 97.5% · baseline 52.0%`.)
 - **Histograms have no count axis.** Each row is scaled to its own tallest bar, so bar
   heights are *not* comparable between rows — a full-height bar might be 3 reviews in
   one row and 900 in another. The `n = …` text on each row carries the real magnitude.
@@ -414,7 +417,7 @@ pasted to a colleague.
 - **No p-values or confidence intervals anywhere, deliberately.** At these sample
   sizes almost everything reaches conventional significance, so effect size — β,
   partial r, accuracy against baseline — is the honest display.
-- **Interactions are pairwise only.** A three-way combination is not modelled.
+- **Interactions are pairwise only.** A three-way combination is not modeled.
 - **Term rows are not clickable.** There is no drill-down from a regression term
   back to the reviews behind it.
 - **The panel refits on every keystroke in the search box**, so a very broad query

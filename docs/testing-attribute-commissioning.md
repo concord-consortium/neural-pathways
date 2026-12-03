@@ -105,9 +105,9 @@ below the matrix (default target `P0`). Its checkbox list and its term table
 visible ones minus `Predicted answer`, which is deliberately never offered as a
 regression predictor on either dataset (see `docs/testing-fields-view.md`'s
 Known rough edges for why) — plus whichever pathway is the target. In this run,
-target `P0` gave `R² = 0.585`, and the term table's rows were `Actual answer`,
-`Voices raised`, `Model was correct`, `Group size`, `Engaged in a task`, `Near
-water`, `Food present` — nothing else. **Bug:** a hidden attribute's name
+target `P0` gave `R² = 0.537`, and the term table's rows were `Voices raised`,
+`Actual answer`, `Model was correct`, `Near water`, `Group size`, `Engaged in a
+task`, `Food present` — nothing else. **Bug:** a hidden attribute's name
 appears as a checkbox or a term-table row for any target. (`Predicted answer`'s
 absence here is *not* a bug — it is the one surface that attribute skips.)
 
@@ -130,10 +130,11 @@ and all five surfaces update at once:
 - **Correlation matrix:** a ninth row/column, `Resource stressed`, appears in
   the same declared position (right after `Food present`, before `P0`).
   `Model was correct × Resource stressed` reads **-0.28** in the grid; clicking
-  the cell shows the full-precision drill-down **`r = -0.285`**.
+  the cell shows the full-precision drill-down **`r = -0.278`**.
 - **Regression panel:** `Resource stressed` now appears as a term for every
-  target. For `P0` it's near the bottom (β = -0.006, partial r = -0.009) — see
-  §7 for why it matters far more for `P3`.
+  target. For `P0` it's the third row (β = 0.137, partial r = 0.174), well
+  behind `Voices raised` and `Actual answer` — see §7 for why it matters far more
+  for `P3`.
 
 Commissioning is one-way and free: there's no cost, no confirmation prompt, and
 no way to un-commission a single attribute (see "Known rough edges" below).
@@ -234,38 +235,36 @@ something other than `1731 of 6427`.
 ## 7. The intended discovery path
 
 This is the route the alien dataset was built to support, and the reason the
-whole feature exists: a pathway that correlates with nothing visible, notes that
-independently point at scarcity, and a commissioned attribute that ties the two
-together and explains the classifier's bias. Walking it for real, without being
-told the numbers in advance:
+whole feature exists: a pathway that correlates with nothing visible about the
+conversations, notes that independently point at scarcity, and a commissioned
+attribute that ties the two together and explains the model's bias. Walking
+it for real, without being told the numbers in advance:
 
 **Find a pathway with nothing visible attached to it.** Before commissioning
 anything, clear search and open Correlations. Scan the `P0`–`P3` columns against
-`Model was correct`: `P0` is -0.03, `P1` is -0.05, `P2` is 0.00, and `P3` stands
-out at **-0.18**. Now read `P3`'s own row against the other *visible*
-attributes: `Actual answer` 0.04, `Voices raised` 0.02, `Engaged in a task`
--0.00, `Group size` 0.05, `Near water` -0.02, `Food present` 0.01 — all noise —
-and `Predicted answer` at **-0.09**, the largest of them but still weak,
-and only half of `P3`'s -0.18 against `Model was correct`. That one is not a
-separate lead either: `Model was correct` is by definition whether `Predicted
-answer` and `Actual answer` agree (the two correlate 0.19), so a `P3` signal
-against the prediction is the same signal read a second way, and it points back
-at the model rather than at anything about the conversations. `P3` has a real
-(if modest) relationship to whether the model got the answer right, and no
-visible explanation for what drives it.
+`Model was correct`: `P0` is -0.03, `P1` is 0.01, `P2` is 0.10, and `P3` stands
+out at **-0.20**. Now read `P3`'s own row against the other *visible*
+attributes. Against the ones that describe the conversations it is all noise:
+`Voices raised` 0.02, `Engaged in a task` -0.00, `Group size` 0.05, `Near water`
+-0.02, `Food present` 0.01. Against the answers it is not: `Actual answer`
+**-0.27** and `Predicted answer` **-0.35**. A conversation high on `P3` is more
+often a `wait`, in the right answers and in the model's. That is a lead, not an
+explanation: it says `P3` matters to the answer, but neither answer says what
+about the conversation `P3` measures. `P3` has a real (if modest) relationship to
+whether the model got the answer right, and no visible attribute of the
+conversations explains what drives it.
 
 **Read the notes of its highest-scoring conversations.** Search
 `pathway_3:>2.5` — 8 of 800 conversations. Their observer's notes, read
-independently:
+independently, for example:
 
-- *"Stores nearby were nearly empty. ... Nothing to eat anywhere in frame. ...
-  The ground was dry in every direction."*
-- *"I could see no food at all. ... Everything within reach had already been
-  stripped."*
+- *"Stores nearby were nearly empty."*
+- *"Everything within reach had already been stripped."*
 - *"The surroundings looked picked over and bare."*
+- *"The area showed clear signs of scarcity."*
 
-Three for three: scarcity language, not language about voices, tasks, water, or
-group size — the attributes already visible.
+Every one of the eight notes carries one of these, scarcity language rather than language
+about voices, tasks, water, food, or group size — the attributes already visible.
 
 **Commission `resource_stressed`.** Open Codings, commission it.
 
@@ -273,39 +272,40 @@ group size — the attributes already visible.
 `Resource stressed × P3` cell: drill-down reads **`r = 0.649, n = 800`**, groups
 `no` (n = 560, mean -0.42) vs `yes` (n = 240, mean 0.99), **means differ by
 1.86σ** — `P3` is essentially the resource-stressed pathway. Click `Model was
-correct × Resource stressed`: **`r = -0.285`** — the largest-magnitude
+correct × Resource stressed`: **`r = -0.278`** — the largest-magnitude
 correlation of any attribute against `Model was correct` in the full,
-twelve-attribute matrix (bigger than `Actual answer`'s -0.25 and `Predicted
-answer`'s 0.19, both of which `Model was correct` is defined in terms of
+twelve-attribute matrix (bigger than `Actual answer`'s 0.14 and `Predicted
+answer`'s 0.04, both of which `Model was correct` is defined in terms of
 anyway). As a plain-count
-cross-check: `model_correct:0` alone is **`63 of 800`**; `model_correct:0 AND
-resource_stressed:1` is **`47 of 800`** — **47/63 ≈ 74.6%** of the model's
-errors land on resource-stressed conversations.
+cross-check: `model_correct:0` alone is **`148 of 800`**; `model_correct:0 AND
+resource_stressed:1` is **`84 of 800`** — **84/148 ≈ 56.8%** of the model's
+errors land on resource-stressed conversations, which are only 30% of all
+conversations (`240 of 800`).
 
 **This route works in the current data.** `P3` genuinely correlates with nothing
-visible, the notes of its top conversations independently surface scarcity
-language before any attribute is commissioned, and commissioning
+visible about the conversations, the notes of its top conversations independently
+surface scarcity language before any attribute is commissioned, and commissioning
 `resource_stressed` both explains `P3` (r = 0.649) and reproduces the same
 model-bias signal `docs/testing-alien-explorer.md` §4 documents for the
-already-visible version of this dataset (r = -0.285, ≈74.6% of errors). A
+already-visible version of this dataset (r = -0.278, ≈56.8% of errors). A
 reviewer following the same steps should see the same shape of result, though
 the specific note text and item IDs are seeded and may shift on a future
 regeneration.
 
 **Bug to report:** if `P3` turned out to correlate with a *visible* attribute
-(defeating the "nothing visible" premise), if the top-`P3` notes stopped
-containing scarcity language, or if commissioning `resource_stressed` failed to
-produce a strong `P3` or `model_correct` correlation.
+other than the two answers (defeating the "nothing visible" premise), if the
+top-`P3` notes stopped containing scarcity language, or if commissioning
+`resource_stressed` failed to produce a strong `P3` or `model_correct` correlation.
 
 ## 8. What is not here yet
 
-- **Tuning.** The -0.285 bias correlation, the 0.649 `P3` correlation, and every
-  other number quoted above come from an untuned generator run — the same
-  "starting value, not a chosen strength" caveat `docs/testing-alien-explorer.md`
-  §6 makes about the pre-hiding version of this same bias. Phase 7 tunes these
-  strengths; expect the exact numbers in this document to change on a future
-  regeneration even though the mechanism (chips, search, matrix, regression, URL)
-  should not.
+- **Tuning for the classroom.** The -0.278 bias correlation, the 0.649 `P3`
+  correlation, and every other number quoted above come from the generator's
+  shipped values and seeds, which are not chosen for a particular strength of
+  student experience — the same caveat `docs/testing-alien-explorer.md` §7 makes
+  about this bias. Expect the exact numbers in this document to change if those
+  values or seeds change, even though the mechanism (chips, search, matrix,
+  regression, URL) should not.
 
 ---
 
@@ -318,7 +318,7 @@ produce a strong `P3` or `model_correct` correlation.
   exercise, not from the app itself.
 - **The three decoys show nothing when commissioned.** `Gestures repeated`,
   `Young present`, and `Carrying a burden` are decoys by construction — in this
-  run their correlations with `Model was correct` were -0.02, -0.01, and -0.03
+  run their correlations with `Model was correct` were -0.05, -0.06, and -0.01
   respectively (essentially the same noise floor as the other visible,
   non-planted attributes). Commissioning them correctly produces nothing
   interesting; that's the generator working as designed, not a bug.

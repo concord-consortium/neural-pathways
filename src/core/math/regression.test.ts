@@ -1,4 +1,5 @@
-import { multipleRegression, logisticRegression } from "./regression";
+import { multipleRegression, logisticRegression, STANDARD_L2_C } from "./regression";
+import { mean, standardDeviation } from "./statistics";
 
 describe("multipleRegression", () => {
   it("recovers R-squared of 1 for an exact linear relationship", () => {
@@ -186,5 +187,148 @@ describe("logisticRegression", () => {
     expect(zeroOne).not.toBeNull();
     expect(oneTwo).not.toBeNull();
     expect(Math.sign(oneTwo.terms[0].coefficient)).toBe(Math.sign(zeroOne.terms[0].coefficient));
+  });
+});
+
+describe("logisticRegression options", () => {
+  const sigmoid = (v: number) => 1 / (1 + Math.exp(-v));
+
+  /** Deterministic pseudo-random numbers in [0, 1). */
+  function makeRandom(seed: number): () => number {
+    let state = seed;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 4294967296;
+      return state / 4294967296;
+    };
+  }
+
+  /** Two predictor columns, each standardized to mean 0 and n-1 standard deviation 1. */
+  function standardizedPair(rows: number): number[][] {
+    const random = makeRandom(7);
+    const raw = Array.from({ length: rows }, () => [random() * 10 - 3, random() * 4 + 1]);
+    const means = [0, 1].map(j => mean(raw.map(row => row[j])));
+    const sds = [0, 1].map(j => standardDeviation(raw.map(row => row[j])));
+    return raw.map(row => row.map((value, j) => (value - means[j]) / sds[j]));
+  }
+
+  const probabilityFixture = () => {
+    const X = standardizedPair(400);
+    const y = X.map(([z0, z1]) => sigmoid(0.3 + 1.5 * z0 - 0.5 * z1));
+    return { X, y };
+  };
+
+  it("fits without a penalty when no options are passed", () => {
+    const X = [[-3], [-2], [-1], [1], [2], [3], [4], [5]];
+    const y = [0, 0, 1, 0, 1, 1, 0, 1];
+    const plain = logisticRegression(X, y);
+    const withEmpty = logisticRegression(X, y, {});
+    expect(plain).not.toBeNull();
+    expect(withEmpty?.terms.map(t => t.coefficient)).toEqual(plain?.terms.map(t => t.coefficient));
+  });
+
+  it("converges on separable data with an L2 penalty", () => {
+    const random = makeRandom(11);
+    const X = Array.from({ length: 200 }, () => [random() * 2 - 1, random()]);
+    const y = X.map(row => (row[0] > 0 ? 1 : 0));
+    expect(logisticRegression(X, y)?.converged).toBe(false);
+    const penalized = logisticRegression(X, y, { l2C: STANDARD_L2_C });
+    expect(penalized?.converged).toBe(true);
+    penalized?.terms.forEach(t => expect(Number.isFinite(t.coefficient)).toBe(true));
+  });
+
+  it("throws for a penalty strength C that isn't finite and positive", () => {
+    const X = standardizedPair(50);
+    const y = X.map(([z0]) => (z0 > 0 ? 1 : 0));
+    for (const l2C of [0, -1, NaN, Infinity]) {
+      expect(() => logisticRegression(X, y, { l2C })).toThrow(`l2C must be a finite positive number, got ${l2C}`);
+    }
+  });
+
+  it("solves scikit-learn's penalized objective: log-loss plus ||w||^2 / (2C), intercept free", () => {
+    // At the optimum the gradient is zero: the residuals sum to zero (the intercept is free), and
+    // each slope's residual correlation equals its weight divided by C. C = 0.5 rather than 1, so
+    // a fit that confused C with 1/C fails too: at C = 1 the two are equal.
+    const X = standardizedPair(300);
+    const random = makeRandom(5);
+    const y = X.map(([z0, z1]) => (random() < sigmoid(0.4 + 1.2 * z0 - 0.7 * z1) ? 1 : 0));
+    const C = 0.5;
+    const result = logisticRegression(X, y, { l2C: C });
+    expect(result?.converged).toBe(true);
+    const residuals = y.map((value, i) => value - sigmoid(result?.linearPredictor[i] as number));
+    expect(Math.abs(residuals.reduce((sum, r) => sum + r, 0))).toBeLessThan(1e-6);
+    [0, 1].forEach(j => {
+      const gradient = residuals.reduce((sum, r, i) => sum + r * X[i][j], 0);
+      expect(gradient).toBeCloseTo((result?.terms[j].coefficient as number) / C, 6);
+    });
+  });
+
+  it("recovers the generating weights from a probability target", () => {
+    const { X, y } = probabilityFixture();
+    const result = logisticRegression(X, y, { probabilityTarget: true });
+    expect(result).not.toBeNull();
+    expect(result?.terms[0].coefficient).toBeCloseTo(1.5, 6);
+    expect(result?.terms[1].coefficient).toBeCloseTo(-0.5, 6);
+    expect(result?.intercept).toBeCloseTo(0.3, 6);
+  });
+
+  it("shrinks a probability-target fit slightly under the penalty", () => {
+    const { X, y } = probabilityFixture();
+    const free = logisticRegression(X, y, { probabilityTarget: true });
+    const shrunk = logisticRegression(X, y, { probabilityTarget: true, l2C: 1 });
+    [0, 1].forEach(j => {
+      const unpenalized = Math.abs(free?.terms[j].coefficient as number);
+      const penalized = Math.abs(shrunk?.terms[j].coefficient as number);
+      expect(penalized).toBeLessThan(unpenalized);
+      expect(penalized).toBeGreaterThan(0.95 * unpenalized);
+    });
+  });
+
+  it("returns null for a probability target outside [0, 1]", () => {
+    const above = probabilityFixture();
+    above.y[3] = 1.2;
+    expect(logisticRegression(above.X, above.y, { probabilityTarget: true })).toBeNull();
+    const below = probabilityFixture();
+    below.y[3] = -0.1;
+    expect(logisticRegression(below.X, below.y, { probabilityTarget: true })).toBeNull();
+  });
+
+  it("scores a probability-target fit against the target thresholded at 0.5", () => {
+    const { X, y } = probabilityFixture();
+    y[0] = 0.5; // exactly 0.5 counts as class 1
+    const result = logisticRegression(X, y, { probabilityTarget: true });
+    expect(result).not.toBeNull();
+    const classes = y.map(value => (value >= 0.5 ? 1 : 0));
+    const predicted = (result?.linearPredictor as number[]).map(eta => (eta >= 0 ? 1 : 0));
+    const correct = classes.filter((value, i) => value === predicted[i]).length;
+    expect(result?.accuracy).toBe(correct / y.length);
+    const positiveRate = mean(classes);
+    expect(result?.baselineAccuracy).toBe(Math.max(positiveRate, 1 - positiveRate));
+  });
+
+  it("handles probability targets of exactly 0 and 1", () => {
+    const { X, y } = probabilityFixture();
+    y[0] = 0;
+    y[1] = 1;
+    const result = logisticRegression(X, y, { probabilityTarget: true });
+    expect(result).not.toBeNull();
+    result?.terms.forEach(t => expect(Number.isNaN(t.coefficient)).toBe(false));
+  });
+
+  it("returns null for a probability target with no spread", () => {
+    const { X } = probabilityFixture();
+    expect(logisticRegression(X, X.map(() => 0.5), { probabilityTarget: true })).toBeNull();
+  });
+
+  it("reports the linear predictor and intercept", () => {
+    const { X, y } = probabilityFixture();
+    const result = logisticRegression(X, y, { probabilityTarget: true });
+    expect(result).not.toBeNull();
+    const means = [0, 1].map(j => mean(X.map(row => row[j])));
+    const sds = [0, 1].map(j => standardDeviation(X.map(row => row[j])));
+    X.forEach((row, i) => {
+      const expected = (result?.intercept as number) + row.reduce(
+        (sum, value, j) => sum + (result?.terms[j].coefficient as number) * (value - means[j]) / sds[j], 0);
+      expect(Math.abs((result?.linearPredictor[i] as number) - expected)).toBeLessThan(1e-9);
+    });
   });
 });

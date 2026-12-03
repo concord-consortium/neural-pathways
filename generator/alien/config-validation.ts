@@ -171,8 +171,30 @@ function checkBias(config: AlienConfig): void {
       + `correct rather than biased.`,
     );
   }
-  if (config.errorRateWhenBiasOn <= config.errorRateWhenBiasOff) {
-    throw new Error("errorRateWhenBiasOn must exceed errorRateWhenBiasOff, or there is no bias");
+  const { key, rateWhenBiasOn, rateWhenBiasOff, effect } = config.unrecordedFactor;
+  // hunger-is-unrecorded searches the outputs for the key, and every text contains "".
+  if (key.trim() === "") {
+    throw new Error("unrecordedFactor.key must not be empty");
+  }
+  for (const [name, rate] of [["rateWhenBiasOn", rateWhenBiasOn], ["rateWhenBiasOff", rateWhenBiasOff]] as const) {
+    if (!(rate > 0 && rate < 1)) {
+      throw new Error(`unrecordedFactor.${name} must be between 0 and 1 exclusive, got ${rate}`);
+    }
+  }
+  if (rateWhenBiasOn <= rateWhenBiasOff) {
+    throw new Error(
+      "unrecordedFactor.rateWhenBiasOn must exceed rateWhenBiasOff, "
+        + "or the model has no reason to lean on the bias attribute",
+    );
+  }
+  if (!(Number.isFinite(effect) && effect > 0)) {
+    throw new Error(`unrecordedFactor.effect must be a finite positive number, got ${effect}`);
+  }
+  if (!Number.isFinite(config.targetOffset)) {
+    throw new Error(`targetOffset must be a finite number, got ${config.targetOffset}`);
+  }
+  if (!(Number.isFinite(config.targetNoiseSd) && config.targetNoiseSd >= 0)) {
+    throw new Error(`targetNoiseSd must be a finite number, not negative, got ${config.targetNoiseSd}`);
   }
 }
 

@@ -5,6 +5,14 @@ describe("pathwayPrediction", () => {
     expect(pathwayPrediction([2, -1, 0.5], [1.5, 2, -4])).toBeCloseTo(-1, 10);
   });
 
+  it("adds the intercept when the fit has one", () => {
+    expect(pathwayPrediction([1, 2], [0.5, -1], 0.25)).toBeCloseTo(0.5 - 2 + 0.25, 10);
+  });
+
+  it("sums only the products when there is no intercept", () => {
+    expect(pathwayPrediction([1, 2], [0.5, -1])).toBeCloseTo(-1.5, 10);
+  });
+
   it("returns null when importance is undefined", () => {
     expect(pathwayPrediction([1, 2], undefined)).toBeNull();
   });

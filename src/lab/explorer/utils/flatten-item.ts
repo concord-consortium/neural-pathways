@@ -28,6 +28,7 @@ export function flattenItem(
   fitName: string,
   dataset: ActiveDataset,
   pathwayImportance?: number[],
+  pathwayImportanceIntercept?: number,
 ): FlatItem {
   const scores = item.pathway_scores[fitName] ?? [];
   const flat: FlatItem = {
@@ -52,7 +53,7 @@ export function flattenItem(
   // model. Absent — rather than zero or false — whenever the fit carries no
   // usable importance, so a query can never match an item on a value that was
   // never computed.
-  const prediction = pathwayPrediction(scores, pathwayImportance);
+  const prediction = pathwayPrediction(scores, pathwayImportance, pathwayImportanceIntercept);
   if (prediction != null) {
     const predictedClass = pathwayPredictionClass(prediction);
     flat.pathway_prediction = prediction;

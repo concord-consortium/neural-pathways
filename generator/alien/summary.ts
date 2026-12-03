@@ -65,15 +65,21 @@ export function formatSummary(run: GeneratorRun, checks: CheckResult[]): string 
 
   const achieved = outcomes.achieved;
   lines.push("classification");
-  lines.push(`  solved sigma_target ${outcomes.sigmaTarget.toFixed(4)}, `
-    + `beta ${outcomes.beta.toFixed(4)} on "${config.biasAttributeKey}"`);
+  const unrecordedRate = (rows: number[]): number =>
+    rows.length === 0 ? 0 : rows.reduce((sum, i) => sum + outcomes.unrecorded[i], 0) / rows.length;
+  const biasValues = solvedFor(solvedAttributes, config.biasAttributeKey).values;
+  const allRows = biasValues.map((_, i) => i);
+  const biasOn = allRows.filter(i => biasValues[i] === 1);
+  const biasOff = allRows.filter(i => biasValues[i] === 0);
   lines.push(`  target positive rate            ${percent(achieved.positiveTargetRate)}`);
-  lines.push(`  error rate, ${config.biasAttributeKey}=1   `
-    + `${percent(config.errorRateWhenBiasOn)} requested -> `
-    + `${percent(achieved.errorRateWhenBiasOn)} achieved`);
-  lines.push(`  error rate, ${config.biasAttributeKey}=0   `
-    + `${percent(config.errorRateWhenBiasOff)} requested -> `
-    + `${percent(achieved.errorRateWhenBiasOff)} achieved`);
+  const factor = config.unrecordedFactor.key;
+  lines.push(`  ${factor}, ${config.biasAttributeKey}=1       ${percent(unrecordedRate(biasOn))}`);
+  lines.push(`  ${factor}, ${config.biasAttributeKey}=0       ${percent(unrecordedRate(biasOff))}`);
+  const coefficients = outcomes.model.coefficients
+    .map((coefficient, p) => `P${p} ${coefficient.toFixed(3)}`).join("  ");
+  lines.push(`  model coefficients  ${coefficients}  intercept ${outcomes.model.intercept.toFixed(3)}`);
+  lines.push(`  error rate, ${config.biasAttributeKey}=1   ${percent(achieved.errorRateWhenBiasOn)}`);
+  lines.push(`  error rate, ${config.biasAttributeKey}=0   ${percent(achieved.errorRateWhenBiasOff)}`);
   lines.push(`  overall error rate              ${percent(achieved.overallErrorRate)}`);
   lines.push(`  share of errors on the group    ${percent(achieved.shareOfErrorsWhenBiasOn)}`);
   lines.push(`  corr(model_correct, bias)       ${achieved.corrCorrectWithBias.toFixed(4)}`);

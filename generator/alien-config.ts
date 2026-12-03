@@ -1,8 +1,26 @@
-import { AlienConfig } from "./alien/config-types";
+import { AlienConfig, UnrecordedFactorConfig } from "./alien/config-types";
 import {
   ACTIVATIONS, BASE_ATTRIBUTES, FILLER_FRAGMENTS, THRESHOLDS, WORD_GROUPS, groupBuilder,
   withPathwayAssignments,
 } from "./alien/config-common";
+
+/**
+ * Hunger, the unrecorded reason the right answers lean against resource-stressed groups, and the
+ * right answer's offset and noise. Both datasets use the same values. Two thirds of stressed groups
+ * are hungry and almost no others are, and hunger lowers the truth score by two standard deviations,
+ * so the model's error rate is about three times as high for stressed groups as for the rest.
+ * That gap is what bias-is-detectable measures, and these values keep it above its minimum at
+ * each of 20 unrecorded-factor seeds, not only at the shipped one. A higher rate fails it: at three
+ * quarters it fails at 5 of those seeds in the four-pathway set and 1 in the three-pathway set.
+ * With more of the stressed groups hungry, hunger is easier to guess from the group, so the model
+ * errs less on stressed groups and the bias is harder to detect. The offset puts about 70% of the
+ * other groups at "approach", and the noise is small so most errors come from hunger.
+ */
+const HUNGER: UnrecordedFactorConfig = {
+  key: "hungry", seed: 1, rateWhenBiasOn: 0.65, rateWhenBiasOff: 0.02, effect: 2,
+};
+const TARGET_OFFSET = 0.45;
+const TARGET_NOISE_SD = 0.05;
 
 /**
  * Pathway weight scales, solved numerically for the 55/20/15/10 variance split.
@@ -18,8 +36,8 @@ export const fourPathwayConfig: AlienConfig = {
   conversationCount: 800,
   pathwayCount: 4,
   fitName: "alien-fa-4",
-  reviewSetName: "alien",
-  reviewSetDescription: "Generated alien-language conversations with observer field notes",
+  reviewSetName: "train",
+  reviewSetDescription: "Alien conversations the model was trained on, with observer field notes",
   outputDir: "dist/alien-data",
 
   minTurns: 3,
@@ -51,9 +69,9 @@ export const fourPathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  errorRateWhenBiasOn: 0.2,
-  errorRateWhenBiasOff: 0.03,
-  logitScale: 2.5,
+  unrecordedFactor: HUNGER,
+  targetOffset: TARGET_OFFSET,
+  targetNoiseSd: TARGET_NOISE_SD,
 
   fillerFragments: FILLER_FRAGMENTS,
   minFillerPerNote: 2,
@@ -75,9 +93,9 @@ export const threePathwayConfig: AlienConfig = {
   conversationCount: 800,
   pathwayCount: 3,
   fitName: "alien-fa-3",
-  reviewSetName: "alien3",
+  reviewSetName: "train",
   reviewSetDescription:
-    "Generated alien-language conversations with observer field notes, three-pathway variant",
+    "Alien conversations the model was trained on, with observer field notes, three-pathway variant",
   outputDir: "dist/alien-data-3",
 
   minTurns: 3,
@@ -112,14 +130,14 @@ export const threePathwayConfig: AlienConfig = {
 
   biasAttributeKey: "resource_stressed",
   truthPathway: 0,
-  errorRateWhenBiasOn: 0.2,
-  errorRateWhenBiasOff: 0.03,
-  logitScale: 2.5,
+  unrecordedFactor: HUNGER,
+  targetOffset: TARGET_OFFSET,
+  targetNoiseSd: TARGET_NOISE_SD,
   // Looking Inside a Neural Network and Extract the Neural Pathways draw this network, so its shape
   // is theirs: an embedding of 10, then 8 and 6 units tracking the 14 neurons in order. A target
   // scale of 0.75 fills the hidden layers' gauges about halfway on a typical conversation; smaller
   // scales leave them mostly empty. The fitting settings and the seed reach every classification by
-  // the margin in about 1,500 epochs.
+  // the margin in about 800 epochs.
   network: {
     seed: 1,
     hiddenSizes: [10, 8, 6],

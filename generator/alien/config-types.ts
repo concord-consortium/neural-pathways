@@ -84,6 +84,19 @@ export interface NetworkConfig {
   maxEpochs: number;
 }
 
+export interface UnrecordedFactorConfig {
+  /** Name used in checks and the summary. Never emitted. */
+  key: string;
+  /** Seeds the unrecorded factor's own RNG (see `solveOutcomes`). */
+  seed: number;
+  /** Share of items with the bias attribute at 1 that have the factor. */
+  rateWhenBiasOn: number;
+  /** Share of items with the bias attribute at 0 that have the factor. */
+  rateWhenBiasOff: number;
+  /** How far the factor lowers the truth score, in standard deviations of the truth pathway. */
+  effect: number;
+}
+
 export interface Thresholds {
   /** How far an achieved attribute correlation may sit from its target. */
   correlationTolerance: number;
@@ -91,9 +104,15 @@ export interface Thresholds {
   decoyMax: number;
   /** Largest |r| allowed between two different pathways. */
   pathwayOrthogonalityMax: number;
-  /** Largest |corr(target, bias attribute)| — above this the model is right, not biased. */
-  truthBiasMax: number;
-  /** Smallest |corr(model_correct, bias attribute)| — below this the bias is unfindable. */
+  /** Smallest -corr(target, bias attribute); below it the right answers don't carry the bias. */
+  targetBiasMin: number;
+  /** Largest |difference| between a probability rebuilt from the emitted importance and classification_probability. */
+  importanceProbabilityTolerance: number;
+  /** Most items whose classification may disagree with the sign of the importance-based prediction. */
+  importanceMismatchMax: number;
+  /** Smallest ratio of the unfair-wait rate among fed bias items to the overall rate. */
+  unfairWaitRatioMin: number;
+  /** corr(model_correct, bias attribute) must be at most minus this, or the bias is unfindable. */
   detectableBiasMin: number;
   /** Fewest conversations a vocabulary word must appear in. */
   minWordOccurrences: number;
@@ -139,15 +158,15 @@ export interface AlienConfig {
   biasAttributeKey: string;
   /** Pathway the truth genuinely depends on. */
   truthPathway: number;
-  /** Requested misclassification rate among items where the bias attribute is 1. */
-  errorRateWhenBiasOn: number;
-  /** Requested misclassification rate among items where it is 0. */
-  errorRateWhenBiasOff: number;
   /**
-   * Spreads classification_probability away from 0.5. Purely cosmetic: it scales
-   * the logit and so cannot move the 0.5 decision boundary or any error rate.
+   * An unrecorded factor the right answer depends on and the model never sees. It is common where the bias
+   * attribute is on, so the model, fitted without it, learns to lean on the bias attribute's pathway.
    */
-  logitScale: number;
+  unrecordedFactor: UnrecordedFactorConfig;
+  /** Added to the truth score before it is thresholded at 0; sets the share of items that are approach. */
+  targetOffset: number;
+  /** Standard deviation of the noise added to the truth score, in standard deviations of the truth pathway. */
+  targetNoiseSd: number;
   /**
    * Fit a network to this dataset (see NetworkConfig). Only a dataset a view draws a network for
    * sets it.

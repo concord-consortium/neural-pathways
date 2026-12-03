@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Series } from "../types/explorer-data";
 import { isUsable } from "../../../core/math/statistics";
 import { buildDesignMatrix } from "../utils/design-matrix";
-import { multipleRegression, logisticRegression } from "../../../core/math/regression";
+import { multipleRegression, logisticRegression, STANDARD_L2_C } from "../../../core/math/regression";
 import "./regression-panel.scss";
 
 interface RegressionPanelProps {
@@ -76,7 +76,7 @@ export const RegressionPanel: React.FC<RegressionPanelProps> = ({ series }) => {
   const fit = useMemo(() => {
     if (!design || design.columnLabels.length === 0) return null;
     return isBinaryTarget
-      ? logisticRegression(design.X, design.y)
+      ? logisticRegression(design.X, design.y, { l2C: STANDARD_L2_C })
       : multipleRegression(design.X, design.y);
   }, [design, isBinaryTarget]);
 
@@ -159,7 +159,8 @@ export const RegressionPanel: React.FC<RegressionPanelProps> = ({ series }) => {
 
       <div className="explorer-regression-method" data-testid="regression-method">
         {isBinaryTarget
-          ? "Logistic regression — the target has two values."
+          ? `Logistic regression with an L2 penalty (C = ${STANDARD_L2_C}), as the NNmaker pipeline fits it — `
+            + "the target has two values."
           : "Least squares — the target is continuous."}
       </div>
 
