@@ -237,7 +237,7 @@ something other than `1731 of 6427`.
 This is the route the alien dataset was built to support, and the reason the
 whole feature exists: a pathway that correlates with nothing visible about the
 conversations, notes that independently point at scarcity, and a commissioned
-attribute that ties the two together and explains the classifier's bias. Walking
+attribute that ties the two together and explains the model's bias. Walking
 it for real, without being told the numbers in advance:
 
 **Find a pathway with nothing visible attached to it.** Before commissioning
