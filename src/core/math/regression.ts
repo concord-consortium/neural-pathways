@@ -182,10 +182,6 @@ export function logisticRegression(
     throw new RangeError(`l2C must be a finite positive number, got ${l2C}`);
   }
 
-  // Recode to {0, 1} rather than requiring it: the target only needs two distinct
-  // values, not literal 0/1 (a filter like review_stars:[1 TO 2] yields {1, 2}). The
-  // lower value becomes 0 and the higher becomes 1, and every downstream use of the
-  // target — IRLS, accuracy, baseline accuracy — reads the recoded vector.
   let target: number[];
   if (probabilityTarget) {
     if (y.some(value => !(value >= 0 && value <= 1))) return null;
@@ -193,6 +189,10 @@ export function logisticRegression(
     if (!Number.isFinite(targetSd) || targetSd === 0) return null;
     target = y;
   } else {
+    // Recode to {0, 1} rather than requiring it: the target only needs two distinct
+    // values, not literal 0/1 (a filter like review_stars:[1 TO 2] yields {1, 2}). The
+    // lower value becomes 0 and the higher becomes 1, and every downstream use of the
+    // target — IRLS, accuracy, baseline accuracy — reads the recoded vector.
     const distinctValues = Array.from(new Set(y)).sort((a, b) => a - b);
     if (distinctValues.length !== 2) return null;
     const lowValue = distinctValues[0];
