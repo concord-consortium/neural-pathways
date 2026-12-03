@@ -237,7 +237,8 @@ function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
 function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
   const { config, dataset, notes } = run;
   const key = config.unrecordedFactor.key.toLowerCase();
-  const pattern = /\bhung(er|ry)\b/i;
+  // Hunger and hungry, and their other forms: hungrier, hungriest, hungrily, hungering.
+  const pattern = /\bhung(er|r)\w*/i;
   const places: [string, string][] = [
     ["the index", JSON.stringify(dataset.index)],
     ["the notes", JSON.stringify(notes)],

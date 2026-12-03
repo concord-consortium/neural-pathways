@@ -191,6 +191,14 @@ describe("runChecks", () => {
     expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
   });
 
+  it("fails hunger-is-unrecorded on other forms of the word", () => {
+    for (const word of ["hungrier", "hungriest", "hungering"]) {
+      const notes = [...run.notes];
+      notes[0] = `${notes[0]} The group seemed ${word}.`;
+      expect(failsWith("hunger-is-unrecorded", { ...run, notes }).passed).toBe(false);
+    }
+  });
+
   describe("hunger-is-unrecorded names each output that leaks", () => {
     const leakIn = (rigged: GeneratorRun) => failsWith("hunger-is-unrecorded", rigged);
 
