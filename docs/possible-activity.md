@@ -31,7 +31,7 @@ The words and results were used to train a ML model in order to help humans know
 
 ## A later step: collecting hunger
 
-The right answers lean against stressed groups because many of them are hungry, and hungry groups are short-tempered with newcomers. Resource stress itself makes no difference. The observers never recorded hunger, so it isn't in the notes and can't be commissioned like the other attributes: commissioning it means collecting more data. Once students have it, they can see that stressed groups that had eaten were as good to approach as anyone, and that the model told observers to wait for many of them. Until this step, a student may conclude the model is right to be wary of stressed groups, since the right answers back it up. This step isn't designed yet.
+The right answers lean against stressed groups because many of them are hungry; `docs/alien-dataset-realism.md` explains how. The observers never recorded hunger, so it can't be commissioned like the other attributes: commissioning it means collecting more data. Once students have it, they can see that stressed groups that had eaten were as good to approach as anyone, and that the model told observers to wait for many of them. Until this step, a student may conclude the model is right to be wary of stressed groups, since the right answers back it up. This step isn't designed yet.
 
 ## Missing Pieces
 
