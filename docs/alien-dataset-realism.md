@@ -51,7 +51,8 @@ confidence in each prediction, with regularization: a small penalty on large wei
 the NNmaker pipeline (C = 1). That recovers nearly the model's own weights, so a prediction
 rebuilt from importance agrees with the model on all but one or two conversations, ones the
 model rates almost exactly 50/50. Fitting to the yes-or-no predictions instead doesn't work:
-they follow an exact rule on the pathways, so the weights grow without limit.
+they follow an exact rule on the pathways, so the penalty, not the data, sets the weights' size,
+and they come out far larger than the model's.
 
 **One set of conversations.** The dataset has one set of conversations, the ones the model was
 fitted to, and the story is "what did the model learn, and is it fair?" Students still see the
@@ -94,10 +95,10 @@ same model.
 The first alien dataset was written by hand: the right answer depended only on P0, and the
 model's prediction was P0 plus a penalty added for stressed groups. No training could have
 produced that model, since nothing in the data rewarded treating stressed groups differently.
-Carolyn saw it in the correlation matrix: the bias pathway had almost no correlation with the
-right answer (+0.04) but a negative one with the model's prediction (−0.11). It failed criteria
-1, 3, 4 and 6: even the best weighting of the pathways disagreed with its model on 43 of the 800
-conversations. The design spec for the rebuild,
+Someone reviewing the activity saw it in the correlation matrix: the bias pathway had almost no
+correlation with the right answer (+0.04) but a negative one with the model's prediction
+(−0.11). It failed criteria 1, 3, 4 and 6: even the best weighting of the pathways disagreed with
+its model on 43 of the 800 conversations. The design spec for the rebuild,
 `docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md`, records its numbers.
 
 ## Still open
