@@ -247,7 +247,7 @@ describe("logisticRegression options", () => {
   it("solves scikit-learn's penalized objective: log-loss plus ||w||^2 / (2C), intercept free", () => {
     // At the optimum the gradient is zero: the residuals sum to zero (the intercept is free), and
     // each slope's residual correlation equals its weight divided by C. C = 0.5 rather than 1, so
-    // a penalty of 1/(2C) or one that also shrinks the intercept fails too.
+    // a fit that confused C with 1/C fails too: at C = 1 the two are equal.
     const X = standardizedPair(300);
     const random = makeRandom(5);
     const y = X.map(([z0, z1]) => (random() < sigmoid(0.4 + 1.2 * z0 - 0.7 * z1) ? 1 : 0));
