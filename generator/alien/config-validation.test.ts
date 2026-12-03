@@ -58,6 +58,15 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config)).toThrow(/substring/i);
   });
 
+  it("accepts an outputDir inside another root only when that root is asked for", () => {
+    const config = clone();
+    config.outputDir = "data/alien-data";
+    expect(() => validateConfig(config)).toThrow(/outputDir/i);
+    expect(() => validateConfig(config, "data")).not.toThrow();
+    config.outputDir = "dist/alien-data";
+    expect(() => validateConfig(config, "data")).toThrow(/outputDir/i);
+  });
+
   it("rejects an empty outputDir", () => {
     const config = clone();
     config.outputDir = "";

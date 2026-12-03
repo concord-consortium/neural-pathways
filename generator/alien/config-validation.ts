@@ -7,23 +7,24 @@ const WEIGHT_TOLERANCE = 1e-9;
 
 /**
  * writeDataset (emit.ts) recursively deletes outputDir with force: true before
- * writing, so outputDir must name a folder strictly inside dist/. Anything else
+ * writing, so outputDir must name a folder strictly inside outputRoot (dist/ unless a
+ * generator that commits its output says otherwise). Anything else
  * — a source folder such as "src", dist/ itself, an absolute path, or one that
  * climbs out with ".." — would be wiped silently. The check resolves the path
  * against a stand-in root, so it does not depend on where the repo lives, and
  * uses the platform's path rules, so "\" separators are caught on Windows.
  */
-function checkOutputDir(config: AlienConfig): void {
+function checkOutputDir(config: AlienConfig, outputRoot: string): void {
   const dir = config.outputDir;
   const root = path.resolve("/repo");
-  const fromDist = path.relative(path.join(root, "dist"), path.resolve(root, dir));
+  const fromDist = path.relative(path.join(root, outputRoot), path.resolve(root, dir));
   const insideDist = dir !== "" && !path.isAbsolute(dir)
     && fromDist !== "" && fromDist !== ".." && !fromDist.startsWith(`..${path.sep}`)
     && !path.isAbsolute(fromDist);
   if (!insideDist) {
     throw new Error(
       `outputDir "${dir}" is unsafe: writeDataset deletes it recursively before writing. Use a `
-      + `relative path to a folder inside dist/, e.g. "dist/alien-data".`,
+      + `relative path to a folder inside ${outputRoot}/, e.g. "${outputRoot}/alien-data".`,
     );
   }
 }
@@ -303,7 +304,7 @@ function checkNetwork(config: AlienConfig): void {
   if (!(minimum > 0 && minimum <= 1)) throw new Error(`networkTrackingMin ${minimum} must lie in (0, 1]`);
 }
 
-export function validateConfig(config: AlienConfig): void {
+export function validateConfig(config: AlienConfig, outputRoot = "dist"): void {
   if (config.targetVarianceShares.length !== config.pathwayCount) {
     throw new Error("targetVarianceShares must have one entry per pathway");
   }
@@ -313,7 +314,7 @@ export function validateConfig(config: AlienConfig): void {
       + `so every turn can hold two words`,
     );
   }
-  checkOutputDir(config);
+  checkOutputDir(config, outputRoot);
   checkVocabulary(config);
   checkAttributes(config);
   checkFragmentsAreDistinguishable(config);
