@@ -1,0 +1,127 @@
+import { factorScores, FactorAnalysisFit } from "../alien/factor-analysis";
+import { pearson } from "../../src/core/math/statistics";
+import { Network } from "../../src/core/network/network";
+import { Encoder, encode } from "./encoder";
+
+export interface TrainedModel {
+  /** Sorted, as the pipeline sorts it. */
+  vocabulary: string[];
+  /** Over word shares, population sd. */
+  inputMean: number[];
+  inputSd: number[];
+  encoder: Encoder;
+  /** Over the raw neurons, population sd. */
+  neuronMean: number[];
+  neuronSd: number[];
+  /** Factor analysis on standardized neurons, rows put in authored order and signed. */
+  pathwayFit: FactorAnalysisFit;
+  /** Logistic regression on the raw neurons. */
+  classifier: { coefficients: number[]; intercept: number };
+}
+
+export function standardizeInput(model: Pick<TrainedModel, "inputMean" | "inputSd">, shares: number[]): number[] {
+  return shares.map((share, i) => (share - model.inputMean[i]) / model.inputSd[i]);
+}
+
+/** The raw tanh outputs of the encoder for a conversation's word shares. */
+export function neuronsFor(model: TrainedModel, shares: number[]): number[] {
+  return encode(model.encoder, standardizeInput(model, shares));
+}
+
+/** The pathway factor scores for a conversation's word shares, in authored pathway order. */
+export function pathwayScoresFor(model: TrainedModel, shares: number[]): number[] {
+  const standardized = neuronsFor(model, shares).map((v, j) => (v - model.neuronMean[j]) / model.neuronSd[j]);
+  return factorScores([standardized], model.pathwayFit)[0];
+}
+
+/** The classifier's log-odds of the positive class. */
+export function linearPredictorFor(model: TrainedModel, shares: number[]): number {
+  const neurons = neuronsFor(model, shares);
+  return neurons.reduce((sum, v, j) => sum + v * model.classifier.coefficients[j], model.classifier.intercept);
+}
+
+export interface AlignedPathways {
+  /** The fit with its loadings rows permuted and signed. */
+  fit: FactorAnalysisFit;
+  /** The factor index used for each authored pathway. */
+  factorFor: number[];
+  /** |r| of each authored pathway with its factor. */
+  scoreR: number[];
+}
+
+/**
+ * Assigns each authored pathway a different factor, greedily by largest |r|. It flips each assigned
+ * factor's loadings so its scores correlate positively with the pathway. The fit's rows come back
+ * with the assigned factors first, in authored order, then any unassigned factors in their original
+ * order. explainedVariancePerFactor follows the rows; the other fields are per variable and stay.
+ */
+export function alignFactors(
+  fit: FactorAnalysisFit, standardizedNeurons: number[][], authored: number[][],
+): AlignedPathways {
+  const scores = factorScores(standardizedNeurons, fit);
+  const pathwayCount = authored[0].length;
+  const factorCount = fit.loadings.length;
+  const pairs: { pathway: number; factor: number; r: number }[] = [];
+  for (let pathway = 0; pathway < pathwayCount; pathway++) {
+    for (let factor = 0; factor < factorCount; factor++) {
+      const { r } = pearson(scores.map(s => s[factor]), authored.map(a => a[pathway]));
+      pairs.push({ pathway, factor, r: r ?? 0 });
+    }
+  }
+  pairs.sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
+
+  const factorFor = new Array<number>(pathwayCount).fill(-1);
+  const signedR = new Array<number>(pathwayCount).fill(0);
+  const used = new Set<number>();
+  for (const { pathway, factor, r } of pairs) {
+    if (factorFor[pathway] !== -1 || used.has(factor)) continue;
+    factorFor[pathway] = factor;
+    signedR[pathway] = r;
+    used.add(factor);
+  }
+
+  const order = [...factorFor];
+  for (let factor = 0; factor < factorCount; factor++) {
+    if (!used.has(factor)) order.push(factor);
+  }
+  const sign = (factor: number) => {
+    const pathway = factorFor.indexOf(factor);
+    return pathway !== -1 && signedR[pathway] < 0 ? -1 : 1;
+  };
+  return {
+    fit: {
+      ...fit,
+      loadings: order.map(factor => fit.loadings[factor].map(value => value * sign(factor))),
+      explainedVariancePerFactor: order.map(factor => fit.explainedVariancePerFactor[factor]),
+    },
+    factorFor,
+    scoreR: signedR.map(Math.abs),
+  };
+}
+
+/**
+ * The model as the app's Network, 30 -> 14 tanh -> 2 linear, fed word shares. The input standardization
+ * is folded into layer 1: weight w / sd, bias b - sum(w * mean / sd). Layer 2's rows put the
+ * classifier's log-odds in approach minus wait: wait = -1/2 (coefficients, intercept), approach = +1/2.
+ */
+export function toNetwork(model: TrainedModel): Network {
+  const { encoder, inputMean, inputSd, classifier } = model;
+  const firstWeights = encoder.weights.map(row => row.map((w, i) => w / inputSd[i]));
+  const firstBiases = encoder.biases.map((b, j) =>
+    b - encoder.weights[j].reduce((sum, w, i) => sum + w * inputMean[i] / inputSd[i], 0));
+  return {
+    vocabulary: model.vocabulary,
+    input: "shares",
+    layers: [
+      { weights: firstWeights, biases: firstBiases, activation: "tanh" },
+      {
+        weights: [
+          classifier.coefficients.map(c => -0.5 * c),
+          classifier.coefficients.map(c => 0.5 * c),
+        ],
+        biases: [-0.5 * classifier.intercept, 0.5 * classifier.intercept],
+        activation: "linear",
+      },
+    ],
+  };
+}
