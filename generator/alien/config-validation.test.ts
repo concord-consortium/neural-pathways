@@ -141,11 +141,21 @@ describe("validateConfig", () => {
     }
   });
 
-  it("rejects an unrecorded factor with no effect", () => {
-    for (const effect of [0, -1, NaN]) {
+  it("rejects an unrecorded factor with no effect or an infinite one", () => {
+    for (const effect of [0, -1, NaN, Infinity]) {
       const config = clone();
       config.unrecordedFactor.effect = effect;
-      expect(() => validateConfig(config)).toThrow("unrecordedFactor.effect must be positive");
+      expect(() => validateConfig(config)).toThrow(
+        `unrecordedFactor.effect must be a finite positive number, got ${effect}`,
+      );
+    }
+  });
+
+  it("rejects an unrecorded factor with an empty key", () => {
+    for (const key of ["", "  "]) {
+      const config = clone();
+      config.unrecordedFactor.key = key;
+      expect(() => validateConfig(config)).toThrow("unrecordedFactor.key must not be empty");
     }
   });
 
@@ -157,11 +167,11 @@ describe("validateConfig", () => {
     }
   });
 
-  it("rejects a negative or missing target noise", () => {
-    for (const noise of [-0.1, NaN]) {
+  it("rejects a negative, missing or infinite target noise", () => {
+    for (const noise of [-0.1, NaN, Infinity]) {
       const config = clone();
       config.targetNoiseSd = noise;
-      expect(() => validateConfig(config)).toThrow("targetNoiseSd must not be negative");
+      expect(() => validateConfig(config)).toThrow(`targetNoiseSd must be a finite number, not negative, got ${noise}`);
     }
   });
 
