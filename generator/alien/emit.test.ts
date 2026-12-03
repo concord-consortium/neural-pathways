@@ -10,6 +10,7 @@ import { buildCorpus } from "./conversations";
 import { solveAttributes } from "./attributes";
 import { solveOutcomes } from "./outcomes";
 import { TemplateNoteRenderer, renderNotes } from "./notes";
+import { S3ShapItem } from "../../src/core/types/s3-data";
 import { buildDataset, conversationId, conversationText, wordScoreMax, writeDataset } from "./emit";
 import { buildActivations } from "./activations";
 import * as regression from "../../src/core/math/regression";
@@ -260,5 +261,33 @@ describe("writeDataset", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("buildDataset with another model's scores and SHAP items", () => {
+  const pathwayScores = dataset.ids.map((_, i) => [0.5 + i, Math.sin(i), Math.cos(i * 2), (i % 7) - 3]);
+  const shapItems: S3ShapItem[] = dataset.ids.map((id, i) => ({
+    id,
+    base_values: [0, 0, 0, 0],
+    unmasked_values: [...pathwayScores[i]],
+    words: [{ word: "x", scores: [i, 0, 0, 0] }],
+  }));
+
+  it("writes the given pathway scores and SHAP items instead of the corpus's", () => {
+    const base = { corpus, solvedAttributes, outcomes, notes, activations, config };
+    const given = buildDataset({ ...base, pathwayScores, shapItems });
+    expect(given.index.reviews[0].pathway_scores[config.fitName]).toEqual(pathwayScores[0]);
+    const fit = given.index.metadata.fa_fits[config.fitName];
+    expect(fit.pathway_score_max![0]).toBe(0.5 + dataset.ids.length - 1);
+    expect(fit.pathway_score_min![0]).toBe(0.5);
+    const bucket = given.ids[0].slice(0, 2);
+    expect(given.shapBuckets.get(bucket)!.reviews.find(r => r.id === given.ids[0])).toEqual(shapItems[0]);
+  });
+
+  it("throws when the SHAP items don't match the conversations", () => {
+    const base = { corpus, solvedAttributes, outcomes, notes, activations, config };
+    expect(() => buildDataset({ ...base, shapItems: shapItems.slice(1) })).toThrow(/SHAP items/);
+    const swapped = [shapItems[1], shapItems[0], ...shapItems.slice(2)];
+    expect(() => buildDataset({ ...base, shapItems: swapped })).toThrow(/SHAP item 0/);
   });
 });

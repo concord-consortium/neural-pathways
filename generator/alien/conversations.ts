@@ -61,7 +61,15 @@ export function drawConversation(config: AlienConfig, rng: Rng): Conversation {
   return { turns, factors, rawSums };
 }
 
+/** A conversation's pre-standardization value on a pathway: the word-weight sum, or its per-word average. */
+function pathwayValue(conversation: Conversation, pathway: number, average: boolean): number {
+  const sum = conversation.rawSums[pathway];
+  if (!average) return sum;
+  return sum / conversation.turns.reduce((count, turn) => count + turn.length, 0);
+}
+
 export function buildCorpus(config: AlienConfig, rng: Rng): Corpus {
+  const average = config.pathwayScore === "average";
   const conversations: Conversation[] = [];
   for (let i = 0; i < config.conversationCount; i++) {
     conversations.push(drawConversation(config, rng));
@@ -70,7 +78,7 @@ export function buildCorpus(config: AlienConfig, rng: Rng): Corpus {
   const scoreMean: number[] = [];
   const scoreSd: number[] = [];
   for (let p = 0; p < config.pathwayCount; p++) {
-    const column = conversations.map(c => c.rawSums[p]);
+    const column = conversations.map(c => pathwayValue(c, p, average));
     const mean = column.reduce((sum, value) => sum + value, 0) / column.length;
     const sumSquares = column.reduce((sum, value) => sum + (value - mean) ** 2, 0);
     const sd = Math.sqrt(sumSquares / (column.length - 1));
@@ -82,7 +90,7 @@ export function buildCorpus(config: AlienConfig, rng: Rng): Corpus {
   }
 
   const scores = conversations.map(c =>
-    c.rawSums.map((sum, p) => (sum - scoreMean[p]) / scoreSd[p]));
+    c.rawSums.map((_, p) => (pathwayValue(c, p, average) - scoreMean[p]) / scoreSd[p]));
 
   return { conversations, scores, scoreMean, scoreSd };
 }

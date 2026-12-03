@@ -82,4 +82,22 @@ describe("buildCorpus", () => {
       }
     }
   });
+
+  it("standardizes the average weight per word when pathwayScore is average", () => {
+    const config = { ...fourPathwayConfig, conversationCount: 50, pathwayScore: "average" as const };
+    const corpus = buildCorpus(config, createRng(5));
+    const raw = corpus.conversations.map(c => {
+      const words = c.turns.reduce((n, turn) => n + turn.length, 0);
+      return c.rawSums[0] / words;
+    });
+    const r = pearson(raw, corpus.scores.map(row => row[0])).r;
+    expect(r).toBeCloseTo(1, 10);
+  });
+
+  it("draws the same conversations whichever pathwayScore is chosen", () => {
+    const base = { ...fourPathwayConfig, conversationCount: 20 };
+    const sum = buildCorpus(base, createRng(5));
+    const avg = buildCorpus({ ...base, pathwayScore: "average" }, createRng(5));
+    expect(avg.conversations).toEqual(sum.conversations);
+  });
 });

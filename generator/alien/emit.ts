@@ -61,6 +61,10 @@ export interface BuildDatasetInput {
   notes: string[];
   activations: Activations;
   config: AlienConfig;
+  /** [conversation][pathway]; used in place of corpus.scores when another model supplies the scores. */
+  pathwayScores?: number[][];
+  /** One SHAP item per conversation in corpus order; used in place of the word-weight items. */
+  shapItems?: S3ShapItem[];
 }
 
 export function conversationText(turns: string[][]): string {
@@ -130,6 +134,7 @@ function shapForConversation(
 export function buildDataset(input: BuildDatasetInput): Dataset {
   const { corpus, solvedAttributes, outcomes, notes, activations, config } = input;
   const { fitName, reviewSetName } = config;
+  const pathwayScores = input.pathwayScores ?? corpus.scores;
 
   const texts = corpus.conversations.map(conversation => conversationText(conversation.turns));
   const ids = texts.map(conversationId);
@@ -142,7 +147,7 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
   }
 
   const reviews: S3Item[] = texts.map((text, i) => {
-    const scores = corpus.scores[i];
+    const scores = pathwayScores[i];
     const sumOfSquares = scores.reduce((sum, value) => sum + value * value, 0);
     const attributes: Record<string, number> = {};
     for (const solved of solvedAttributes) attributes[solved.key] = solved.values[i];
@@ -172,7 +177,7 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
   // separable: the penalty alone would set the weights' size, and they would
   // come out about 2.5 times the model's.
   const importance = logisticRegression(
-    corpus.scores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    pathwayScores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
   );
   if (!importance) {
     throw new Error("pathway_importance: the logistic fit failed; check the classification probabilities");
@@ -184,14 +189,24 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
     );
   }
 
+  if (input.shapItems) {
+    if (input.shapItems.length !== ids.length) {
+      throw new Error(`${input.shapItems.length} SHAP items for ${ids.length} conversations`);
+    }
+    input.shapItems.forEach((item, i) => {
+      if (item.id !== ids[i]) {
+        throw new Error(`SHAP item ${i} has id ${item.id}, but the conversation's id is ${ids[i]}`);
+      }
+    });
+  }
   const weightOf = new Map(config.vocabulary.map(entry => [entry.word, entry.weights]));
   const shapBuckets = new Map<string, ShapBucketWire>();
   ids.forEach((id, i) => {
     const bucket = id.slice(0, 2);
     if (!shapBuckets.has(bucket)) shapBuckets.set(bucket, { reviews: [] });
-    (shapBuckets.get(bucket) as ShapBucketWire).reviews.push(shapForConversation(
-      id, corpus.conversations[i].turns, corpus.scores[i], corpus, config, weightOf,
-    ));
+    (shapBuckets.get(bucket) as ShapBucketWire).reviews.push(input.shapItems
+      ? input.shapItems[i]
+      : shapForConversation(id, corpus.conversations[i].turns, corpus.scores[i], corpus, config, weightOf));
   });
 
   const activationBuckets = new Map<string, ActivationBucketWire>();
@@ -219,10 +234,10 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
           scaler_scale: activations.scalerScale,
           pathway_importance: importance.terms.map(term => term.coefficient),
           pathway_importance_intercept: importance.intercept,
-          pathway_score_min: corpus.scores[0].map((_, p) =>
-            corpus.scores.reduce((min, row) => Math.min(min, row[p]), Infinity)),
-          pathway_score_max: corpus.scores[0].map((_, p) =>
-            corpus.scores.reduce((max, row) => Math.max(max, row[p]), -Infinity)),
+          pathway_score_min: pathwayScores[0].map((_, p) =>
+            pathwayScores.reduce((min, row) => Math.min(min, row[p]), Infinity)),
+          pathway_score_max: pathwayScores[0].map((_, p) =>
+            pathwayScores.reduce((max, row) => Math.max(max, row[p]), -Infinity)),
           word_score_max: wordScoreMax(shapBuckets.values()),
         },
       },
