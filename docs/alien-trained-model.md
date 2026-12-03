@@ -194,13 +194,16 @@ Every word scores on every pathway, and a word's score varies from message to me
 
 The generator uses 1024 orderings. Fewer leave word scores noticeably dependent on the random
 orderings. Measured on this model, at 128 orderings two runs with different SHAP seeds differ by a
-median of 0.023 on word scores whose median size is 0.109, and some scores change sign. At 1024 the
-median difference is 0.008, and sign changes are rare. Pairing each ordering with its reverse
+median of 0.023 on word scores whose median size is 0.109, and some scores change sign. At 1024,
+with copies of a word averaged as described below, the median difference is 0.006, the 95th
+percentile is 0.026, and 2 of 60,933 scores change sign. Pairing each ordering with its reverse
 didn't help. The cost is about two minutes per generator run.
 
-Because a set of tokens' value depends only on how many of each word it holds, exact Shapley values
-would give two copies of the same word in a conversation equal scores. In the lab, copies of one
-word can show slightly different shades. That is the sampling noise that remains at 1024 orderings.
+A set of tokens' value depends only on how many of each word it holds, so exact Shapley values give
+two copies of the same word in a conversation equal scores. Sampling doesn't, so after the orderings
+are done each copy is given the average of its word's sampled scores. The credits still add up to
+the full score minus the base, and in the lab every copy of a word in a conversation shows the same
+shade.
 
 ## The encoder seed
 
@@ -222,8 +225,8 @@ changes:
 - `fa-recovers-pathways`: factor analysis on the emitted neurons brings back each authored pathway as
   its own factor, with a correlation of 0.94 or more. There is no loading check, since nothing
   authored the loadings of these neurons.
-- `attributes-follow-trained-pathways`: each attribute with a pathway correlates positively with its
-  trained pathway, and `resource_stressed` at 0.55 or more.
+- `attributes-follow-trained-pathways`: each attribute with a pathway correlates with its trained
+  pathway in the same direction as its target, and `resource_stressed` at 0.55 or more.
 - `network-is-the-model`: running the app's forward pass on the emitted network gives every
   `classification`, and its first layer gives the activations.
 

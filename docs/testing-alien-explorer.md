@@ -39,11 +39,12 @@ followed by `wrote 800 conversations to .../dist/alien-data-3`, and then webpack
 compiled and served the app at `http://localhost:8080`.
 
 - Open `http://localhost:8080/lab.html`. The heading reads **Neural Pathways
-  Lab**, with five links: **Heatmap**, **Explorer**, **Alien Explorer (4
-  pathways)**, **Alien Explorer (3 pathways)**, and **Student app**. (The root
+  Lab**, with six links: **Heatmap**, **Explorer**, **Alien Explorer (4
+  pathways)**, **Alien Explorer (3 pathways)**, **Alien Explorer (trained model)**, and **Student app**. (The root
   `http://localhost:8080/` is the student app, not this page.) The **Alien Explorer (4
   pathways)** link points at `explorer.html#dataset=alien`; **Alien Explorer (3
-  pathways)** points at `explorer.html#dataset=alien3`.
+  pathways)** points at `explorer.html#dataset=alien3`, and **Alien Explorer (trained
+  model)** at `explorer.html#dataset=alien3-trained`.
 - Click **Alien Explorer (4 pathways)**. The `Dataset:` dropdown reads **Alien
   Conversations (4 pathways)**, the results header reads **`800 of 800`**, and
   the address bar settles on `explorer.html#dataset=alien&fit=alien-fa-4`.

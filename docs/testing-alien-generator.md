@@ -805,9 +805,10 @@ npm run generate:alien-trained
 ```
 
 It takes about two minutes, most of it the word contributions, and writes
-`data/alien-data-3-trained/` rather than `dist/`: its output is committed to the repo. Nothing in `build`, `build:deploy` or the
-`prestart` scripts runs it. They run `copy:alien-trained`, which copies the committed folder to
-`dist/alien-data-3-trained/` for the dev server and the build to serve.
+`data/alien-data-3-trained/` rather than `dist/`: its output is committed to the repo. Nothing in
+`build`, `build:deploy` or the `prestart` scripts runs it. They run `copy:alien-trained`, which
+copies the committed folder to `dist/alien-data-3-trained/` for the dev server and the build to
+serve.
 
 The summary lists the trained model's accuracy and error rates beside those of a model fitted on
 the authored scores, then each pathway's recovery correlation and explained variance, how often

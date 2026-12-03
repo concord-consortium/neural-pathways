@@ -114,9 +114,11 @@ pathway scores, and its pathways were then found by factor analysis on the model
 What it shows:
 
 - **A trained model picks up the same bias.** It is right 82% of the time, and wrong for 32% of
-  stressed groups against 12% of the others. Criteria 1, 2, 3 and 5 above hold for it, checked by
-  the same checks. Criterion 6 holds for the neurons rather than the pathways: refitting the right
-  answers from the neurons gives back every one of the model's predictions.
+  stressed groups against 12% of the others. Criteria 1, 2 and 3 above hold for it, checked by the
+  same checks, and criterion 5 by `attributes-follow-trained-pathways`, since the shared
+  `achieved-correlations` measures against authored scores that this dataset doesn't show.
+  Criterion 6 holds for the neurons rather than the pathways: refitting the right answers from the
+  neurons gives back every one of the model's predictions.
 - **The pathways are in its neurons.** Factor analysis on the neurons gives back each authored
   pathway as its own factor, correlating with it at 0.97 to 0.98, and students can still find the
   bias by correlating `resource_stressed` with the bias pathway (0.66).
