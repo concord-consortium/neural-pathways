@@ -5,9 +5,9 @@ import { DatasetDefinition, validateAttributeKeys } from "./dataset-definition";
 
 /**
  * The label space this dataset's binary outcome lives in, shared by the three
- * declarations that must agree: the ground truth (`target`), what the model said
+ * declarations that must agree: the right answer (`target`), what the model said
  * (`prediction`), and the confidence badge in the item panel
- * (`classificationLabels`, below). The classifier predicts the same space the
+ * (`classificationLabels`, below). The model predicts the same space the
  * target is drawn from, so one constant is the honest way to say it — written
  * out three times they can drift, and the drift would be visible: the fields
  * view's axis would disagree with the badge sitting above it.
@@ -25,7 +25,7 @@ const derivedAttributes: AttributeDefinition[] = [
     key: "target",
     label: "Actual answer",
     description: "Whether this really was a good time to approach: 1 for approach, 0 for wait. "
-      + "This is the ground truth the model was trying to predict.",
+      + "This is the right answer the model was trying to predict.",
     type: "binary",
     valueLabels: CLASSIFICATION_LABELS,
   },
@@ -42,7 +42,7 @@ const derivedAttributes: AttributeDefinition[] = [
     key: "model_correct",
     label: "Model was correct",
     description: "Whether the model's prediction matched the actual answer. Only defined for "
-      + "conversations that have both a prediction and a ground-truth answer.",
+      + "conversations that have both a prediction and an actual answer.",
     type: "binary",
     valueLabels: { 0: "no", 1: "yes" },
   },
