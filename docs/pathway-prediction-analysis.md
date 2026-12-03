@@ -32,13 +32,12 @@ Everything else is held the same, so the comparison isolates which importance ve
 is used. It does **not** isolate the fitting target: the two importances differ in two
 ways at once, in what they were fitted against and in which split they were fitted on,
 so no single difference between the notes can be attributed to the fitting target
-alone. The
-pathway prediction uses the explorer's shipped formula: raw scores times importance,
-no intercept, `sum ≥ 0` is class 1. The fit mirrors how the published importance was
-produced: pathway scores standardized, an L2-regularized logistic regression with
-C = 1 (scikit-learn's default, and what the NNmaker pipeline uses), and the
-per-standard-deviation coefficients taken as importance. Details are under
-"Provenance" at the end.
+alone. The pathway prediction uses the explorer's shipped formula: raw scores times
+importance, no intercept (Yelp's fits ship none), `sum ≥ 0` is class 1. The fit
+mirrors how the published importance was produced: pathway scores standardized, an
+L2-regularized logistic regression with C = 1 (scikit-learn's default, and what the
+NNmaker pipeline uses), and the per-standard-deviation coefficients taken as
+importance. Details are under "Provenance" at the end.
 
 On the alien datasets, the generator fits `pathway_importance` against the model's
 probability, `classification_probability`, with the same C = 1 penalty, and ships the
