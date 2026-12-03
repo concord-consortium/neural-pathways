@@ -169,7 +169,8 @@ export function multipleRegression(X: number[][], y: number[]): OlsResult | null
  *
  * With options.probabilityTarget, y holds probabilities used directly as the target;
  * null is returned when any is outside [0, 1] or they all match. With options.l2C,
- * the slopes (not the intercept) are shrunk by an L2 penalty.
+ * the slopes (not the intercept) are shrunk by an L2 penalty. A C that isn't finite and
+ * positive throws a RangeError: 0 would divide by zero, and a negative C rewards large weights.
  */
 export function logisticRegression(
   X: number[][], y: number[], options: LogisticOptions = {}
@@ -177,6 +178,9 @@ export function logisticRegression(
   const n = y.length;
   if (X.length !== n || n === 0 || X[0].length === 0) return null;
   const { l2C, probabilityTarget = false } = options;
+  if (l2C !== undefined && !(Number.isFinite(l2C) && l2C > 0)) {
+    throw new RangeError(`l2C must be a finite positive number, got ${l2C}`);
+  }
 
   // Recode to {0, 1} rather than requiring it: the target only needs two distinct
   // values, not literal 0/1 (a filter like review_stars:[1 TO 2] yields {1, 2}). The

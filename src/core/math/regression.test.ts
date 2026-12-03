@@ -236,6 +236,14 @@ describe("logisticRegression options", () => {
     penalized?.terms.forEach(t => expect(Number.isFinite(t.coefficient)).toBe(true));
   });
 
+  it("throws for a penalty strength C that isn't finite and positive", () => {
+    const X = standardizedPair(50);
+    const y = X.map(([z0]) => (z0 > 0 ? 1 : 0));
+    for (const l2C of [0, -1, NaN, Infinity]) {
+      expect(() => logisticRegression(X, y, { l2C })).toThrow(`l2C must be a finite positive number, got ${l2C}`);
+    }
+  });
+
   it("solves scikit-learn's penalized objective: log-loss plus ||w||^2 / (2C), intercept free", () => {
     // At the optimum the gradient is zero: the residuals sum to zero (the intercept is free), and
     // each slope's residual correlation equals its weight divided by C. C = 0.5 rather than 1, so
