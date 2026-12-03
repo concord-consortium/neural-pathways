@@ -1,5 +1,6 @@
-// Checks that the reviewed-code import boundary in eslint.config.mjs still catches violations.
-// A zone that matches no files is silent, so a config refactor could otherwise disable it unnoticed.
+// Checks that the import rules in eslint.config.mjs still catch violations: the reviewed-code import
+// boundary, and the rule that Playwright tests import the shared fixture. A rule whose files glob
+// matches nothing is silent, so a config refactor could otherwise disable one unnoticed.
 // Run with `npm run lint:boundary`. This is not a jest test because ESLint loads its .mjs config
 // with a dynamic import.
 import { after, before, describe, it } from "node:test";
@@ -115,5 +116,28 @@ describe("reviewed-code import boundary", () => {
       + `export * from "../src/lab/boundary-test/lab";\n`;
     const errors = await boundaryErrors("generator/x.js", code);
     assert.deepEqual(errors.map(e => e.ruleId), ["@eslint-community/eslint-comments/no-restricted-disable"]);
+  });
+});
+
+// Lints `code` as if it lived at `file` and returns the shared-fixture errors.
+async function fixtureErrors(file, code) {
+  const [result] = await eslint.lintText(code, { filePath: path.join(root, file) });
+  return result.messages.filter(m => m.ruleId === "no-restricted-imports");
+}
+
+describe("Playwright tests import the shared fixture", () => {
+  it("forbids a test importing test from @playwright/test", async () => {
+    const errors = await fixtureErrors("playwright/x.test.ts", `import { test } from "@playwright/test";\n`);
+    assert.equal(errors.length, 1, JSON.stringify(errors));
+  });
+
+  it("allows the shared fixture importing test from @playwright/test", async () => {
+    const errors = await fixtureErrors("playwright/lib/base-url.ts", `import { test } from "@playwright/test";\n`);
+    assert.deepEqual(errors, []);
+  });
+
+  it("allows a test importing expect from @playwright/test", async () => {
+    const errors = await fixtureErrors("playwright/x.test.ts", `import { expect } from "@playwright/test";\n`);
+    assert.deepEqual(errors, []);
   });
 });
