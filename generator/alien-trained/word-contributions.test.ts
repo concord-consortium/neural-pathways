@@ -82,4 +82,16 @@ describe("wordContributions", () => {
       expect(Math.abs(item.words[2].scores[p] - exactB)).toBeLessThan(2e-2);
     }
   });
+
+  it("gives every copy of a word the same scores, and still adds up", () => {
+    const item = wordContributions("rep", [["a", "b", "a"], ["a", "c"]], model, { seed: 1, orderings: 5 });
+    const copies = [1, 3, 5].map(i => item.words[i]);
+    expect(copies.map(w => w.word)).toEqual(["a", "a", "a"]);
+    for (const copy of copies) expect(copy.scores).toEqual(copies[0].scores);
+    expect(item.words[2].scores).not.toEqual(copies[0].scores);
+    item.unmasked_values.forEach((full, p) => {
+      const total = item.words.reduce((s, w) => s + w.scores[p], item.base_values[p]);
+      expect(total).toBeCloseTo(full, 10);
+    });
+  });
 });

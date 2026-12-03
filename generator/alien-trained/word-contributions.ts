@@ -21,8 +21,11 @@ function hashString(text: string): number {
  * The value of a set of tokens is the pathway scores of the word shares of just those tokens. In each
  * random ordering the tokens are added one at a time and each is credited with the change in value.
  * The orderings come from the config seed mixed with the id's hash, so one conversation's result
- * doesn't depend on any other. Two copies of a word are separate tokens. A token outside the model's
- * vocabulary is listed but never counted, so it scores zero.
+ * doesn't depend on any other. Two copies of a word are separate tokens while sampling. The value of a
+ * set of tokens depends only on its word counts, so exact Shapley values give every copy of a word the
+ * same score; the sampled estimates differ, so each copy is then given the mean of its word's copies,
+ * which leaves the total unchanged. A token outside the model's vocabulary is listed but never counted,
+ * so it scores zero.
  */
 export function wordContributions(
   id: string, turns: string[][], model: TrainedModel, config: WordContributionConfig,
@@ -69,11 +72,23 @@ export function wordContributions(
   const unmasked = valueOfCounts(members.length);
 
   const zero = () => new Array<number>(pathwayCount).fill(0);
+
+  // Copies of one word share the mean of their sampled scores, as exact Shapley values would.
+  const scores = sums.map(sum => sum.map(total => total / config.orderings));
+  const copies = new Map<number, number[]>();
+  for (const token of members) {
+    copies.set(tokenIndexes[token], [...(copies.get(tokenIndexes[token]) ?? []), token]);
+  }
+  for (const tokens of copies.values()) {
+    const mean = zero().map((_, p) => tokens.reduce((total, token) => total + scores[token][p], 0) / tokens.length);
+    for (const token of tokens) scores[token] = [...mean];
+  }
+
   const words: S3ShapItem["words"] = [{ word: CLS, scores: zero() }];
   let next = 0;
   for (const turn of turns) {
     for (const word of turn) {
-      words.push({ word, scores: sums[next].map(sum => sum / config.orderings) });
+      words.push({ word, scores: scores[next] });
       next++;
     }
     words.push({ word: SEP, scores: zero() });
