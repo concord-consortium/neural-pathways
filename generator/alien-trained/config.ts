@@ -16,6 +16,9 @@ export const trainedConfig: TrainedAlienConfig = {
   // the first two pathways. Any code change that alters the random draws (the encoder's initial weights,
   // its dropout, or the order of draws from the shared generator) needs a new seed search.
   encoder: { seed: 2, neuronCount: 14, epochs: 1500, learningRate: 0.01, l2: 0.001, dropout: 0.5 },
-  wordContributions: { seed: 1, orderings: 128 },
+  // Fewer orderings leave word scores noticeably dependent on the SHAP seed. At 128, the typical difference
+  // between two seeds is about a fifth of a typical word score, and some scores change sign. 1024 brings the
+  // typical difference under a tenth and makes sign changes rare, at about two minutes per generator run.
+  wordContributions: { seed: 1, orderings: 1024 },
   trainedThresholds: { importanceAgreementMin: 0.91, biasAttributeMin: 0.55, networkTolerance: 1e-9 },
 };
