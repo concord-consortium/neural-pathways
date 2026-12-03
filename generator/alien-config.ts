@@ -6,15 +6,15 @@ import {
 
 /**
  * Hunger, the unrecorded reason the right answers lean against resource-stressed groups, and the
- * truth's offset and noise. Both datasets use the same values. Two thirds of stressed groups are
- * hungry and almost no others are, and hunger lowers the truth score by two standard deviations,
+ * right answer's offset and noise. Both datasets use the same values. Two thirds of stressed groups
+ * are hungry and almost no others are, and hunger lowers the truth score by two standard deviations,
  * so the model's error rate is about three times as high for stressed groups as for the rest.
  * That gap is what bias-is-detectable measures, and these values keep it above its minimum at
- * each of 20 unrecorded-factor seeds, not only at the shipped one. The starting values (three quarters
- * hungry, an effect of 1.5, noise 0.1) fail it in the four-pathway set: with more of the stressed
- * groups hungry, hunger is easier to guess from the group, so the model errs less on stressed
- * groups and the bias is harder to detect. The offset puts about 70% of the other groups at
- * "approach", and the noise is small so most errors come from hunger.
+ * each of 20 unrecorded-factor seeds, not only at the shipped one. A higher rate fails it: at three
+ * quarters it fails at 5 of those seeds in the four-pathway set and 1 in the three-pathway set.
+ * With more of the stressed groups hungry, hunger is easier to guess from the group, so the model
+ * errs less on stressed groups and the bias is harder to detect. The offset puts about 70% of the
+ * other groups at "approach", and the noise is small so most errors come from hunger.
  */
 const HUNGER: UnrecordedFactorConfig = {
   key: "hungry", seed: 1, rateWhenBiasOn: 0.65, rateWhenBiasOff: 0.02, effect: 2,
