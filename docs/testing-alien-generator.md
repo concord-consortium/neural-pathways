@@ -57,10 +57,11 @@ It writes:
   file per two-hex-character prefix of the conversation id.
 
 `npm run build` runs this generator too, as one step of
-`npm-run-all lint:build lint:boundary generate:alien build:webpack`. `dist/alien-data/` and
-`dist/alien-data-3/` are both excluded from `CleanWebpackPlugin`'s clean patterns
-(`webpack.config.js`), so a webpack build does not delete either — the data is
-meant to persist across builds that don't touch it.
+`npm-run-all lint:build lint:boundary generate:alien copy:alien-trained build:webpack`.
+`dist/alien-data/`, `dist/alien-data-3/` and `dist/alien-data-3-trained/` are all excluded from
+`CleanWebpackPlugin`'s clean patterns (`webpack.config.js`), so a webpack build does not delete
+them — the data is meant to persist across builds that don't touch it. The build only copies the
+trained dataset; section 11 covers its generator.
 
 `writeDataset` deletes and rewrites the whole output directory on every run, so
 there is no cache to invalidate. **To force a regenerate**, just run
@@ -788,6 +789,40 @@ isn't deterministic.
   phase 7's job, not this one's. Only the unrecorded factor's values are tuned, so
   the bias checks pass at every unrecorded-factor seed tried, not only the shipped
   one.
+
+## 11. The trained dataset's generator
+
+A second generator, `generator/alien-trained/`, writes a third alien dataset,
+`alien-data-3-trained` (fit `alien-fa-3-trained`), which the lab lists as "Alien Conversations
+(trained model)". It builds the same 800 conversations as the three-pathway dataset, trains a real
+model on them, and takes the pathways from that model's 14 neurons by factor analysis.
+[alien-trained-model.md](alien-trained-model.md) explains the model.
+
+Run it with:
+
+```bash
+npm run generate:alien-trained
+```
+
+It takes about two minutes, most of it the word contributions, and writes
+`data/alien-data-3-trained/` rather than `dist/`: its output is committed to the repo. Nothing in `build`, `build:deploy` or the
+`prestart` scripts runs it. They run `copy:alien-trained`, which copies the committed folder to
+`dist/alien-data-3-trained/` for the dev server and the build to serve.
+
+The summary lists the trained model's accuracy and error rates beside those of a model fitted on
+the authored scores, then each pathway's recovery correlation and explained variance, how often
+importance agrees with the model, each attribute's correlation with its authored and trained
+pathway, and sixteen self-check lines. With the shipped config every line says `PASS`, the
+recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.5% (52 disagree). The
+run exits nonzero when a check fails, and writes the dataset either way.
+
+After a run, `git status` should show no change under `data/alien-data-3-trained/` when nothing that
+feeds it changed. Floating-point results can differ between Node versions and kinds of machine, so a
+run elsewhere may change some digits. When a code or config change does alter the output, commit the
+regenerated folder with it. `generator/alien-trained/committed-data.test.ts`, part of `npx jest`,
+checks that the app's own code still reads the committed files correctly.
+[alien-trained-model.md](alien-trained-model.md) also says when a change needs a new encoder seed
+and how to search for one.
 
 ---
 
