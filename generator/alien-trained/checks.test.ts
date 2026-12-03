@@ -1,0 +1,114 @@
+import { createRng } from "../alien/rng";
+import { runTrainedChecks } from "./checks";
+import { generateTrained, TrainedRun } from "./pipeline";
+import { formatTrainedSummary } from "./summary";
+import { tiny } from "./test-config";
+
+const run = generateTrained(tiny);
+
+function result(checked: TrainedRun, name: string) {
+  return runTrainedChecks(checked).find(r => r.name === name);
+}
+
+/** The run with its emitted neurons replaced, and the scaler brought into line with them. */
+function withNeurons(source: TrainedRun, standardized: number[][]): TrainedRun {
+  const scalerMean = standardized[0].map(() => 2);
+  const scalerScale = standardized[0].map(() => 0.5);
+  const raw = standardized.map(row => row.map((v, j) => v * scalerScale[j] + scalerMean[j]));
+  return { ...source, activations: { ...source.activations, standardized, raw, scalerMean, scalerScale } };
+}
+
+function standardize(rows: number[][]): number[][] {
+  const n = rows.length;
+  const mean = rows[0].map((_, j) => rows.reduce((sum, row) => sum + row[j], 0) / n);
+  const sd = rows[0].map((_, j) => Math.sqrt(rows.reduce((sum, row) => sum + (row[j] - mean[j]) ** 2, 0) / n));
+  return rows.map(row => row.map((v, j) => (v - mean[j]) / sd[j]));
+}
+
+/**
+ * Fourteen neurons that are each a noisy copy of one authored pathway (neuron j follows pathway j mod 3).
+ * The pathways' noise levels differ, so factor analysis can tell their factors apart.
+ */
+function neuronsFromScores(source: TrainedRun): TrainedRun {
+  const rng = createRng(5);
+  const noise = [0.05, 0.2, 0.4];
+  const scores = standardize(source.corpus.scores.map(row => row.slice(0, 3)));
+  const standardized = scores.map(row =>
+    Array.from({ length: 14 }, (_, j) => row[j % 3] + noise[j % 3] * rng.normal()));
+  return withNeurons(source, standardize(standardized));
+}
+
+describe("runTrainedChecks", () => {
+  it("passes SHAP additivity, network-is-the-model, model-learned-from-target and hunger-is-unrecorded", () => {
+    const results = runTrainedChecks(run);
+    for (const name of [
+      "shap-additivity", "network-is-the-model", "model-learned-from-target", "hunger-is-unrecorded",
+    ]) {
+      expect(results.find(r => r.name === name)).toMatchObject({ passed: true });
+    }
+  });
+
+  it("reports every check by name", () => {
+    expect(runTrainedChecks(run).map(r => r.name)).toEqual([
+      "shap-additivity", "note-evidence", "achieved-correlations", "word-coverage",
+      "target-follows-bias", "bias-is-detectable", "errors-include-unfair-waits", "hunger-is-unrecorded",
+      "bias-pathway-agrees", "decoys-are-decoys", "pathways-are-orthogonal",
+      "model-learned-from-target", "importance-explains-model", "fa-recovers-pathways",
+      "attributes-follow-trained-pathways", "network-is-the-model",
+    ]);
+  });
+
+  it("passes fa-recovers-pathways when the emitted neurons are a mix of the authored pathways", () => {
+    expect(result(neuronsFromScores(run), "fa-recovers-pathways")).toMatchObject({ passed: true });
+  });
+
+  it("fails fa-recovers-pathways, naming the pathways, when the emitted neurons are noise", () => {
+    const rng = createRng(9);
+    const noise = run.activations.standardized.map(row => row.map(() => rng.normal()));
+    const found = result(withNeurons(run, noise), "fa-recovers-pathways");
+    expect(found?.passed).toBe(false);
+    expect(found?.detail).toMatch(/mixed pathways: P\d/);
+  });
+
+  it("fails model-learned-from-target when the emitted classification is changed", () => {
+    const classification = [...run.outcomes.classification];
+    classification[0] = 1 - classification[0];
+    const broken = { ...run, outcomes: { ...run.outcomes, classification } };
+    expect(result(broken, "model-learned-from-target")?.passed).toBe(false);
+  });
+
+  it("fails importance-explains-model when the importance is reversed", () => {
+    const { index } = run.dataset;
+    const fit = index.metadata.fa_fits[tiny.fitName];
+    const reversed = { ...fit, pathway_importance: fit.pathway_importance.map(v => -v) };
+    const metadata = { ...index.metadata, fa_fits: { ...index.metadata.fa_fits, [tiny.fitName]: reversed } };
+    const broken = { ...run, dataset: { ...run.dataset, index: { ...index, metadata } } };
+    expect(result(broken, "importance-explains-model")?.passed).toBe(false);
+  });
+
+  it("fails attributes-follow-trained-pathways when the emitted pathway scores are reversed", () => {
+    const broken = { ...run, pathwayScores: run.pathwayScores.map(row => row.map(v => -v)) };
+    expect(result(broken, "attributes-follow-trained-pathways")?.passed).toBe(false);
+  });
+
+  it("fails network-is-the-model when a weight is changed", () => {
+    const { index } = run.dataset;
+    const network = JSON.parse(JSON.stringify(index.metadata.network));
+    network.layers[0].weights[0][0] += 1;
+    const metadata = { ...index.metadata, network };
+    const broken = { ...run, dataset: { ...run.dataset, index: { ...index, metadata } } };
+    expect(result(broken, "network-is-the-model")?.passed).toBe(false);
+  });
+});
+
+describe("formatTrainedSummary", () => {
+  it("names the seeds, both models, the recovery and every check", () => {
+    const checks = runTrainedChecks(run);
+    const text = formatTrainedSummary(run, checks);
+    expect(text).toContain(`encoder seed ${tiny.encoder.seed}`);
+    expect(text).toContain("world-outcomes model");
+    expect(text).toContain("recovery r");
+    expect(text).toContain("importance agrees");
+    for (const check of checks) expect(text).toContain(check.name);
+  });
+});
