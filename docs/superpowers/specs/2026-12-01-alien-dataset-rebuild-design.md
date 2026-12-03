@@ -81,7 +81,7 @@ The "Built" column is the shipped three-pathway dataset, with the tuned values g
 right answer".
 
 Steps 1–7 of [docs/possible-activity.md](../../possible-activity.md) still work. Step 2's numbers
-change, and its claim that most errors are "approach" is wrong today and stays wrong. In step 9, a
+change, and its claim that 90% of errors are "approach" is wrong today and stays wrong. In step 9, a
 student who commissions `resource_stressed` can now also see that the right answers lean against
 stressed groups, which is where the model got the bias.
 
@@ -163,7 +163,7 @@ not an attribute, it has no notes, and emit does not write it.
 After `target` is drawn, the generator fits a logistic regression of `target` on the pathway
 scores, with the same regularization as below. The fit's predicted class (`eta ≥ 0`) is
 `classification`, and its probability is `classification_probability`. `modelCorrect` follows as
-today. Because hunger is hidden, `target` can't be split perfectly from the pathways, so this fit
+today. Because hunger is unrecorded, `target` can't be split perfectly from the pathways, so this fit
 would converge without regularization. It uses the same settings anyway so there is one way of
 fitting.
 
