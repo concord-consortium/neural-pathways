@@ -133,9 +133,11 @@ function biasIsDetectable(run: GeneratorRun): CheckResult {
   const minimum = config.thresholds.detectableBiasMin;
   return {
     name: "bias-is-detectable",
-    passed: Math.abs(r) >= minimum,
+    // Negative: the model must be wrong more often for the group, not less.
+    passed: r <= -minimum,
     detail: `corr(model_correct, ${config.biasAttributeKey}) = ${r.toFixed(4)} `
-      + `(minimum magnitude ${minimum}). Below it the bias is there but too weak to find.`,
+      + `(must be at most ${-minimum}). Above it the bias is too weak to find, or the model errs less `
+      + "on the group.",
   };
 }
 

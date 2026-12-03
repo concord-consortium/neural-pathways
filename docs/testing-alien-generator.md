@@ -131,7 +131,7 @@ self-checks
   PASS  achieved-correlations             largest gap 0.0038 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 291 conversations (minimum 100)
   PASS  target-follows-bias               corr(target, resource_stressed) = -0.4303 (must be at most -0.2). The bias is in the training data: ...
-  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there but too weak to find.
+  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.2782 (must be at most -0.2). Above it the bias is too weak to find, or the model errs less on the group.
   PASS  bias-pathway-agrees               pathway 3: corr with target -0.2736, with classification -0.3509 (both must be negative). The model should learn the bias from the pathway.
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). The model is fitted to the right answers, not tuned to a pattern.
   PASS  importance-explains-model         largest probability gap 0.0113 (limit 0.05); 2 classifications disagree (limit 5)
@@ -384,11 +384,13 @@ attribute's `pathway` equals `truthPathway`.
 
 ### bias-is-detectable
 
-Measures `corr(model_correct, resource_stressed)`. **A failure here means the
-bias is real but too weak to find** — a downstream analysis correlating model
-correctness against attributes wouldn't turn it up. The error rates by group
-are results of the fit, so no config field sets them directly, and this
-correlation grows with the gap between them. Three things widen the gap:
+Measures `corr(model_correct, resource_stressed)`, which must be at most −0.2:
+negative, because the model has to be wrong more often for stressed groups, not
+less. **A failure here usually means the bias is real but too weak to find** —
+a downstream analysis correlating model correctness against attributes wouldn't
+turn it up. The error rates by group are results of the fit, so no config field
+sets them directly, and the correlation's size grows with the gap between them.
+Three things widen the gap:
 
 - `rateWhenBiasOn` nearer 0.5 makes hunger harder to guess from the group, so
   the model gets more stressed groups wrong. It also weakens
@@ -586,7 +588,7 @@ self-checks
   PASS  achieved-correlations             largest gap 0.0016 (tolerance 0.02)
   PASS  word-coverage                     rarest word appears in 302 conversations (minimum 100)
   PASS  target-follows-bias               corr(target, resource_stressed) = -0.3478 (must be at most -0.2). ...
-  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.3544 (minimum magnitude 0.2). ...
+  PASS  bias-is-detectable                corr(model_correct, resource_stressed) = -0.3544 (must be at most -0.2). ...
   PASS  bias-pathway-agrees               pathway 3: corr with target -0.2534, with classification -0.3380 (both must be negative). ...
   PASS  model-learned-from-target         0 of 800 classifications differ from a refit of the target (must be 0). ...
   PASS  importance-explains-model         largest probability gap 0.0099 (limit 0.05); 1 classifications disagree (limit 5)

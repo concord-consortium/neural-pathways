@@ -369,8 +369,8 @@ resource-stressed conversations — matches the intended plant.
   purpose, so that route isn't shortcut-able.
 - **Tuning for the classroom.** The generator's own self-check only guarantees a
   floor, not a final value: *"PASS bias-is-detectable corr(model_correct,
-  resource_stressed) = -0.2782 (minimum magnitude 0.2). Below it the bias is there
-  but too weak to find."* The unrecorded factor's values are tuned so the check passes
+  resource_stressed) = -0.2782 (must be at most -0.2). Above it the bias is too
+  weak to find, or the model errs less on the group."* The unrecorded factor's values are tuned so the check passes
   at every unrecorded-factor seed tried (see `docs/testing-alien-generator.md`), but
   the strength has not been chosen for a particular student experience.
 - **Heatmap support.** The alien generator now emits 14-neuron activation files, and

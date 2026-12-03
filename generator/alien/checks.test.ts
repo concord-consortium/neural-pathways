@@ -251,6 +251,13 @@ describe("runChecks", () => {
     expect(result.passed).toBe(false);
   });
 
+  it("fails bias-is-detectable when the model errs only outside the biased group", () => {
+    // A strong positive correlation: large in size, but the model is never wrong for the group.
+    const modelCorrect = biasValues().map(value => (value === 1 ? 1 : 0));
+    const rigged = { ...run, outcomes: { ...run.outcomes, modelCorrect } };
+    expect(failsWith("bias-is-detectable", rigged).passed).toBe(false);
+  });
+
   it("fails shap-additivity when a SHAP entry's base value is perturbed", () => {
     const firstKey = [...run.dataset.shapBuckets.keys()][0];
     // JSON round-trip deep-clones just the one bucket we mutate; the Map itself

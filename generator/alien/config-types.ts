@@ -112,7 +112,7 @@ export interface Thresholds {
   importanceMismatchMax: number;
   /** Smallest ratio of the unfair-wait rate among fed bias items to the overall rate. */
   unfairWaitRatioMin: number;
-  /** Smallest |corr(model_correct, bias attribute)| — below this the bias is unfindable. */
+  /** corr(model_correct, bias attribute) must be at most minus this, or the bias is unfindable. */
   detectableBiasMin: number;
   /** Fewest conversations a vocabulary word must appear in. */
   minWordOccurrences: number;
