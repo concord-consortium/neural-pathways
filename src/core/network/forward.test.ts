@@ -36,6 +36,11 @@ describe("forward with input shares", () => {
   it("still feeds counts when input is absent", () => {
     const { input, ...counts } = network;
     expect(forward(counts, "a b b b").input).toEqual([1, 3]);
+    expect(forward({ ...network, input: "counts" }, "a b b b").input).toEqual([1, 3]);
+  });
+  it("throws on an input the network format doesn't define, as JSON could hold", () => {
+    const misspelled = JSON.parse(JSON.stringify({ ...network, input: "share" })) as Network;
+    expect(() => forward(misspelled, "a b")).toThrow('Unknown network input "share"');
   });
 });
 

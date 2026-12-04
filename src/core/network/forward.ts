@@ -27,11 +27,25 @@ export function wordShares(vocabulary: readonly string[], text: string): number[
   return total === 0 ? counts : counts.map(count => count / total);
 }
 
+/**
+ * What the network is fed for `text`. A network arrives as JSON, so an `input` the type doesn't allow
+ * throws rather than quietly feeding counts.
+ */
+function networkInput(network: Network, text: string): number[] {
+  switch (network.input) {
+    case undefined:
+    case "counts":
+      return wordCounts(network.vocabulary, text);
+    case "shares":
+      return wordShares(network.vocabulary, text);
+    default:
+      throw new Error(`Unknown network input "${String(network.input)}": expected "counts" or "shares"`);
+  }
+}
+
 /** Runs `text` through the network, fed its `wordCounts`, or its `wordShares` when the network takes shares. */
 export function forward(network: Network, text: string): ForwardPass {
-  const input = network.input === "shares"
-    ? wordShares(network.vocabulary, text)
-    : wordCounts(network.vocabulary, text);
+  const input = networkInput(network, text);
   const layers: number[][] = [];
   let previous: number[] = input;
   for (const layer of network.layers) {
