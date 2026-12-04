@@ -62,8 +62,9 @@
     fill: #4a4f57;
   }
 
+  // Lighter, but solid, so the edges behind don't show through and darken it.
   &.unrecorded circle {
-    opacity: 0.35;
+    fill: #c4c9d1;
   }
 }
 
