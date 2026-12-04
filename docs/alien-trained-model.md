@@ -10,8 +10,8 @@ model. The lab lists it as "Alien Conversations (trained model)".
 The trained dataset sits beside the constructed one and doesn't replace it. The activity still
 reads the constructed dataset, and no view draws the trained model's network yet. This document
 explains how the trained model is built and why, what it gives, and how to regenerate it. Its
-generator is in `generator/alien-trained/`, and its output is committed at
-`data/alien-data-3-trained/`.
+generator is in `generator/alien-trained/`, and its output is published to S3 at
+`models-resources/neural-pathways/data/alien-3-trained/v1/`.
 
 ## How it differs from the constructed dataset
 
@@ -229,44 +229,54 @@ changes:
   pathway in the same direction as its target, and `resource_stressed` at 0.55 or more.
 - `network-is-the-model`: running the app's forward pass on the emitted network gives every
   `classification`, and its first layer gives the activations.
+- `app-reads-the-files`: the same comparison on the files as written, read back from disk, for every
+  conversation's classification, probability and activations, and the app's alien dataset loader
+  accepts the index. The app never regenerates this dataset, so this is the last chance to catch a
+  mismatch before the files are published.
 
 The checks that judge the constructed dataset's fitted network don't apply, since there is no fitted
 network. [testing-alien-generator.md](testing-alien-generator.md) describes the shared checks.
 
-## Regenerating and committing
+## Regenerating and publishing
 
 ```bash
 npm run generate:alien-trained
 ```
 
-This trains the model, writes `data/alien-data-3-trained/`, and prints a summary: accuracy and
+This trains the model, writes `data/alien-data-3-trained/` (ignored by git), and prints a summary: accuracy and
 error rates for the trained model and, for comparison, for a model fitted on the authored scores
 the way the constructed model is; recovery and explained variance per pathway; importance
 agreement; each attribute's correlation with its authored and trained pathway; and a `PASS` or
 `FAIL` line per check. It exits nonzero when a check fails, but writes the dataset either way so it
 can be inspected. A run takes about two minutes, most of it the word contributions.
 
-The build never runs it. `build`, `build:deploy` and the `prestart` scripts run
-`copy:alien-trained`, which copies the committed folder into `dist/`, and the dev server and the
-deployed app serve it at `alien-data-3-trained/`. So a change to the trained dataset reaches the
-deployed app only when the regenerated folder is committed.
+The build never runs it. The app reads the trained dataset from S3, like the Yelp data, at the URL
+in the `baseUrl` of `alien3TrainedDataset` in `src/lab/shared/datasets/alien-dataset.ts`. To
+publish a run, give it a version:
 
-`generator/alien-trained/committed-data.test.ts` runs the app's own code on the committed files:
-on a sample of conversations, the stored network must give the recorded classifications and
-activations, and the dataset must load as an alien dataset. It catches an app change that the
-committed data doesn't follow. No test regenerates the dataset or compares a fresh run to the
-committed files, since floating-point results can differ between Node versions and kinds of
-machine.
+```bash
+npm run generate:alien-trained -- --upload v2
+```
+
+It uploads only when every check passes, using your AWS CLI login, and prints the URL to put in
+`baseUrl`. It refuses a version that already exists: deployed releases and branch builds keep
+reading the version they were built with, so a regenerated dataset always goes to the next version,
+and the `baseUrl` change ships with the code change that needed it. `v1` is the dataset described
+here.
+
+No test reads the published files. The `app-reads-the-files` check runs the app's own code on them
+before they are uploaded. A later app change that the published data doesn't follow shows up only
+when the dataset is regenerated, or in the lab.
 
 When to regenerate:
 
 - **A change that alters the trained output**, such as the world config, the shared world code, or
-  the SHAP settings: run `npm run generate:alien-trained`, check that every check passes, and commit
-  the regenerated folder with the change.
+  the SHAP settings: run `npm run generate:alien-trained`, check that every check passes, upload it
+  as the next version, and commit the new `baseUrl` with the change.
 - **A change that alters the random draws** the encoder depends on: its initial weights, its
   dropout masks, or the order of draws from the shared generator. The shipped seed may stop working,
   so search seeds again. Set `encoder.seed` in `generator/alien-trained/config.ts` to each of 1 to 20
   in turn, run the generator, and note the `fa-recovers-pathways` line. Keep the bar at 0.94. Of the
   seeds that pass every check, use the one whose lowest recovery correlation is highest, update the
-  config's comment to match, regenerate, and commit the config change and the data together. If no
+  config's comment to match, then regenerate and upload as above. If no
   seed passes, don't lower the bar; the change needs another look.

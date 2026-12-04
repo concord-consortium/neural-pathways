@@ -22,12 +22,13 @@ lesson can run on. The student lesson uses the three-pathway dataset.
 | `yelp` | Real Yelp restaurant reviews, labelled positive or negative, plus 432 GPT-written reviews | Built by the [NNMaker](https://github.com/concord-consortium/NNMaker) pipeline and published to S3 (`models-resources/neural-pathways/data/v1/`) | 6,427 reviews | 780 | 6 (`train-fa-6`), 7 (`test-fa-7`), 6 (`dev-fa-6`) | Lab tools (their default) |
 | `alien` | Generated conversations in an invented language, each with an observer's English notes. The model's predictions, the attributes and the activations are generated too. | `npm run generate:alien`, written to `dist/alien-data/` | 800 conversations | 14 | 4 (`alien-fa-4`) | Lab tools |
 | `alien3` | The same generator with three planted pathways | `npm run generate:alien`, written to `dist/alien-data-3/` | 800 conversations | 14 | 3 (`alien-fa-3`) | The student lesson, and the lab tools |
-| `alien3-trained` | The same conversations, but the neurons, predictions and pathways come from a model trained on the conversations' words ([docs/alien-trained-model.md](../docs/alien-trained-model.md)) | `npm run generate:alien-trained`, written to `data/alien-data-3-trained/` and committed. `copy:alien-trained` copies it into `dist/`. | 800 conversations | 14 | 3 (`alien-fa-3-trained`) | The lab tools |
+| `alien3-trained` | The same conversations, but the neurons, predictions and pathways come from a model trained on the conversations' words ([docs/alien-trained-model.md](../docs/alien-trained-model.md)) | `npm run generate:alien-trained -- --upload v1`, which writes it to `data/alien-data-3-trained/` (ignored by git) and publishes it to S3 (`models-resources/neural-pathways/data/alien-3-trained/v1/`) | 800 conversations | 14 | 3 (`alien-fa-3-trained`) | The lab tools |
 
-The constructed alien datasets (`alien` and `alien3`) are not committed. `npm start` and
-`npm run build` generate them. The trained one is committed, and those commands copy it into
-`dist/`. A deploy publishes all three at each build's root (see
-[src/core/data-url.ts](../src/core/data-url.ts)).
+None of the alien datasets is committed. `npm start` and `npm run build` generate the constructed
+ones (`alien` and `alien3`), and a deploy publishes them at each build's root (see
+[src/core/data-url.ts](../src/core/data-url.ts)). The trained one takes about two minutes to
+generate, so the build doesn't run its generator. It is published to S3 like the Yelp data, and the
+app reads it from there.
 
 ## Where each one is defined
 

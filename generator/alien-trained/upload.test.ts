@@ -1,0 +1,57 @@
+import { CommandResult, uploadDataset, versionUrl } from "./upload";
+
+const TARGET = "s3://models-resources/neural-pathways/data/alien-3-trained/v2/";
+
+/** A runner that answers `aws s3 ls` with `listing` and `aws s3 cp` with `copy`, and records each call. */
+function fakeRunner(listing: CommandResult, copy: CommandResult = { status: 0, stdout: "", stderr: "" }) {
+  const calls: string[][] = [];
+  const run = (command: string, args: string[]) => {
+    calls.push([command, ...args]);
+    return args[1] === "ls" ? listing : copy;
+  };
+  return { calls, run };
+}
+
+const NOTHING_THERE = { status: 1, stdout: "", stderr: "" };
+
+describe("uploadDataset", () => {
+  it("copies the folder to a new version as JSON and returns the URL the app reads", () => {
+    const { calls, run } = fakeRunner(NOTHING_THERE);
+    const url = uploadDataset("/out/alien-data-3-trained", "v2", run);
+    expect(url).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v2/");
+    expect(calls).toEqual([
+      ["aws", "s3", "ls", TARGET],
+      ["aws", "s3", "cp", "/out/alien-data-3-trained", TARGET, "--recursive",
+        "--content-type", "application/json", "--cache-control", "max-age=600"],
+    ]);
+  });
+
+  it("refuses to replace a version that already exists, without copying", () => {
+    const { calls, run } = fakeRunner({ status: 0, stdout: "                           PRE shap/\n", stderr: "" });
+    expect(() => uploadDataset("/out", "v2", run)).toThrow(`${TARGET} already exists`);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("stops, without copying, when the check for an existing version fails", () => {
+    const { calls, run } = fakeRunner({ status: 255, stdout: "", stderr: "Unable to locate credentials" });
+    expect(() => uploadDataset("/out", "v2", run)).toThrow("Unable to locate credentials");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("reports a failed copy", () => {
+    const { run } = fakeRunner(NOTHING_THERE, { status: 1, stdout: "", stderr: "Access Denied" });
+    expect(() => uploadDataset("/out", "v2", run)).toThrow(`upload to ${TARGET} failed: Access Denied`);
+  });
+
+  it.each(["", "2", "v0", "v1.1", "v2/../v1", "latest"])("rejects the version %p before calling aws", version => {
+    const { calls, run } = fakeRunner(NOTHING_THERE);
+    expect(() => uploadDataset("/out", version, run)).toThrow("must look like v1, v2");
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("versionUrl", () => {
+  it("is the version's folder under the trained dataset's prefix", () => {
+    expect(versionUrl("v1")).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/");
+  });
+});

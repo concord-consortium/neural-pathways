@@ -51,7 +51,8 @@ function columnStats(rows: number[][], what: string): { mean: number[]; sd: numb
  * check the result.
  */
 export function generateTrained(config: TrainedAlienConfig): TrainedRun {
-  // The trained dataset is committed, so it is written under data/ rather than dist/.
+  // The trained dataset is uploaded to S3 rather than served from dist/, so it is written under data/
+  // (ignored by git), where the build's cleaning of dist/ can't remove it before it is uploaded.
   validateConfig(config, "data");
   if (config.encoder.neuronCount !== config.activations.neuronCount) {
     throw new Error(
