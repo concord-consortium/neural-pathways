@@ -218,6 +218,9 @@ first two pathways, and a few missed the bar narrowly. Seed 2 has the higher min
 The trained generator runs the constructed generator's checks on its own output, with these
 changes:
 
+- `bias-pathway-agrees` and `decoys-are-decoys` run on the trained pathway scores.
+  `pathways-are-orthogonal` runs on the authored averaged scores, which build the world, since
+  factor-analysis scores are uncorrelated by construction.
 - `model-learned-from-target`: refitting the classifier on the emitted neurons gives every
   classification back.
 - `importance-explains-model`: a floor on agreement, described above, in place of the constructed

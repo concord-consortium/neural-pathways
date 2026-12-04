@@ -300,7 +300,7 @@ The trained generator runs these checks and fails when one fails.
 | `bias-pathway-agrees` | on the trained bias pathway's scores |
 | `model-learned-from-target` | becomes: refitting the classifier on the emitted neurons gives every classification back |
 | `importance-explains-model` | becomes a floor: at least a set share of classifications agree with the app's prediction from importance (spike: 89–93%, with 55–90 of 800 disagreeing; the builder sets the floor from the build with some margin). The probability-gap limit is dropped. |
-| `pathways-are-orthogonal` | on the trained pathway scores |
+| `pathways-are-orthogonal` | on the authored averaged scores, which build the world. Factor-analysis scores are uncorrelated by construction (r about 1e-14 in the build), so on the trained scores the check couldn't fail. |
 | `fa-recovers-pathways` | each authored pathway (averaged scores) matches a different factor, in the authored order after alignment, with score r at or above the agreed threshold. No loading check, because the authored dataset has no loadings for these neurons. |
 | new: `attributes-follow-trained-pathways` | each attribute with a pathway correlates with its trained pathway in the same direction, and `resource_stressed` at no less than 0.55 in magnitude, so students can still find the bias |
 | new: `network-is-the-model` | running `forward` on the emitted network over every conversation gives every `classification`, and its first layer gives the activations |

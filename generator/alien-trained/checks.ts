@@ -153,7 +153,9 @@ export function runTrainedChecks(run: TrainedRun): CheckResult[] {
     hungerIsUnrecorded(run),
     biasPathwayAgrees(run, run.pathwayScores),
     decoysAreDecoys(run, run.pathwayScores),
-    pathwaysAreOrthogonal(run, run.pathwayScores),
+    // On the authored averaged scores, which build the world. Factor-analysis scores are uncorrelated
+    // by construction, so on the trained scores this check couldn't fail.
+    pathwaysAreOrthogonal(run),
     modelLearnedFromTarget(run),
     importanceExplainsModel(run),
     faRecoversPathways(run),

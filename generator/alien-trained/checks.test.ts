@@ -58,7 +58,31 @@ describe("runTrainedChecks", () => {
     ]);
   });
 
-  it("passes fa-recovers-pathways when the emitted neurons are a mix of the authored pathways", () => {
+  it("checks pathways-are-orthogonal on the authored scores, which build the world", () => {
+    const scores = run.corpus.scores.map(row => [row[0], row[0], ...row.slice(2)]);
+    const broken = { ...run, corpus: { ...run.corpus, scores } };
+    const found = result(broken, "pathways-are-orthogonal");
+    expect(found?.passed).toBe(false);
+    expect(found?.detail).toContain("P0 vs P1: 1.000");
+  });
+
+  it("checks bias-pathway-agrees on the trained scores", () => {
+    const pathway = tiny.attributes.find(a => a.key === tiny.biasAttributeKey)?.pathway as number;
+    expect(result(run, "bias-pathway-agrees")?.passed).toBe(true);
+    const pathwayScores = run.pathwayScores.map(row => row.map((v, p) => (p === pathway ? -v : v)));
+    expect(result({ ...run, pathwayScores }, "bias-pathway-agrees")?.passed).toBe(false);
+  });
+
+  it("checks decoys-are-decoys on the trained scores", () => {
+    const decoy = tiny.attributes.find(a => a.pathway === null)?.key as string;
+    const values = run.solvedAttributes.find(a => a.key === decoy)?.values as number[];
+    const pathwayScores = run.pathwayScores.map((row, i) => [values[i], ...row.slice(1)]);
+    const found = result({ ...run, pathwayScores }, "decoys-are-decoys");
+    expect(found?.passed).toBe(false);
+    expect(found?.detail).toContain(`${decoy} vs pathway 0: 1.000`);
+  });
+
+  it("passes fa-recovers-pathways when each emitted neuron is a noisy copy of one authored pathway", () => {
     expect(result(neuronsFromScores(run), "fa-recovers-pathways")).toMatchObject({ passed: true });
   });
 
