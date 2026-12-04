@@ -38,17 +38,24 @@ export function checkAppReadsDataset(dir: string): CheckResult {
     logOddsGap = Math.max(logOddsGap, Math.abs(approach - wait - Math.log(probability / (1 - probability))));
   }
 
+  // The app finds a conversation's activations in the file its id's first two characters name, so a
+  // record in another file, or a second record for one id in place of another's, is one the app misses.
   let activationGap = 0;
-  let activationsRead = 0;
+  const activationsRead = new Set<string>();
+  let duplicates = 0;
+  let misplaced = 0;
   for (const file of fs.readdirSync(path.join(dir, "activations")).sort()) {
+    const bucket = path.basename(file, ".json");
     for (const recorded of readJson(path.join("activations", file)).reviews) {
+      if (activationsRead.has(recorded.id)) duplicates++;
+      if (recorded.id.slice(0, 2) !== bucket) misplaced++;
       const review = byId.get(recorded.id);
       const first = review ? forward(network, review.text).layers[0] : [];
       if (!review || first.length !== recorded.activations.length) {
         activationGap = Infinity;
         continue;
       }
-      activationsRead++;
+      activationsRead.add(recorded.id);
       first.forEach((value, unit) => {
         activationGap = Math.max(activationGap, Math.abs(value - recorded.activations[unit]));
       });
@@ -64,10 +71,12 @@ export function checkAppReadsDataset(dir: string): CheckResult {
   }
 
   const passed = classificationsDiffer === 0 && logOddsGap <= LIMIT && activationGap <= LIMIT
-    && activationsRead === reviews.length && loaderError === undefined;
+    && activationsRead.size === reviews.length && duplicates === 0 && misplaced === 0
+    && loaderError === undefined;
   const detail = `${classificationsDiffer} of ${reviews.length} classifications differ from the app's forward pass; `
     + `largest log-odds gap ${logOddsGap.toExponential(2)}, largest activation gap `
-    + `${activationGap.toExponential(2)} over ${activationsRead} conversations (limit ${LIMIT.toExponential(2)}); `
+    + `${activationGap.toExponential(2)} over ${activationsRead.size} conversations (limit ${LIMIT.toExponential(2)}); `
+    + `${duplicates} duplicate and ${misplaced} misplaced activation records; `
     + (loaderError === undefined ? "the app's loader accepts the index" : `the app's loader fails: ${loaderError}`);
   return { name, passed, detail };
 }
