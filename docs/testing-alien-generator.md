@@ -57,10 +57,12 @@ It writes:
   file per two-hex-character prefix of the conversation id.
 
 `npm run build` runs this generator too, as one step of
-`npm-run-all lint:build lint:boundary generate:alien build:webpack`. `dist/alien-data/` and
-`dist/alien-data-3/` are both excluded from `CleanWebpackPlugin`'s clean patterns
-(`webpack.config.js`), so a webpack build does not delete either — the data is
-meant to persist across builds that don't touch it.
+`npm-run-all lint:build lint:boundary check:generator generate:alien build:webpack`.
+`dist/alien-data/` and `dist/alien-data-3/` are both excluded from
+`CleanWebpackPlugin`'s clean patterns (`webpack.config.js`), so a webpack build does not delete
+them — the data is meant to persist across builds that don't touch it. The build doesn't run the
+trained dataset's generator, which the app reads from S3, but `check:generator` type-checks it; section
+11 covers it.
 
 `writeDataset` deletes and rewrites the whole output directory on every run, so
 there is no cache to invalidate. **To force a regenerate**, just run
@@ -788,6 +790,40 @@ isn't deterministic.
   phase 7's job, not this one's. Only the unrecorded factor's values are tuned, so
   the bias checks pass at every unrecorded-factor seed tried, not only the shipped
   one.
+
+## 11. The trained dataset's generator
+
+A second generator, `generator/alien-trained/`, writes a third alien dataset,
+`alien3-trained` (fit `alien-fa-3-trained`), which the lab lists as "Alien Conversations
+(trained model)". It builds the same 800 conversations as the three-pathway dataset, trains a real
+model on them, and takes the pathways from that model's 14 neurons by factor analysis.
+[alien-trained-model.md](alien-trained-model.md) explains the model.
+
+Run it with:
+
+```bash
+npm run generate:alien-trained
+```
+
+It takes about two minutes, most of it the word contributions, and writes
+`data/alien-data-3-trained/` (ignored by git) rather than `dist/`. Nothing in `build`,
+`build:deploy` or the `prestart` scripts runs it: the app reads the trained dataset from S3, under
+`models-resources/neural-pathways/data/alien-3-trained/`, in the version that the `baseUrl` of
+`alien3TrainedDataset` names.
+
+The summary lists the trained model's accuracy and error rates beside those of the "world-outcomes
+model", fitted on the authored scores, then each pathway's recovery correlation and explained variance, how often
+importance agrees with the model, each attribute's correlation with its authored and trained
+pathway, and seventeen self-check lines. With the shipped config every line says `PASS`, the
+recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.0% (56 disagree). The
+run exits nonzero when a check fails, and writes the dataset either way.
+
+The last check, `app-reads-the-files`, reads the written files back and runs the app's own code on
+them. Floating-point results can differ between Node versions and kinds of machine, so a run
+elsewhere may change some digits; that is harmless once the run is published under its own version.
+`npm run generate:alien-trained -- --upload vN` publishes a run.
+[alien-trained-model.md](alien-trained-model.md#regenerating-and-publishing) says how versions work,
+when a change needs a new encoder seed, and how to search for one.
 
 ---
 

@@ -17,7 +17,7 @@ function worst(values: number[]): number {
   return values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
 }
 
-function shapAdditivity(run: GeneratorRun): CheckResult {
+export function shapAdditivity(run: GeneratorRun): CheckResult {
   const { config, dataset } = run;
   const scoreById = new Map(
     dataset.index.reviews.map(review => [review.id, review.pathway_scores[config.fitName]]),
@@ -40,7 +40,7 @@ function shapAdditivity(run: GeneratorRun): CheckResult {
   };
 }
 
-function noteEvidence(run: GeneratorRun): CheckResult {
+export function noteEvidence(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, notes } = run;
   const problems: string[] = [];
   notes.forEach((note, i) => {
@@ -67,7 +67,7 @@ function noteEvidence(run: GeneratorRun): CheckResult {
   };
 }
 
-function achievedCorrelations(run: GeneratorRun): CheckResult {
+export function achievedCorrelations(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes } = run;
   const tolerance = config.thresholds.correlationTolerance;
   const misses: string[] = [];
@@ -90,7 +90,7 @@ function achievedCorrelations(run: GeneratorRun): CheckResult {
   };
 }
 
-function wordCoverage(run: GeneratorRun): CheckResult {
+export function wordCoverage(run: GeneratorRun): CheckResult {
   const { config, corpus } = run;
   const counts = new Map<string, number>(config.vocabulary.map(entry => [entry.word, 0]));
   for (const conversation of corpus.conversations) {
@@ -112,7 +112,7 @@ function wordCoverage(run: GeneratorRun): CheckResult {
   };
 }
 
-function targetFollowsBias(run: GeneratorRun): CheckResult {
+export function targetFollowsBias(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, outcomes } = run;
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey);
   const r = pearson(outcomes.target, bias.values).r ?? 0;
@@ -126,7 +126,7 @@ function targetFollowsBias(run: GeneratorRun): CheckResult {
   };
 }
 
-function biasIsDetectable(run: GeneratorRun): CheckResult {
+export function biasIsDetectable(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, outcomes } = run;
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey);
   const r = pearson(outcomes.modelCorrect, bias.values).r ?? 0;
@@ -141,8 +141,10 @@ function biasIsDetectable(run: GeneratorRun): CheckResult {
   };
 }
 
-function biasPathwayAgrees(run: GeneratorRun): CheckResult {
-  const { config, corpus, outcomes } = run;
+export function biasPathwayAgrees(
+  run: GeneratorRun, scores: number[][] = run.corpus.scores,
+): CheckResult {
+  const { config, outcomes } = run;
   const pathway = config.attributes.find(a => a.key === config.biasAttributeKey)?.pathway;
   if (pathway === null || pathway === undefined) {
     return {
@@ -151,7 +153,7 @@ function biasPathwayAgrees(run: GeneratorRun): CheckResult {
       detail: `${config.biasAttributeKey} has no pathway (0 found)`,
     };
   }
-  const column = corpus.scores.map(row => row[pathway]);
+  const column = scores.map(row => row[pathway]);
   const withTarget = pearson(column, outcomes.target).r ?? 0;
   const withClassification = pearson(column, outcomes.classification).r ?? 0;
   return {
@@ -217,7 +219,7 @@ function importanceExplainsModel(run: GeneratorRun): CheckResult {
   };
 }
 
-function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
+export function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
   const { config, solvedAttributes, outcomes } = run;
   const bias = solvedFor(solvedAttributes, config.biasAttributeKey).values;
   const unfair = (i: number) => outcomes.target[i] === 1 && outcomes.classification[i] === 0;
@@ -236,7 +238,7 @@ function errorsIncludeUnfairWaits(run: GeneratorRun): CheckResult {
   };
 }
 
-function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
+export function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
   const { config, dataset, notes } = run;
   const key = config.unrecordedFactor.key.toLowerCase();
   // Hunger and hungry, and their other forms: hungrier, hungriest, hungrily, hungering.
@@ -259,8 +261,10 @@ function hungerIsUnrecorded(run: GeneratorRun): CheckResult {
   };
 }
 
-function decoysAreDecoys(run: GeneratorRun): CheckResult {
-  const { config, corpus, solvedAttributes } = run;
+export function decoysAreDecoys(
+  run: GeneratorRun, scores: number[][] = run.corpus.scores,
+): CheckResult {
+  const { config, solvedAttributes } = run;
   const limit = config.thresholds.decoyMax;
   const offenders: string[] = [];
   let largest = 0;
@@ -268,7 +272,7 @@ function decoysAreDecoys(run: GeneratorRun): CheckResult {
     if (attribute.pathway !== null) continue;
     const values = solvedFor(solvedAttributes, attribute.key).values;
     for (let p = 0; p < config.pathwayCount; p++) {
-      const r = pearson(values, corpus.scores.map(row => row[p])).r ?? 0;
+      const r = pearson(values, scores.map(row => row[p])).r ?? 0;
       largest = Math.max(largest, Math.abs(r));
       if (Math.abs(r) > limit) {
         offenders.push(`${attribute.key} vs pathway ${p}: ${r.toFixed(3)} (limit ${limit})`);
@@ -284,14 +288,16 @@ function decoysAreDecoys(run: GeneratorRun): CheckResult {
   };
 }
 
-function pathwaysAreOrthogonal(run: GeneratorRun): CheckResult {
-  const { config, corpus } = run;
+export function pathwaysAreOrthogonal(
+  run: GeneratorRun, scores: number[][] = run.corpus.scores,
+): CheckResult {
+  const { config } = run;
   const limit = config.thresholds.pathwayOrthogonalityMax;
   const offenders: string[] = [];
   const offDiagonal: number[] = [];
   for (let a = 0; a < config.pathwayCount; a++) {
     for (let b = a + 1; b < config.pathwayCount; b++) {
-      const r = pearson(corpus.scores.map(row => row[a]), corpus.scores.map(row => row[b])).r ?? 0;
+      const r = pearson(scores.map(row => row[a]), scores.map(row => row[b])).r ?? 0;
       offDiagonal.push(r);
       if (Math.abs(r) > limit) offenders.push(`P${a} vs P${b}: ${r.toFixed(3)} (limit ${limit})`);
     }

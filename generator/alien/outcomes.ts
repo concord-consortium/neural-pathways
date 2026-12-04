@@ -45,6 +45,51 @@ function errorRateOver(
   return errors / indices.length;
 }
 
+/** The error rates and correlations the checks and the summary report, for a classification of a target. */
+export function summarizeOutcomes(
+  target: number[], classification: number[], biasValues: number[],
+): OutcomeSummary {
+  const n = target.length;
+  const offIndices: number[] = [];
+  const onIndices: number[] = [];
+  for (let i = 0; i < n; i++) (biasValues[i] === 1 ? onIndices : offIndices).push(i);
+  const modelCorrect = target.map((value, i) => (value === classification[i] ? 1 : 0));
+  const totalErrors = modelCorrect.filter(value => value === 0).length;
+  const errorsWhenBiasOn = onIndices.filter(i => modelCorrect[i] === 0).length;
+  return {
+    errorRateWhenBiasOn: errorRateOver(onIndices, target, classification),
+    errorRateWhenBiasOff: errorRateOver(offIndices, target, classification),
+    overallErrorRate: totalErrors / n,
+    shareOfErrorsWhenBiasOn: totalErrors === 0 ? 0 : errorsWhenBiasOn / totalErrors,
+    corrCorrectWithBias: pearson(modelCorrect, biasValues).r ?? 0,
+    corrTargetWithBias: pearson(target, biasValues).r ?? 0,
+    positiveTargetRate: target.reduce((sum, value) => sum + value, 0) / n,
+  };
+}
+
+/**
+ * The outcomes when another model supplies the predictions: the world's target, label and unrecorded
+ * factor stay, and the classification, probability and fit come from the given linear predictor.
+ */
+export function outcomesFromModel(
+  world: Outcomes,
+  linearPredictor: number[],
+  model: { coefficients: number[]; intercept: number },
+  biasValues: number[],
+): Outcomes {
+  const classification = linearPredictor.map(value => (value >= 0 ? 1 : 0));
+  return {
+    target: world.target,
+    targetLabel: world.targetLabel,
+    classification,
+    classificationProbability: linearPredictor.map(value => 1 / (1 + Math.exp(-value))),
+    modelCorrect: world.target.map((value, i) => (value === classification[i] ? 1 : 0)),
+    unrecorded: world.unrecorded,
+    model,
+    achieved: summarizeOutcomes(world.target, classification, biasValues),
+  };
+}
+
 export function solveOutcomes(
   scores: number[][],
   solvedAttributes: SolvedAttribute[],
@@ -95,11 +140,6 @@ export function solveOutcomes(
   const classificationProbability = fit.linearPredictor.map(value => 1 / (1 + Math.exp(-value)));
   const modelCorrect = target.map((value, i) => (value === classification[i] ? 1 : 0));
 
-  const errorRateWhenBiasOn = errorRateOver(onIndices, target, classification);
-  const errorRateWhenBiasOff = errorRateOver(offIndices, target, classification);
-  const totalErrors = modelCorrect.filter(value => value === 0).length;
-  const errorsWhenBiasOn = onIndices.filter(i => modelCorrect[i] === 0).length;
-
   return {
     target,
     targetLabel: target.map(value => TARGET_LABELS[value]),
@@ -108,14 +148,6 @@ export function solveOutcomes(
     modelCorrect,
     unrecorded,
     model: { coefficients: fit.terms.map(term => term.coefficient), intercept: fit.intercept },
-    achieved: {
-      errorRateWhenBiasOn,
-      errorRateWhenBiasOff,
-      overallErrorRate: totalErrors / n,
-      shareOfErrorsWhenBiasOn: totalErrors === 0 ? 0 : errorsWhenBiasOn / totalErrors,
-      corrCorrectWithBias: pearson(modelCorrect, biasValues).r ?? 0,
-      corrTargetWithBias: pearson(target, biasValues).r ?? 0,
-      positiveTargetRate: target.reduce((sum, value) => sum + value, 0) / n,
-    },
+    achieved: summarizeOutcomes(target, classification, biasValues),
   };
 }

@@ -3,7 +3,7 @@ import { fourPathwayConfig } from "../alien-config";
 import { createRng } from "./rng";
 import { buildCorpus } from "./conversations";
 import { solveAttributes } from "./attributes";
-import { solveOutcomes } from "./outcomes";
+import { outcomesFromModel, solveOutcomes, summarizeOutcomes } from "./outcomes";
 
 const corpus = buildCorpus(fourPathwayConfig, createRng(fourPathwayConfig.seed));
 const solvedAttributes = solveAttributes(corpus.scores, fourPathwayConfig, createRng(2));
@@ -138,5 +138,25 @@ describe("solveOutcomes", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("outcomesFromModel", () => {
+  it("classifies from the given predictor and keeps the world", () => {
+    const z = outcomes.target.map((_, i) => (i % 3 === 0 ? -1 : 1));
+    const model = { coefficients: [1], intercept: 0 };
+    const out = outcomesFromModel(outcomes, z, model, biasValues);
+    expect(out.target).toBe(outcomes.target);
+    expect(out.targetLabel).toBe(outcomes.targetLabel);
+    expect(out.unrecorded).toBe(outcomes.unrecorded);
+    expect(out.model).toBe(model);
+    expect(out.classification).toEqual(z.map(v => (v >= 0 ? 1 : 0)));
+    expect(out.classificationProbability[0]).toBeCloseTo(1 / (1 + Math.exp(1)), 12);
+    expect(out.modelCorrect).toEqual(out.target.map((t, i) => (t === out.classification[i] ? 1 : 0)));
+    expect(out.achieved).toEqual(summarizeOutcomes(outcomes.target, out.classification, biasValues));
+  });
+
+  it("summarizes the world's own classification as solveOutcomes does", () => {
+    expect(summarizeOutcomes(outcomes.target, outcomes.classification, biasValues)).toEqual(outcomes.achieved);
   });
 });

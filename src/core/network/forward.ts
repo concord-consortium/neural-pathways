@@ -2,7 +2,7 @@ import { messageWords } from "../message-text";
 import { Network } from "./network";
 
 export interface ForwardPass {
-  /** How many times each vocabulary word appears, in vocabulary order. */
+  /** The network's input in vocabulary order: word counts, or word shares when the network takes shares. */
   input: number[];
   /** Each layer's output, in layer order. The last is the logits. */
   layers: number[][];
@@ -17,9 +17,35 @@ export function wordCounts(vocabulary: readonly string[], text: string): number[
   return vocabulary.map(word => counts.get(word) ?? 0);
 }
 
-/** Runs `text` through the network, fed its `wordCounts`. */
+/**
+ * Each vocabulary word's count in `text` divided by the total count of vocabulary words in `text`;
+ * all zeros when there are none.
+ */
+export function wordShares(vocabulary: readonly string[], text: string): number[] {
+  const counts = wordCounts(vocabulary, text);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return total === 0 ? counts : counts.map(count => count / total);
+}
+
+/**
+ * What the network is fed for `text`. A network arrives as JSON, so an `input` the type doesn't allow
+ * throws rather than quietly feeding counts.
+ */
+function networkInput(network: Network, text: string): number[] {
+  switch (network.input) {
+    case undefined:
+    case "counts":
+      return wordCounts(network.vocabulary, text);
+    case "shares":
+      return wordShares(network.vocabulary, text);
+    default:
+      throw new Error(`Unknown network input "${String(network.input)}": expected "counts" or "shares"`);
+  }
+}
+
+/** Runs `text` through the network, fed its `wordCounts`, or its `wordShares` when the network takes shares. */
 export function forward(network: Network, text: string): ForwardPass {
-  const input = wordCounts(network.vocabulary, text);
+  const input = networkInput(network, text);
   const layers: number[][] = [];
   let previous: number[] = input;
   for (const layer of network.layers) {

@@ -61,6 +61,13 @@ export interface BuildDatasetInput {
   notes: string[];
   activations: Activations;
   config: AlienConfig;
+  /**
+   * [conversation][pathway]; used in place of corpus.scores when another model supplies the scores. Each
+   * pathway's scores must have mean 0 and sample sd 1, as corpus.scores do.
+   */
+  pathwayScores?: number[][];
+  /** One SHAP item per conversation in corpus order; used in place of the word-weight items. */
+  shapItems?: S3ShapItem[];
 }
 
 export function conversationText(turns: string[][]): string {
@@ -127,9 +134,33 @@ function shapForConversation(
   };
 }
 
+/** How far a pathway's score mean may be from 0, and its sample sd from 1, for it to count as standardized. */
+const STANDARDIZED_TOLERANCE = 1e-9;
+
+/**
+ * Throws unless each pathway's scores have mean 0 and sample sd 1. pathway_importance is fit per sample
+ * sd, with the intercept for centered scores, and the app predicts a conversation's class from intercept
+ * + Σ score × importance with no scaling, so that sum is the fit's prediction only on standardized scores.
+ */
+export function checkStandardized(pathwayScores: number[][]): void {
+  const n = pathwayScores.length;
+  pathwayScores[0].forEach((_, p) => {
+    const mean = pathwayScores.reduce((sum, row) => sum + row[p], 0) / n;
+    const sd = Math.sqrt(pathwayScores.reduce((sum, row) => sum + (row[p] - mean) ** 2, 0) / (n - 1));
+    if (Math.abs(mean) > STANDARDIZED_TOLERANCE || Math.abs(sd - 1) > STANDARDIZED_TOLERANCE) {
+      throw new Error(
+        `Pathway ${p}'s scores have mean ${mean.toPrecision(4)} and sample sd ${sd.toPrecision(4)}; `
+        + "the app sums score × importance unscaled, so the scores must have mean 0 and sample sd 1",
+      );
+    }
+  });
+}
+
 export function buildDataset(input: BuildDatasetInput): Dataset {
   const { corpus, solvedAttributes, outcomes, notes, activations, config } = input;
   const { fitName, reviewSetName } = config;
+  const pathwayScores = input.pathwayScores ?? corpus.scores;
+  checkStandardized(pathwayScores);
 
   const texts = corpus.conversations.map(conversation => conversationText(conversation.turns));
   const ids = texts.map(conversationId);
@@ -142,7 +173,7 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
   }
 
   const reviews: S3Item[] = texts.map((text, i) => {
-    const scores = corpus.scores[i];
+    const scores = pathwayScores[i];
     const sumOfSquares = scores.reduce((sum, value) => sum + value * value, 0);
     const attributes: Record<string, number> = {};
     for (const solved of solvedAttributes) attributes[solved.key] = solved.values[i];
@@ -168,11 +199,13 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
 
   // Signed log-odds per standard deviation of each pathway, as the real fits
   // report it, fit to the model's own probabilities with the standard penalty.
-  // The classification is an exact rule on the scores, so a fit to it is
-  // separable: the penalty alone would set the weights' size, and they would
-  // come out about 2.5 times the model's.
+  // In the constructed datasets the classification is an exact rule on the
+  // scores, so a fit to it would be separable: the penalty alone would set the
+  // weights' size, and they would come out about 2.5 times the model's. Fitting
+  // the probabilities avoids that, and works the same when another model
+  // supplies the scores.
   const importance = logisticRegression(
-    corpus.scores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    pathwayScores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
   );
   if (!importance) {
     throw new Error("pathway_importance: the logistic fit failed; check the classification probabilities");
@@ -184,14 +217,24 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
     );
   }
 
+  if (input.shapItems) {
+    if (input.shapItems.length !== ids.length) {
+      throw new Error(`${input.shapItems.length} SHAP items for ${ids.length} conversations`);
+    }
+    input.shapItems.forEach((item, i) => {
+      if (item.id !== ids[i]) {
+        throw new Error(`SHAP item ${i} has id ${item.id}, but the conversation's id is ${ids[i]}`);
+      }
+    });
+  }
   const weightOf = new Map(config.vocabulary.map(entry => [entry.word, entry.weights]));
   const shapBuckets = new Map<string, ShapBucketWire>();
   ids.forEach((id, i) => {
     const bucket = id.slice(0, 2);
     if (!shapBuckets.has(bucket)) shapBuckets.set(bucket, { reviews: [] });
-    (shapBuckets.get(bucket) as ShapBucketWire).reviews.push(shapForConversation(
-      id, corpus.conversations[i].turns, corpus.scores[i], corpus, config, weightOf,
-    ));
+    (shapBuckets.get(bucket) as ShapBucketWire).reviews.push(input.shapItems
+      ? input.shapItems[i]
+      : shapForConversation(id, corpus.conversations[i].turns, corpus.scores[i], corpus, config, weightOf));
   });
 
   const activationBuckets = new Map<string, ActivationBucketWire>();
@@ -201,28 +244,26 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
     (activationBuckets.get(bucket) as ActivationBucketWire).reviews.push({ id, activations: activations.raw[i] });
   });
 
+  const explainedVariance = activations.explainedVariancePerPathway
+    ?? explainedVariancePerPathway(activations.loadings, config.activations.neuronCount);
   const index: IndexWire = {
     metadata: {
       fa_fits: {
         [fitName]: {
           source_split: reviewSetName,
           n_pathways: config.pathwayCount,
-          explained_variance_per_pathway: explainedVariancePerPathway(
-            activations.loadings, config.activations.neuronCount,
-          ),
-          explained_variance_total: explainedVariancePerPathway(
-            activations.loadings, config.activations.neuronCount,
-          ).reduce((sum, value) => sum + value, 0),
+          explained_variance_per_pathway: explainedVariance,
+          explained_variance_total: explainedVariance.reduce((sum, value) => sum + value, 0),
           loadings: activations.loadings,
           noise_variance: activations.noiseVariance,
           scaler_mean: activations.scalerMean,
           scaler_scale: activations.scalerScale,
           pathway_importance: importance.terms.map(term => term.coefficient),
           pathway_importance_intercept: importance.intercept,
-          pathway_score_min: corpus.scores[0].map((_, p) =>
-            corpus.scores.reduce((min, row) => Math.min(min, row[p]), Infinity)),
-          pathway_score_max: corpus.scores[0].map((_, p) =>
-            corpus.scores.reduce((max, row) => Math.max(max, row[p]), -Infinity)),
+          pathway_score_min: pathwayScores[0].map((_, p) =>
+            pathwayScores.reduce((min, row) => Math.min(min, row[p]), Infinity)),
+          pathway_score_max: pathwayScores[0].map((_, p) =>
+            pathwayScores.reduce((max, row) => Math.max(max, row[p]), -Infinity)),
           word_score_max: wordScoreMax(shapBuckets.values()),
         },
       },

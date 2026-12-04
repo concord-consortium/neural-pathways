@@ -141,6 +141,11 @@ export interface AlienConfig {
   maxWords: number;
   /** How sharply a conversation's latent factors tilt its word selection. */
   tiltLambda: number;
+  /**
+   * What a conversation's pathway score is built from before standardizing: the sum of its words'
+   * weights, or that sum divided by its word count. Defaults to "sum".
+   */
+  pathwayScore?: "sum" | "average";
 
   vocabulary: VocabularyWord[];
   /**
