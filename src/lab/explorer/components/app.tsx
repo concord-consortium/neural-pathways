@@ -73,9 +73,9 @@ function parseCommissioned(value: string | undefined): ReadonlySet<string> {
 const VIEW_MODES: ViewMode[] = ["explore", "correlations", "fields", "network"];
 
 /**
- * Anything unrecognised degrades to explore, the same way an unknown coded key
+ * Anything unrecognized degrades to explore, the same way an unknown coded key
  * is dropped: a hand-edited or stale hash should show something rather than
- * nothing. Centralised so a fourth view cannot be half-added — both the
+ * nothing. Centralized so a new view cannot be half-added — both the
  * index-fetch effect and the hashchange handler read the view through here.
  */
 function parseViewMode(value: string | undefined): ViewMode {

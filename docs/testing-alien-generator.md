@@ -142,6 +142,7 @@ self-checks
   PASS  decoys-are-decoys                 largest decoy correlation 0.0597 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0212 (limit 0.12)
   PASS  fa-recovers-pathways              P0->F0 r 0.994 cos 1.000, P1->F1 r 0.977 cos 0.993, P2->F2 r 0.971 cos 0.993, P3->F3 r 0.959 cos 0.998 (minimums r 0.94, cos 0.97)
+  PASS  layers-describe-the-data          1 layer tiles 14 recorded neurons
 
 wrote 800 conversations to /Users/.../dist/alien-data
 ```
@@ -175,7 +176,7 @@ Block by block:
   what stopped it, the time, and the smallest margin. Healthy: `stopped by the margin`, in a
   second or two. `stopped by the cap` means fitting ran out of epochs;
   `network-reproduces-classification` then fails and says to try another `network.seed`.
-- **Self-checks** — fourteen `PASS`/`FAIL` lines for the four-pathway dataset and sixteen for alien3,
+- **Self-checks** — fifteen `PASS`/`FAIL` lines for the four-pathway dataset and seventeen for alien3,
   each with the measured value it was judged on. Healthy: all of them read `PASS`. Any `FAIL` also
   prints exit code 1 from `npm run generate:alien`. Section 5 covers each check.
 
@@ -506,6 +507,18 @@ identifiability floor (8 neurons) with room to spare at the shipped seed, so a f
 here on an otherwise-unmodified config points first at the seed, not at the neuron
 count or `SCALE`'s target variance.
 
+### layers-describe-the-data
+
+Checks `metadata.layers`, the description the Lab Explorer's Network view draws, against the data.
+The layers that record activations must cover each item's activation vector exactly, from 0 to the
+last neuron with no gaps or overlaps, and where the dataset has a network the layer sizes must be
+the network's: its vocabulary's length, then each weight layer's row count. The four-pathway
+dataset's description is one layer of 14 constructed neurons (`1 layer tiles 14 recorded neurons`);
+alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `and match the network`. A
+failure means the description (`constructedLayers` in `generator/alien/layers.ts`, or
+`trainedLayers` in `generator/alien-trained/model.ts`) and the network or the activations have
+drifted apart; the detail names the layer and the two numbers that disagree.
+
 ### network-reproduces-classification (alien3 only)
 
 Runs every conversation through the fitted network, as written to `index.json`, and measures how
@@ -542,7 +555,7 @@ achieved 0.652` to:
 ```
 
 — the achieved column tracks the new request, the ceiling is unchanged (it only
-depends on the value shares, not `targetR`), and all fourteen four-pathway self-checks still
+depends on the value shares, not `targetR`), and all fifteen four-pathway self-checks still
 print `PASS` (the activations block is untouched too — it's built from the
 pathway scores, not the attributes, so its numbers match section 2 exactly).
 Now put it back: change `targetR` back to `0.65` and rerun
@@ -814,7 +827,7 @@ It takes about two minutes, most of it the word contributions, and writes
 The summary lists the trained model's accuracy and error rates beside those of the "world-outcomes
 model", fitted on the authored scores, then each pathway's recovery correlation and explained variance, how often
 importance agrees with the model, each attribute's correlation with its authored and trained
-pathway, and seventeen self-check lines. With the shipped config every line says `PASS`, the
+pathway, and eighteen self-check lines. With the shipped config every line says `PASS`, the
 recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.0% (56 disagree). The
 run exits nonzero when a check fails, and writes the dataset either way.
 
