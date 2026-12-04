@@ -69,18 +69,30 @@ describe("wordContributions", () => {
     expect(wordContributions("one", turns, model, { seed: 1, orderings: 3 })).toEqual(first);
   });
 
-  it("approaches each token's exact Shapley value as the orderings grow", () => {
-    const item = wordContributions("two", [["a", "b"]], model, { seed: 1, orderings: 2000 });
-    const empty = pathwayScoresFor(model, [0, 0, 0]);
-    const onlyA = pathwayScoresFor(model, [1, 0, 0]);
-    const onlyB = pathwayScoresFor(model, [0, 1, 0]);
-    const both = pathwayScoresFor(model, [0.5, 0.5, 0]);
-    for (let p = 0; p < empty.length; p++) {
-      const exactA = 0.5 * ((onlyA[p] - empty[p]) + (both[p] - onlyB[p]));
-      const exactB = 0.5 * ((onlyB[p] - empty[p]) + (both[p] - onlyA[p]));
-      expect(Math.abs(item.words[1].scores[p] - exactA)).toBeLessThan(2e-2);
-      expect(Math.abs(item.words[2].scores[p] - exactB)).toBeLessThan(2e-2);
+  it("samples different orderings for different ids", () => {
+    const turns = [["a", "b", "c"]];
+    const one = wordContributions("one", turns, model, { seed: 1, orderings: 3 });
+    const two = wordContributions("two", turns, model, { seed: 1, orderings: 3 });
+    expect(two.words).not.toEqual(one.words);
+  });
+
+  it("comes within 0.05 of each token's exact Shapley value at 3000 orderings", () => {
+    // Three distinct tokens, so a shuffle that favors some orderings gives the wrong averages.
+    const words = ["a", "b", "c"];
+    const item = wordContributions("three", [words], model, { seed: 1, orderings: 3000 });
+    const value = (members: number[]) =>
+      pathwayScoresFor(model, words.map((_, i) => (members.includes(i) ? 1 / members.length : 0)));
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    const exact = words.map(() => item.base_values.map(() => 0));
+    for (const order of orders) {
+      order.forEach((token, added) => {
+        const before = value(order.slice(0, added));
+        const after = value(order.slice(0, added + 1));
+        after.forEach((v, p) => { exact[token][p] += (v - before[p]) / orders.length; });
+      });
     }
+    exact.forEach((scores, token) => scores.forEach((s, p) =>
+      expect(Math.abs(item.words[token + 1].scores[p] - s)).toBeLessThan(0.05)));
   });
 
   it("gives every copy of a word the same scores, and still adds up", () => {
