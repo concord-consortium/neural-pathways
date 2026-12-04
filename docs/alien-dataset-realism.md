@@ -144,13 +144,10 @@ The criteria above describe a constructed dataset that a trained model could hav
 stronger answer is a real model that is trained and makes the predictions students see. It can
 be more complex than what the activity shows, as long as it was actually trained. For example,
 it could be a two-part model in which the first part finds broad features and the second makes
-the prediction. The pathways would come from the trained model's own neurons. We don't yet know
-whether the neurons of a model small enough to draw will give clean, useful pathways. If that
-works, it replaces the constructed data.
-
-The trained version above is a first step. Factor analysis on its 14 neurons does give back the
-pathways, though they explain much less of the neurons' variance than in the constructed data.
-Whether it replaces the constructed dataset is not decided.
+the prediction. The pathways would come from the trained model's own neurons. The trained version
+above shows that the 14 neurons of a model small enough to draw do give the pathways back, though
+they explain much less of the neurons' variance than in the constructed data. Whether it replaces
+the constructed dataset is not decided.
 
 A real trained model could also support a more advanced follow-on activity. Once students
 identify hunger, they could retrain the model with it and watch the bias shrink.
