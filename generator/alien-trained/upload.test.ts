@@ -38,6 +38,12 @@ describe("uploadDataset", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("stops when the check exits 1 with an error, rather than taking it for an empty listing", () => {
+    const { calls, run } = fakeRunner({ status: 1, stdout: "", stderr: "An error occurred (AccessDenied)" });
+    expect(() => uploadDataset("/out", "v2", run)).toThrow(`could not check ${TARGET}: An error occurred`);
+    expect(calls).toHaveLength(1);
+  });
+
   it("reports a failed copy", () => {
     const { run } = fakeRunner(NOTHING_THERE, { status: 1, stdout: "", stderr: "Access Denied" });
     expect(() => uploadDataset("/out", "v2", run)).toThrow(`upload to ${TARGET} failed: Access Denied`);
