@@ -794,7 +794,7 @@ isn't deterministic.
 ## 11. The trained dataset's generator
 
 A second generator, `generator/alien-trained/`, writes a third alien dataset,
-`alien-data-3-trained` (fit `alien-fa-3-trained`), which the lab lists as "Alien Conversations
+`alien3-trained` (fit `alien-fa-3-trained`), which the lab lists as "Alien Conversations
 (trained model)". It builds the same 800 conversations as the three-pathway dataset, trains a real
 model on them, and takes the pathways from that model's 14 neurons by factor analysis.
 [alien-trained-model.md](alien-trained-model.md) explains the model.
@@ -807,25 +807,23 @@ npm run generate:alien-trained
 
 It takes about two minutes, most of it the word contributions, and writes
 `data/alien-data-3-trained/` (ignored by git) rather than `dist/`. Nothing in `build`,
-`build:deploy` or the `prestart` scripts runs it: the app reads the trained dataset from S3, at
-`models-resources/neural-pathways/data/alien-3-trained/v1/`.
+`build:deploy` or the `prestart` scripts runs it: the app reads the trained dataset from S3, under
+`models-resources/neural-pathways/data/alien-3-trained/`, in the version that the `baseUrl` of
+`alien3TrainedDataset` names.
 
-The summary lists the trained model's accuracy and error rates beside those of a model fitted on
-the authored scores, then each pathway's recovery correlation and explained variance, how often
+The summary lists the trained model's accuracy and error rates beside those of the "world-outcomes
+model", fitted on the authored scores, then each pathway's recovery correlation and explained variance, how often
 importance agrees with the model, each attribute's correlation with its authored and trained
 pathway, and seventeen self-check lines. With the shipped config every line says `PASS`, the
 recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.5% (52 disagree). The
 run exits nonzero when a check fails, and writes the dataset either way.
 
 The last check, `app-reads-the-files`, reads the written files back and runs the app's own code on
-them. `npm run generate:alien-trained -- --upload v2` publishes a run as version `v2` when every
-check passes. It refuses a version that already exists, so a run never replaces data a deployed
-build reads. Floating-point results can differ between Node versions and kinds of machine, so a run
+them. Floating-point results can differ between Node versions and kinds of machine, so a run
 elsewhere may change some digits; that is harmless once the run is published under its own version.
-When a code or config change alters the output, upload the regenerated dataset as the next version
-and update the `baseUrl` of `alien3TrainedDataset` with the change.
-[alien-trained-model.md](alien-trained-model.md) also says when a change needs a new encoder seed
-and how to search for one.
+`npm run generate:alien-trained -- --upload vN` publishes a run.
+[alien-trained-model.md](alien-trained-model.md#regenerating-and-publishing) says how versions work,
+when a change needs a new encoder seed, and how to search for one.
 
 ---
 
