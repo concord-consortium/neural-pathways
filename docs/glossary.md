@@ -127,10 +127,11 @@ one thing, or one name for two things, settle it and add it here.
 - **right answer:** whether approaching a group was a good idea, which the model is fitted to
   (`target`, labeled "Actual answer" in the explorer). Not "truth" or "ground truth", though the
   pathway it rests on is the **truth pathway** (`truthPathway`).
-- **the model:** the logistic fit of the right answers on the pathway scores (`outcomes.model`), whose
-  answers are `classification`. It is fitted, not trained, like the fitted network: it is fitted
-  to all 800 conversations, with nothing held out. Text students read calls those conversations
-  the training data.
+- **the model:** in the constructed datasets, the logistic fit of the right answers on the pathway
+  scores (`outcomes.model`), whose answers are `classification`. It is fitted, not trained, like
+  the fitted network: it is fitted to all 800 conversations, with nothing held out. Text students
+  read calls those conversations the training data. The trained dataset's model is the **trained
+  model** below.
 
 - **unrecorded factor:** a cause of the right answer that the observers never recorded, so no note,
   attribute or field carries it and it can't be commissioned. In the alien data it is hunger
@@ -139,12 +140,13 @@ one thing, or one name for two things, settle it and add it here.
 
 ## The fitted network
 
-- **authored activations:** the 14 per-neuron activations the generator builds from pathway scores,
-  loadings and noise (`activations.standardized`, and `activations.raw` on the wire). Built so that
-  factor analysis on them gives back the authored pathways.
-- **fitted network:** the network the generator fits to approximate the authored activations and
-  reproduce `classification` (`fitNetwork`, `metadata.network`, `alien3Network`). It is fitted,
-  not trained: it reproduces these 800 messages, with nothing held out.
+- **authored activations:** in the constructed datasets, the 14 per-neuron activations the generator
+  builds from pathway scores, loadings and noise (`activations.standardized`, and `activations.raw`
+  on the wire). Built so that factor analysis on them gives back the authored pathways.
+- **fitted network:** in the constructed datasets, the network the generator fits to approximate the
+  authored activations and reproduce `classification` (`fitNetwork`, `metadata.network`,
+  `alien3Network`). It is fitted, not trained: it reproduces these 800 messages, with nothing held
+  out.
 - **fit:** several kinds, so say which where more than one could be meant: a **factor-analysis
   fit**, one entry of `fa_fits`, whose loadings and pathway scores the views show; the fitted
   network; and, in the alien data, the model (see above) and the **importance fit**, which fits
@@ -156,6 +158,18 @@ one thing, or one name for two things, settle it and add it here.
   noise variance), which is the square root of its communality (see
   [alien-activations.md](alien-activations.md#the-fitted-network)).
 - **margin:** how far a message's logit for its classification beats the other's.
+
+## The trained alien dataset
+
+- **trained model:** in the trained alien dataset (`alien3-trained`), an encoder from word shares to
+  14 tanh neurons and a classifier, the logistic fit of the right answers on those neurons
+  (`TrainedModel`, written out as the 30 → 14 → 2 `metadata.network`). Its activations are those
+  neurons, and its classifier is that dataset's `outcomes.model`. It is trained in the sense that it
+  learns from the words and the right answers, never from the authored pathways; like the
+  constructed model, nothing is held out.
+- **word shares:** each vocabulary word's count divided by the number of vocabulary words in the
+  message (`wordShares`, a network's `input: "shares"`), which the trained model reads in place of
+  counts.
 
 ## Layout
 
