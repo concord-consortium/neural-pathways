@@ -1,7 +1,7 @@
 import { S3Index, S3Item } from "../../../core/types/s3-data";
 import { alien3Dataset, alien3TrainedDataset, alienDataset } from "./alien-dataset";
 import { alien3Dataset as alien3Definition } from "../../../core/datasets/alien3-dataset";
-import publishedNetwork from "../../../core/network/__fixtures__/alien3-trained-v1.json";
+import publishedNetwork from "../../../core/network/__fixtures__/alien3-trained-v2.json";
 
 const generatedDefinition = {
   key: "voices_raised",
@@ -35,7 +35,7 @@ describe("alien3TrainedDataset", () => {
   it("reads the trained-model data from its own directory", () => {
     expect(alien3TrainedDataset.id).toBe("alien3-trained");
     expect(alien3TrainedDataset.label).toBe("Alien Conversations (trained model)");
-    expect(alien3TrainedDataset.baseUrl).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/");
+    expect(alien3TrainedDataset.baseUrl).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v2/");
     expect(alien3TrainedDataset.baseUrl.startsWith("/")).toBe(false);
   });
 

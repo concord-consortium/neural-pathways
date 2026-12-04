@@ -1,6 +1,6 @@
 {
-  "note": "The trained alien network as published in v1 (models-resources/neural-pathways/data/alien-3-trained/v1/), with ten of its conversations: the first three of each class in index order, then the two of each class closest to a probability of 0.5. Each keeps the published classification, probability and first-layer activations. The app's forward pass must give these values while the trained dataset's baseUrl names this version. When baseUrl moves to a new version, rebuild this file from that version's index.json (metadata.network and the conversations' fields) and activations files, and update version.",
-  "version": "v1",
+  "note": "The trained alien network as published in v2 (models-resources/neural-pathways/data/alien-3-trained/v2/), with ten of its conversations: the first three of each class in index order, then the two of each class closest to a probability of 0.5. Each keeps the published classification, probability and first-layer activations. The app's forward pass must give these values while the trained dataset's baseUrl names this version. When baseUrl moves to a new version, rebuild this file from that version's index.json (metadata.network and the conversations' fields) and activations files, and update version.",
+  "version": "v2",
   "network": {
     "vocabulary": ["aloven", "arvek", "blikka", "chullo", "drivek", "dweshi", "essulo", "hakku", "ishara", "karnok", "kippa", "krenn", "luppo", "mellu", "murrash", "nembu", "nimbar", "oradda", "ormesh", "quissa", "sennat", "sooma", "tarrak", "tisshak", "tovril", "ulash", "vaneth", "vosh", "welvin", "yandor"],
     "input": "shares",

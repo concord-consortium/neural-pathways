@@ -1,4 +1,4 @@
-import fixture from "./__fixtures__/alien3-trained-v1.json";
+import fixture from "./__fixtures__/alien3-trained-v2.json";
 import { forward, predictedClass } from "./forward";
 import { Network } from "./network";
 
