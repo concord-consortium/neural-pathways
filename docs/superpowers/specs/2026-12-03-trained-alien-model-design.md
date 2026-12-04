@@ -39,8 +39,8 @@ dataset until someone decides otherwise.
 - The dataset records its network in a form the app can run. The network is the trained model
   itself: 30 word inputs → 14 neurons → 2 outputs.
 - The lab lists the new dataset, so the explorer and heatmap can show it.
-- The trained generator isn't run on every build. Its output is committed to the repo, the way the
-  Yelp data is kept outside the build.
+- The trained generator isn't run on every build. Its output is published to S3 and read from
+  there, the way the Yelp data is, rather than committed to the repo.
 - A doc explains the architecture, why it lets factor analysis recover pathways, and which neurons
   go into the factor analysis.
 
@@ -242,7 +242,10 @@ contribution has to be measured. Use permutation SHAP over the conversation's to
   run through the encoder and the factor-score formula;
 - the empty set (all shares zero, before standardizing) gives `base_values`;
 - each token's score is its average marginal contribution over a fixed number of seeded random
-  orderings.
+  orderings;
+- copies of a word in a conversation then share the average of their scores. The value depends
+  only on word counts, so exact Shapley values would give the copies one score; averaging removes
+  sampling noise between them and keeps the sum.
 
 Each ordering's contributions add up exactly to the full score minus the base, so `shap-additivity`
 holds by construction. `[CLS]` and `[SEP]` score zero, as now. Every word now scores on every
@@ -269,11 +272,17 @@ generator agree.
 
 - A new npm script, for example `generate:alien-trained`, runs the trained generator. `build`,
   `prestart` and `build:deploy` don't run it.
-- Its output is committed to the repo (my call on where: `data/alien-data-3-trained/`). The dev
-  server and the production build serve it at `alien-data-3-trained/`. The webpack clean step must
-  not delete it.
+- It writes its output to `data/alien-data-3-trained/`, which git ignores. With `--upload <version>`,
+  for example `--upload v1`, it then uploads the folder to S3 at
+  `models-resources/neural-pathways/data/alien-3-trained/<version>/` with the AWS CLI, only when every
+  check passes. The output isn't committed: it is 481 files (4.4 MB), and each regeneration would add
+  another copy to the repo's history.
+- A version is never replaced: the upload refuses one that already exists, since deployed releases
+  and branch builds keep reading the version they were built with. A regenerated dataset goes to the
+  next version, and the app's URL moves with the change that needed it. `v1` is the first upload.
 - The lab's registry gets a dataset "Alien Conversations (trained model)" built with
-  `createAlienDataset`, at `alien-data-3-trained/`.
+  `createAlienDataset`, whose `baseUrl` is the S3 URL of the current version. Like the Yelp data, it
+  needs a network connection in development.
 - The generator prints a summary like the constructed one's, including the measured explained
   variance and the recovery numbers, and exits nonzero when a check fails. It writes the dataset
   either way so it can be inspected, as now.
@@ -295,6 +304,7 @@ The trained generator runs these checks and fails when one fails.
 | `fa-recovers-pathways` | each authored pathway (averaged scores) matches a different factor, in the authored order after alignment, with score r at or above the agreed threshold. No loading check, because the authored dataset has no loadings for these neurons. |
 | new: `attributes-follow-trained-pathways` | each attribute with a pathway correlates with its trained pathway in the same direction, and `resource_stressed` at no less than 0.55 in magnitude, so students can still find the bias |
 | new: `network-is-the-model` | running `forward` on the emitted network over every conversation gives every `classification`, and its first layer gives the activations |
+| new: `app-reads-the-files` | the same comparison on the files as written, read back from disk: every conversation's `classification`, probability and activations, and the app's alien dataset loader accepts the index. It runs before any upload. |
 | network fitting checks | don't apply; there's no fitted network |
 
 **Recovery threshold.** The ticket asks for an agreed threshold. The constructed data uses 0.94.
@@ -308,17 +318,20 @@ pathway.
   the expected shape and that `shap-additivity` and `network-is-the-model` pass. It doesn't check
   recovery, which a tiny run can't meet. This also gets the trained generator type-checked, since
   the build no longer runs it.
-- **The committed data works with the app.** A Jest test reads the committed `index.json`, runs a
-  few conversations through `forward` with the stored network, and checks that the result matches
-  their `classification`. This catches app changes to the network format or input handling that
-  would leave the committed data wrong.
+- **The published data works with the app.** No Jest test can read the files in S3, so the
+  generator's `app-reads-the-files` check runs the app's own code on them before they are uploaded.
+  Jest tests check that it fails on each kind of mismatch. An app change made later, to the network
+  format or input handling, that the published data doesn't follow shows up only when the dataset
+  is regenerated, or in the lab.
+- **The upload is tested without S3.** Jest tests run it with a fake command runner: it copies the
+  folder as JSON, refuses a version that exists, stops when it can't check, and rejects malformed
+  versions.
 - `forward` gets unit tests for `input: "shares"`.
 - The constructed generator's existing tests must pass unchanged. The pathway score option is
   tested for both settings.
 
-Neither test regenerates the full dataset, and neither compares it against the committed files.
-Floating-point results can differ across Node versions, so such a comparison would fail for no real
-reason.
+No test regenerates the full dataset or compares it against the published files. Floating-point
+results can differ across Node versions, so such a comparison would fail for no real reason.
 
 ### Docs
 
@@ -330,7 +343,7 @@ reason.
   - why all 14 neurons go into the factor analysis, unweighted;
   - the measured explained variance and why it's low;
   - importance disagreeing more;
-  - how to regenerate and commit.
+  - how to regenerate and publish a new version.
 - **docs/alien-dataset-realism.md:** say that a trained version exists beside the constructed one,
   and what it does and doesn't show.
 - **docs/alien-activations.md:** a short note that the trained dataset's activations are real
@@ -365,9 +378,10 @@ Decided by you:
 - No four-pathway trained dataset.
 - A separate generator beside the constructed one. A separate story for drawing networks in the
   lab.
-- The trained generator isn't run in the build. Its output is committed to the repo, and there's no
-  CI regeneration.
-- Both tests above.
+- The trained generator isn't run in the build. Its output is published to S3 under a version that
+  is never replaced, not committed, and there's no CI regeneration. Decided after the first build,
+  which committed it: the data was too large for the repo.
+- The tests and the `app-reads-the-files` check above.
 - Dropout.
 - Recovery threshold 0.94, up to 20 seeds, and the builder comes back if none passes.
 - Varimax was to be used if it helped. It didn't, so factors aren't rotated.
@@ -379,16 +393,18 @@ My calls (correct any):
 - The same conversations as the constructed dataset.
 - Permutation SHAP for word contributions.
 - `input: "shares"` on `Network`, and the classifier written as two logits of `±` half the log-odds.
-- Output at `data/alien-data-3-trained/`, and the lab label "Alien Conversations (trained model)".
+- Output at `data/alien-data-3-trained/` before upload, and the lab label "Alien Conversations
+  (trained model)".
 - The `resource_stressed` floor of 0.55 in the new attribute check.
 
 ## Left to the builder
 
 - The pipeline's module layout, and how much of the constructed pipeline's types it shares.
 - The number of SHAP orderings, chosen so word scores are stable to about 0.01 between two seeds.
+  No practical count kept every score within 0.01, so the build uses 1024: the median difference
+  between two seeds is 0.006 against a median score of 0.109, and signs rarely change.
 - The importance-agreement floor, set from the build with some margin.
 - The encoder seed, from a few tried.
-- How the committed folder is served in development and copied into the build.
 - Whether anything needs speeding up. Training took about 8 seconds a seed in the spike; the SHAP
   step is new. It only runs by hand, so a run of a few minutes is fine.
 
