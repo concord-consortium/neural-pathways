@@ -73,7 +73,6 @@ export function wordContributions(
 
   const zero = () => new Array<number>(pathwayCount).fill(0);
 
-  // Copies of one word share the mean of their sampled scores, as exact Shapley values would.
   const scores = sums.map(sum => sum.map(total => total / config.orderings));
   const copies = new Map<number, number[]>();
   for (const token of members) {

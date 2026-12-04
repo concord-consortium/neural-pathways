@@ -18,7 +18,7 @@ interface WrittenReview {
  * network's forward pass must give every recorded classification, probability and activation, and the
  * app's alien dataset loader must accept the index. The trained dataset is published to S3 and the app
  * never regenerates it, so this is the last point where a mismatch between the files and the app can
- * be caught before students see it.
+ * be caught before the files are published.
  */
 export function checkAppReadsDataset(dir: string): CheckResult {
   const name = "app-reads-the-files";

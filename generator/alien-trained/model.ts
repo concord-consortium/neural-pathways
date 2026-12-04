@@ -6,12 +6,14 @@ import { Encoder, encode } from "./encoder";
 export interface TrainedModel {
   /** Sorted, as the pipeline sorts it. */
   vocabulary: string[];
-  /** Over word shares, population sd. */
+  /** The mean of each word share across the conversations. */
   inputMean: number[];
+  /** The population sd of each word share across the conversations. */
   inputSd: number[];
   encoder: Encoder;
-  /** Over the raw neurons, population sd. */
+  /** The mean of each raw neuron across the conversations. */
   neuronMean: number[];
+  /** The population sd of each raw neuron across the conversations. */
   neuronSd: number[];
   /** Factor analysis on standardized neurons, rows put in authored order and signed. */
   pathwayFit: FactorAnalysisFit;
@@ -53,7 +55,8 @@ export interface AlignedPathways {
  * Assigns each authored pathway a different factor, greedily by largest |r|. It flips each assigned
  * factor's loadings so its scores correlate positively with the pathway. The fit's rows come back
  * with the assigned factors first, in authored order, then any unassigned factors in their original
- * order. explainedVariancePerFactor follows the rows; the other fields are per variable and stay.
+ * order. explainedVariancePerFactor follows the rows; the other fields (the per-neuron noiseVariance
+ * and mean, and the totals) stay as they are.
  */
 export function alignFactors(
   fit: FactorAnalysisFit, standardizedNeurons: number[][], authored: number[][],

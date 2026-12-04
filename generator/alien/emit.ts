@@ -173,9 +173,11 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
 
   // Signed log-odds per standard deviation of each pathway, as the real fits
   // report it, fit to the model's own probabilities with the standard penalty.
-  // The classification is an exact rule on the scores, so a fit to it is
-  // separable: the penalty alone would set the weights' size, and they would
-  // come out about 2.5 times the model's.
+  // In the constructed datasets the classification is an exact rule on the
+  // scores, so a fit to it would be separable: the penalty alone would set the
+  // weights' size, and they would come out about 2.5 times the model's. Fitting
+  // the probabilities avoids that, and works the same when another model
+  // supplies the scores.
   const importance = logisticRegression(
     pathwayScores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
   );
