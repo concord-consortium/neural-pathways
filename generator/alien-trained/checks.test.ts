@@ -149,6 +149,18 @@ describe("runTrainedChecks", () => {
     const broken = { ...run, dataset: { ...run.dataset, index: { ...index, metadata } } };
     expect(result(broken, "network-is-the-model")?.passed).toBe(false);
   });
+
+  it("fails network-is-the-model when the output layer is swapped, though the first layer still matches", () => {
+    const { index } = run.dataset;
+    const network = JSON.parse(JSON.stringify(index.metadata.network));
+    network.layers[1].weights.reverse();
+    network.layers[1].biases.reverse();
+    const metadata = { ...index.metadata, network };
+    const broken = { ...run, dataset: { ...run.dataset, index: { ...index, metadata } } };
+    const found = result(broken, "network-is-the-model");
+    expect(found?.passed).toBe(false);
+    expect(found?.detail).toContain(`${tiny.conversationCount} of ${tiny.conversationCount} classifications differ`);
+  });
 });
 
 describe("formatTrainedSummary", () => {
