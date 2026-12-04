@@ -88,6 +88,12 @@ describe("weightsFit", () => {
     expect(weightsFit([{ name: "i", size: 3 }, { name: "h", size: 2 }, { name: "o", size: 1 }], net)).toBe(true);
   });
 
+  it("doesn't fit a network whose weight rows don't match the layer before", () => {
+    // A word trimmed from the vocabulary and the description, but not from the weights.
+    const trimmed = { ...net, vocabulary: ["a", "b"] };
+    expect(weightsFit([{ name: "i", size: 2 }, { name: "h", size: 2 }, { name: "o", size: 1 }], trimmed)).toBe(false);
+  });
+
   it("doesn't fit a description with a different size or layer count", () => {
     expect(weightsFit([{ name: "i", size: 3 }, { name: "h", size: 3 }, { name: "o", size: 1 }], net)).toBe(false);
     expect(weightsFit([{ name: "i", size: 3 }, { name: "h", size: 2 }], net)).toBe(false);

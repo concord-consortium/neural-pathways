@@ -87,6 +87,14 @@ describe("NetworkView", () => {
     expect(screen.getAllByTestId("network-band")).toHaveLength(2);
   });
 
+  it("draws bands, not a crash, when the weight rows don't match the layer before", () => {
+    const trimmed = { ...net, vocabulary: ["a", "b"] };
+    const layers = [{ ...small[0], size: 2 }, small[1], small[2]];
+    render(<NetworkView layers={layers} network={trimmed} />);
+    expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
+    expect(screen.getAllByTestId("network-band")).toHaveLength(2);
+  });
+
   it("joins a gridded layer with a band even when there are weights", () => {
     const wide: Network = {
       vocabulary: Array.from({ length: 40 }, (_, i) => `w${i}`),

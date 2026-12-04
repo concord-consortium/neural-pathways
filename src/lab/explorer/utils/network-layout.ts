@@ -116,12 +116,16 @@ export function activationRange(layer: ModelLayer): string | null {
 }
 
 /**
- * Whether the network is the description's shape: its vocabulary, then each weight layer's row count.
- * Only then can its weights be drawn between the described columns.
+ * Whether the network is the description's shape: its vocabulary, then each weight layer's row count,
+ * with every row as long as the layer before it. Only then can its weights be drawn between the
+ * described columns; a stale or hand-edited index otherwise gets plain bands rather than misplaced
+ * or missing edge ends.
  */
 export function weightsFit(layers: readonly ModelLayer[], network: Network): boolean {
   const sizes = [network.vocabulary.length, ...network.layers.map(layer => layer.weights.length)];
-  return layers.length === sizes.length && layers.every((layer, i) => layer.size === sizes[i]);
+  return layers.length === sizes.length
+    && layers.every((layer, i) => layer.size === sizes[i])
+    && network.layers.every((layer, k) => layer.weights.every(row => row.length === sizes[k]));
 }
 
 /**
