@@ -1,10 +1,20 @@
 import { createRng, Rng } from "../alien/rng";
 import { EncoderConfig } from "./config-types";
 
-export interface Encoder {
-  /** [neuron][input], applied to standardized word shares. */
+/** One fully connected layer. */
+export interface DenseLayer {
+  /** [out][in]: row j holds the weights into unit j. */
   weights: number[][];
   biases: number[];
+}
+
+/** The trained encoder: [neuron][input] weights, applied to standardized word shares. */
+export type Encoder = DenseLayer;
+
+/** The encoder, and the linear decoder that maps its neurons back to the inputs while it trains. */
+export interface Autoencoder {
+  encoder: Encoder;
+  decoder: DenseLayer;
 }
 
 const ADAM_BETA_1 = 0.9;
@@ -52,25 +62,78 @@ class AdamState {
 }
 
 /**
+ * Half the squared reconstruction error averaged over the rows, plus `l2` / 2 times the sum of every
+ * squared weight (not the biases), and its gradient for each parameter. masks[r][j] multiplies neuron
+ * j's output for row r: 0 for a dropped neuron, 1 / (1 - dropout) for a kept one.
+ */
+export function reconstructionLoss(
+  network: Autoencoder, inputs: number[][], masks: number[][], l2: number,
+): { loss: number; gradient: Autoencoder } {
+  const { encoder, decoder } = network;
+  const neuronCount = encoder.weights.length;
+  const inputCount = inputs[0].length;
+  const rowCount = inputs.length;
+  const gradient: Autoencoder = {
+    encoder: { weights: zeroMatrix(neuronCount, inputCount), biases: zeros(neuronCount) },
+    decoder: { weights: zeroMatrix(inputCount, neuronCount), biases: zeros(inputCount) },
+  };
+  let loss = 0;
+
+  inputs.forEach((x, row) => {
+    const neurons = encode(encoder, x);
+    const mask = masks[row];
+    const active = neurons.map((value, j) => value * mask[j]);
+
+    // Gradient of the loss with respect to each decoder output, and so back to each neuron.
+    const neuronGradient = zeros(neuronCount);
+    for (let k = 0; k < inputCount; k++) {
+      const weights = decoder.weights[k];
+      let output = decoder.biases[k];
+      for (let j = 0; j < neuronCount; j++) output += weights[j] * active[j];
+      loss += (output - x[k]) ** 2 / (2 * rowCount);
+      const outputGradient = (output - x[k]) / rowCount;
+      gradient.decoder.biases[k] += outputGradient;
+      for (let j = 0; j < neuronCount; j++) {
+        gradient.decoder.weights[k][j] += outputGradient * active[j];
+        neuronGradient[j] += outputGradient * weights[j];
+      }
+    }
+
+    for (let j = 0; j < neuronCount; j++) {
+      // A dropped neuron has mask 0, so its gradient is 0 whatever its tanh derivative is.
+      const preActivationGradient = neuronGradient[j] * mask[j] * (1 - neurons[j] * neurons[j]);
+      gradient.encoder.biases[j] += preActivationGradient;
+      for (let i = 0; i < inputCount; i++) gradient.encoder.weights[j][i] += preActivationGradient * x[i];
+    }
+  });
+
+  for (const [layer, layerGradient] of [[encoder, gradient.encoder], [decoder, gradient.decoder]] as const) {
+    layer.weights.forEach((row, j) => row.forEach((weight, i) => {
+      loss += (l2 / 2) * weight * weight;
+      layerGradient.weights[j][i] += l2 * weight;
+    }));
+  }
+  return { loss, gradient };
+}
+
+/**
  * Trains an autoencoder, inputs -> tanh neurons -> linear decoder back to the inputs, and keeps the
- * encoder. Full-batch Adam on half the squared reconstruction error averaged over the rows, with L2
- * on the weights and inverted dropout on the neurons. Everything random comes from one generator
- * seeded by config.seed, in this order: encoder weights, decoder weights, then each epoch's dropout
- * masks, so the same seed always gives the same encoder.
+ * encoder. Full-batch Adam on `reconstructionLoss`, with inverted dropout on the neurons. Everything
+ * random comes from one generator seeded by config.seed, in this order: encoder weights, decoder
+ * weights, then each epoch's dropout masks, row by row, so the same seed always gives the same encoder.
  */
 export function trainEncoder(inputs: number[][], config: EncoderConfig): Encoder {
   const { neuronCount, epochs, learningRate, l2, dropout } = config;
   const inputCount = inputs[0].length;
-  const rowCount = inputs.length;
   const rng = createRng(config.seed);
 
   const encoder: Encoder = {
     weights: randomWeights(rng, neuronCount, inputCount),
-    biases: zeros(neuronCount)
+    biases: zeros(neuronCount),
   };
-  const decoder: Encoder = {
+  const decoder: DenseLayer = {
     weights: randomWeights(rng, inputCount, neuronCount),
-    biases: zeros(inputCount)
+    biases: zeros(inputCount),
   };
 
   // One Adam state per parameter array, in the order they are updated.
@@ -82,49 +145,13 @@ export function trainEncoder(inputs: number[][], config: EncoderConfig): Encoder
   const keptScale = 1 / (1 - dropout);
 
   for (let epoch = 1; epoch <= epochs; epoch++) {
-    const encoderWeightGradient = zeroMatrix(neuronCount, inputCount);
-    const encoderBiasGradient = zeros(neuronCount);
-    const decoderWeightGradient = zeroMatrix(inputCount, neuronCount);
-    const decoderBiasGradient = zeros(inputCount);
+    const masks = inputs.map(() => encoder.biases.map(() => (rng.next() < dropout ? 0 : keptScale)));
+    const { gradient } = reconstructionLoss({ encoder, decoder }, inputs, masks, l2);
 
-    for (const x of inputs) {
-      const neurons = encode(encoder, x);
-      const mask = neurons.map(() => (rng.next() < dropout ? 0 : keptScale));
-      const active = neurons.map((value, j) => value * mask[j]);
-
-      // Gradient of the loss with respect to each decoder output, and so back to each neuron.
-      const neuronGradient = zeros(neuronCount);
-      for (let k = 0; k < inputCount; k++) {
-        const weights = decoder.weights[k];
-        let output = decoder.biases[k];
-        for (let j = 0; j < neuronCount; j++) output += weights[j] * active[j];
-        const outputGradient = (output - x[k]) / rowCount;
-        decoderBiasGradient[k] += outputGradient;
-        for (let j = 0; j < neuronCount; j++) {
-          decoderWeightGradient[k][j] += outputGradient * active[j];
-          neuronGradient[j] += outputGradient * weights[j];
-        }
-      }
-
-      for (let j = 0; j < neuronCount; j++) {
-        // A dropped neuron has mask 0, so its gradient is 0 whatever its tanh derivative is.
-        const preActivationGradient = neuronGradient[j] * mask[j] * (1 - neurons[j] * neurons[j]);
-        encoderBiasGradient[j] += preActivationGradient;
-        for (let i = 0; i < inputCount; i++) encoderWeightGradient[j][i] += preActivationGradient * x[i];
-      }
-    }
-
-    for (let j = 0; j < neuronCount; j++) {
-      for (let i = 0; i < inputCount; i++) encoderWeightGradient[j][i] += l2 * encoder.weights[j][i];
-    }
-    for (let k = 0; k < inputCount; k++) {
-      for (let j = 0; j < neuronCount; j++) decoderWeightGradient[k][j] += l2 * decoder.weights[k][j];
-    }
-
-    encoder.weights.forEach((row, j) => encoderWeightStates[j].step(row, encoderWeightGradient[j], epoch));
-    encoderBiasState.step(encoder.biases, encoderBiasGradient, epoch);
-    decoder.weights.forEach((row, k) => decoderWeightStates[k].step(row, decoderWeightGradient[k], epoch));
-    decoderBiasState.step(decoder.biases, decoderBiasGradient, epoch);
+    encoder.weights.forEach((row, j) => encoderWeightStates[j].step(row, gradient.encoder.weights[j], epoch));
+    encoderBiasState.step(encoder.biases, gradient.encoder.biases, epoch);
+    decoder.weights.forEach((row, k) => decoderWeightStates[k].step(row, gradient.decoder.weights[k], epoch));
+    decoderBiasState.step(decoder.biases, gradient.decoder.biases, epoch);
   }
 
   return encoder;
