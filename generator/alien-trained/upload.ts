@@ -27,15 +27,37 @@ export function versionUrl(version: string): string {
 }
 
 /**
- * Uploads the dataset in `dir` to S3 as `version` with the AWS CLI and its current login, and returns
- * the URL to read it from. A version is never overwritten: deployed releases and branch builds keep
- * reading the version they were built with, so a regenerated dataset goes to a new version.
+ * The version `--upload vN` names, or undefined when the run is only written locally. It rejects any
+ * other argument, such as `--upload=v2`, so a mistyped flag can't silently skip the upload.
  */
-export function uploadDataset(dir: string, version: string, run: CommandRunner = runCommand): string {
+export function uploadVersionFromArgs(args: string[]): string | undefined {
+  if (args.length === 0) return undefined;
+  if (args.length !== 2 || args[0] !== "--upload") {
+    throw new Error(
+      `unexpected arguments "${args.join(" ")}"; the only option is --upload <version>, such as --upload v2`,
+    );
+  }
+  checkVersionName(args[1]);
+  return args[1];
+}
+
+function checkVersionName(version: string): void {
   if (!/^v[1-9]\d*$/.test(version)) {
     throw new Error(`upload version "${version}" must look like v1, v2, ...`);
   }
-  const target = `s3://${BUCKET}/${PREFIX}/${version}/`;
+}
+
+function targetFor(version: string): string {
+  return `s3://${BUCKET}/${PREFIX}/${version}/`;
+}
+
+/**
+ * Throws unless `version` is well formed and not yet on S3. The generator calls it before its run as
+ * well as before uploading, so a bad version fails in seconds rather than after the run.
+ */
+export function checkVersionIsNew(version: string, run: CommandRunner = runCommand): void {
+  checkVersionName(version);
+  const target = targetFor(version);
 
   // `aws s3 ls` exits 1 with no output when nothing matches, and reports real failures on stderr.
   const listing = run("aws", ["s3", "ls", target]);
@@ -45,7 +67,16 @@ export function uploadDataset(dir: string, version: string, run: CommandRunner =
   if (listing.status !== 0 && (listing.status !== 1 || listing.stderr.trim() !== "")) {
     throw new Error(`could not check ${target}: ${listing.stderr.trim() || `aws exited ${listing.status}`}`);
   }
+}
 
+/**
+ * Uploads the dataset in `dir` to S3 as `version` with the AWS CLI and its current login, and returns
+ * the URL to read it from. A version is never overwritten: deployed releases and branch builds keep
+ * reading the version they were built with, so a regenerated dataset goes to a new version.
+ */
+export function uploadDataset(dir: string, version: string, run: CommandRunner = runCommand): string {
+  checkVersionIsNew(version, run);
+  const target = targetFor(version);
   const copy = run("aws", [
     "s3", "cp", dir, target, "--recursive",
     "--content-type", "application/json", "--cache-control", CACHE_CONTROL,

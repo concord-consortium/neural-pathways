@@ -1,4 +1,4 @@
-import { CommandResult, uploadDataset, versionUrl } from "./upload";
+import { CommandResult, checkVersionIsNew, uploadDataset, uploadVersionFromArgs, versionUrl } from "./upload";
 
 const TARGET = "s3://models-resources/neural-pathways/data/alien-3-trained/v2/";
 
@@ -53,6 +53,33 @@ describe("uploadDataset", () => {
     const { calls, run } = fakeRunner(NOTHING_THERE);
     expect(() => uploadDataset("/out", version, run)).toThrow("must look like v1, v2");
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("checkVersionIsNew", () => {
+  it("lists the version without copying, and refuses one that exists", () => {
+    const empty = fakeRunner(NOTHING_THERE);
+    checkVersionIsNew("v2", empty.run);
+    expect(empty.calls).toEqual([["aws", "s3", "ls", TARGET]]);
+    const taken = fakeRunner({ status: 0, stdout: "                           PRE shap/\n", stderr: "" });
+    expect(() => checkVersionIsNew("v2", taken.run)).toThrow(`${TARGET} already exists`);
+  });
+});
+
+describe("uploadVersionFromArgs", () => {
+  it("is undefined without arguments, and the version after --upload", () => {
+    expect(uploadVersionFromArgs([])).toBeUndefined();
+    expect(uploadVersionFromArgs(["--upload", "v2"])).toBe("v2");
+  });
+
+  it.each([["--upload"], ["--upload=v2"], ["--uplaod", "v2"], ["--upload", "v2", "--force"], ["v2"]])(
+    "rejects %p", (...args) => {
+      expect(() => uploadVersionFromArgs(args)).toThrow("the only option is --upload <version>");
+    },
+  );
+
+  it("rejects a malformed version", () => {
+    expect(() => uploadVersionFromArgs(["--upload", "2"])).toThrow("must look like v1, v2");
   });
 });
 

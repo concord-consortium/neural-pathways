@@ -6,19 +6,12 @@ import { trainedConfig } from "./config";
 import { runTrainedChecks } from "./checks";
 import { generateTrained } from "./pipeline";
 import { formatTrainedSummary } from "./summary";
-import { uploadDataset } from "./upload";
-
-/** `--upload v2` publishes the run as version v2; without it the run is only written locally. */
-function uploadVersion(args: string[]): string | undefined {
-  const at = args.indexOf("--upload");
-  if (at === -1) return undefined;
-  const version = args[at + 1];
-  if (!version || version.startsWith("--")) throw new Error("--upload needs a version, such as --upload v2");
-  return version;
-}
+import { checkVersionIsNew, uploadDataset, uploadVersionFromArgs } from "./upload";
 
 function main(): void {
-  const version = uploadVersion(process.argv.slice(2));
+  const version = uploadVersionFromArgs(process.argv.slice(2));
+  // Checked before the run too, so a version that exists fails in seconds rather than minutes.
+  if (version) checkVersionIsNew(version);
   const config = trainedConfig;
   const run = generateTrained(config);
   const outputDir = path.resolve(__dirname, "..", "..", config.outputDir);
