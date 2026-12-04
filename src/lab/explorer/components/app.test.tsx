@@ -458,6 +458,49 @@ describe("App dataset switching", () => {
     });
   });
 
+  it("offers a Network view in the toggle and switches to it", async () => {
+    render(<App />);
+    await resolveNext("yelp", makeIndex("yelp-fit", yelpItem));
+
+    fireEvent.click(screen.getByRole("button", { name: "Network" }));
+
+    expect(screen.getByTestId("network-view")).toBeDefined();
+    expect(window.location.hash).toContain("view=network");
+  });
+
+  it("shows the empty state in the Network view for a dataset with no description", async () => {
+    window.location.hash = "#view=network";
+    render(<App />);
+    await resolveNext("yelp", makeIndex("yelp-fit", yelpItem));
+
+    expect(screen.getByText("This dataset doesn't describe its network.")).toBeInTheDocument();
+  });
+
+  it("draws the dataset named in the hash in the Network view", async () => {
+    window.location.hash = "#dataset=alien&view=network";
+    render(<App />);
+    const index = makeIndex("alien-fa-4", alienItem, alienAttributes);
+    index.metadata.layers = [{ name: "Constructed neurons", size: 14, activation_offset: 0 }];
+    await resolveNext("alien", index);
+
+    expect(screen.getByText("Constructed neurons")).toBeInTheDocument();
+    expect(window.location.hash).toContain("view=network");
+  });
+
+  it("follows a dataset switch in the Network view", async () => {
+    window.location.hash = "#view=network";
+    render(<App />);
+    await resolveNext("yelp", makeIndex("yelp-fit", yelpItem));
+
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "alien" } });
+    const index = makeIndex("alien-fa-4", alienItem, alienAttributes);
+    index.metadata.layers = [{ name: "Constructed neurons", size: 14, activation_offset: 0 }];
+    await resolveNext("alien", index);
+
+    expect(screen.getByText("Constructed neurons")).toBeInTheDocument();
+    expect(window.location.hash).toContain("dataset=alien");
+  });
+
   it("degrades an unknown view name to explore rather than showing nothing", async () => {
     window.location.hash = "#view=not_a_real_view";
     render(<App />);

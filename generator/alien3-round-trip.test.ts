@@ -49,6 +49,10 @@ describe("alien3 generator output read by core's loader", () => {
     expect(index.metadata.network?.layers.map(layer => layer.biases.length)).toEqual([10, 8, 6, 2]);
   });
 
+  it("carries the layer description in the index", () => {
+    expect(index.metadata.layers?.map(layer => layer.size)).toEqual([30, 10, 8, 6, 2]);
+  });
+
   it("reads every generated conversation from the index", () => {
     expect(index.items).toHaveLength(threePathwayConfig.conversationCount);
   });

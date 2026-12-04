@@ -66,10 +66,15 @@ describe("generate with a network", () => {
     const without = generate({ ...threePathwayConfig, network: undefined }).dataset;
     const { network, ...metadata } = run.dataset.index.metadata;
     expect(network).toBeDefined();
-    /** The dataset as JSON, with its buckets' maps as entries. */
-    const emitted = (dataset: typeof without) => JSON.stringify({
-      ...dataset, shapBuckets: [...dataset.shapBuckets], activationBuckets: [...dataset.activationBuckets],
-    });
+    /** The dataset as JSON, with its buckets' maps as entries, less the layer description, which follows the
+     *  network. */
+    const emitted = (dataset: typeof without) => {
+      const { layers: _layers, ...rest } = dataset.index.metadata;
+      return JSON.stringify({
+        ...dataset, index: { ...dataset.index, metadata: rest },
+        shapBuckets: [...dataset.shapBuckets], activationBuckets: [...dataset.activationBuckets],
+      });
+    };
     expect(emitted({ ...run.dataset, index: { ...run.dataset.index, metadata } })).toBe(emitted(without));
   });
 

@@ -17,6 +17,7 @@ import { WordEffectsPanel } from "./word-effects-panel";
 import { SettingsMenu } from "./settings-menu";
 import { CorrelationsView } from "./correlations-view";
 import { FieldsView } from "./fields-view";
+import { NetworkView } from "./network-view";
 import { DatasetSelector } from "../../shared/components/dataset-selector";
 import { CodingsMenu } from "./codings-menu";
 
@@ -69,12 +70,12 @@ function parseCommissioned(value: string | undefined): ReadonlySet<string> {
   return new Set(value.split(",").filter(Boolean));
 }
 
-const VIEW_MODES: ViewMode[] = ["explore", "correlations", "fields"];
+const VIEW_MODES: ViewMode[] = ["explore", "correlations", "fields", "network"];
 
 /**
- * Anything unrecognised degrades to explore, the same way an unknown coded key
+ * Anything unrecognized degrades to explore, the same way an unknown coded key
  * is dropped: a hand-edited or stale hash should show something rather than
- * nothing. Centralised so a fourth view cannot be half-added — both the
+ * nothing. Centralized so a new view cannot be half-added — both the
  * index-fetch effect and the hashchange handler read the view through here.
  */
 function parseViewMode(value: string | undefined): ViewMode {
@@ -336,7 +337,7 @@ export const App = () => {
   const selectedFit = indexData?.metadata.fa_fits[selectedFitName] ?? null;
 
   const filteredSeries = useMemo(() => {
-    if (viewMode === "explore" || !selectedFit || !dataset) return [];
+    if ((viewMode !== "correlations" && viewMode !== "fields") || !selectedFit || !dataset) return [];
     return buildSeries(filteredItems, dataset, selectedFitName, selectedFit.n_pathways);
   }, [viewMode, filteredItems, dataset, selectedFitName, selectedFit]);
 
@@ -493,6 +494,12 @@ export const App = () => {
           >
             Fields
           </button>
+          <button
+            className={`explorer-view-button${viewMode === "network" ? " active" : ""}`}
+            onClick={() => setViewMode("network")}
+          >
+            Network
+          </button>
         </div>
         {codings.length > 0 && (
           <CodingsMenu
@@ -546,6 +553,8 @@ export const App = () => {
             totalCount={indexData.items.length}
             itemNoun={dataset.config.itemNoun}
           />
+        ) : viewMode === "network" ? (
+          <NetworkView layers={indexData.metadata.layers} network={indexData.metadata.network} />
         ) : selectedItem ? (
           <div className="explorer-main">
             <div className="explorer-left-column">

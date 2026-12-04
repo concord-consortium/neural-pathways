@@ -4,6 +4,7 @@ import { forward } from "../../src/core/network/forward";
 import { Network } from "../../src/core/network/network";
 import { solvedFor } from "./attributes";
 import { factorScores, fitFactorAnalysis } from "./factor-analysis";
+import { layerProblems } from "./layers";
 import { GeneratorRun } from "./pipeline";
 
 export interface CheckResult {
@@ -398,6 +399,28 @@ function emittedNetwork(run: GeneratorRun): Network | undefined {
   return network && (JSON.parse(JSON.stringify(network)) as Network);
 }
 
+/**
+ * The layer description the views draw must be the data's shape: the network's sizes, when there is
+ * one, and the recorded activations, covered once each. The width comes from the activations
+ * themselves rather than the config.
+ */
+export function layersDescribeTheData(run: GeneratorRun): CheckResult {
+  const name = "layers-describe-the-data";
+  const { layers } = run.dataset.index.metadata;
+  if (!layers) return { name, passed: false, detail: "0 layer descriptions in index.json" };
+  const width = run.activations.raw[0].length;
+  const network = emittedNetwork(run);
+  const problems = layerProblems(layers, width, network);
+  return {
+    name,
+    passed: problems.length === 0,
+    detail: problems.length === 0
+      ? `${layers.length} ${layers.length === 1 ? "layer tiles" : "layers tile"} ${width} recorded neurons`
+        + (network ? " and match the network" : "")
+      : problems.join("; "),
+  };
+}
+
 const NO_NETWORK = "0 networks in index.json, though the config asks for one";
 
 function networkReproducesClassification(run: GeneratorRun, network: Network | undefined, margin: number): CheckResult {
@@ -465,6 +488,7 @@ export function runChecks(run: GeneratorRun): CheckResult[] {
     decoysAreDecoys(run),
     pathwaysAreOrthogonal(run),
     faRecoversPathways(run),
+    layersDescribeTheData(run),
   ];
   if (run.config.network) {
     const network = emittedNetwork(run);

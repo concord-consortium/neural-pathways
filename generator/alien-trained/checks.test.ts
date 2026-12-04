@@ -43,6 +43,7 @@ describe("runTrainedChecks", () => {
     const results = runTrainedChecks(run);
     for (const name of [
       "shap-additivity", "network-is-the-model", "model-learned-from-target", "hunger-is-unrecorded",
+      "layers-describe-the-data",
     ]) {
       expect(results.find(r => r.name === name)).toMatchObject({ passed: true });
     }
@@ -54,7 +55,7 @@ describe("runTrainedChecks", () => {
       "target-follows-bias", "bias-is-detectable", "errors-include-unfair-waits", "hunger-is-unrecorded",
       "bias-pathway-agrees", "decoys-are-decoys", "pathways-are-orthogonal",
       "model-learned-from-target", "importance-explains-model", "fa-recovers-pathways",
-      "attributes-follow-trained-pathways", "network-is-the-model",
+      "attributes-follow-trained-pathways", "network-is-the-model", "layers-describe-the-data",
     ]);
   });
 
