@@ -106,9 +106,10 @@ its model on 43 of the 800 conversations. The design spec for the rebuild,
 ## A trained version
 
 A second three-pathway dataset, "Alien Conversations (trained model)" in the lab, comes from a model
-that was actually trained. It has the same conversations, and its world is built almost the same way. Its
-model was trained on the conversations' words against the right answers, without ever reading the
-pathway scores, and its pathways were then found by factor analysis on the model's 14 neurons.
+that was actually trained. It has the same conversations, and its world is built almost the same
+way. Its model was trained on the conversations' words against the right answers, without ever
+reading the pathway scores, and its pathways were then found by factor analysis on the model's 14
+neurons.
 [alien-trained-model.md](alien-trained-model.md) explains how.
 
 What it shows:

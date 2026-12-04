@@ -40,8 +40,9 @@ compiled and served the app at `http://localhost:8080`.
 
 - Open `http://localhost:8080/lab.html`. The heading reads **Neural Pathways
   Lab**, with six links: **Heatmap**, **Explorer**, **Alien Explorer (4
-  pathways)**, **Alien Explorer (3 pathways)**, **Alien Explorer (trained model)**, and **Student app**. (The root
-  `http://localhost:8080/` is the student app, not this page.) The **Alien Explorer (4
+  pathways)**, **Alien Explorer (3 pathways)**, **Alien Explorer (trained
+  model)**, and **Student app**. (The root `http://localhost:8080/` is the
+  student app, not this page.) The **Alien Explorer (4
   pathways)** link points at `explorer.html#dataset=alien`; **Alien Explorer (3
   pathways)** points at `explorer.html#dataset=alien3`, and **Alien Explorer (trained
   model)** at `explorer.html#dataset=alien3-trained`.
