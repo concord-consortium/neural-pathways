@@ -81,7 +81,7 @@ validateAttributeKeys(attributes);
 export const yelpDataset: DatasetConfig = {
   id: "yelp",
   label: "Yelp Reviews",
-  baseUrl: "https://models-resources.s3.amazonaws.com/neural-pathways/data/v1/",
+  baseUrl: "https://models-resources.s3.amazonaws.com/neural-pathways/data/v2/",
   itemNoun: { singular: "review", plural: "reviews" },
   classificationLabels: CLASSIFICATION_LABELS,
   searchPlaceholder: "stars:5 AND pathway_0:>0.8",
