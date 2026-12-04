@@ -67,15 +67,15 @@ dataset until someone decides otherwise.
 
 ## What students and project leaders would see differently
 
-The trained dataset differs from the constructed one in these ways (from the spike; exact
-numbers come from the build):
+The trained dataset differs from the constructed one in these ways. The numbers are the build's,
+with the spike's in parentheses where they differ:
 
-| | Constructed | Trained (spike) |
+| | Constructed | Trained |
 |---|---|---|
-| Model accuracy | about 0.82 | 0.83 |
-| Errors, stressed vs other groups | 0.33 vs 0.11 | 0.32 vs 0.11 |
-| Variance the three pathways explain | 0.90 (set by hand) | about 0.26 |
-| Conversations where importance and the model disagree | at most 5 | 55–90 of 800, depending on the seed |
+| Model accuracy | 0.81 | 0.82 (spike 0.83) |
+| Errors, stressed vs other groups | 0.37 vs 0.11 | 0.32 vs 0.12 (spike 0.32 vs 0.11) |
+| Variance the three pathways explain | 0.90 (set by hand) | 0.26 |
+| Conversations where importance and the model disagree | 1 of 800 | 52 of 800 (spike 55–90, depending on the seed) |
 | Word contributions | each word on one pathway, the same in every message | every word on every pathway, varying by message |
 
 **Low explained variance.** The three pathways explain about a quarter of the neurons' variation,
@@ -90,8 +90,8 @@ measured. The lab explorer shows it.
 
 **Importance disagrees more often.** Importance is a logistic fit of the model's probabilities on
 three pathway scores, and the model reads 14 neurons that carry more than three pathways. So
-importance is a good summary that's wrong for about 1 conversation in 10. That's the honest
-relation between a model and its pathways.
+importance is a good summary that's wrong for about 1 conversation in 15 (52 of 800 in the build).
+That's the honest relation between a model and its pathways.
 
 ## Approaches
 
@@ -105,8 +105,8 @@ relation between a model and its pathways.
 2. **Autoencoder encoder plus a logistic classifier (chosen).** The encoder learns to reproduce
    the conversation's word shares through 14 neurons. That makes the neurons carry the main
    patterns in which words go together, and those are the pathways. A logistic regression on the
-   14 neurons then learns the right answers. Its accuracy and bias match NPW-17's model, and all
-   three pathways come back.
+   14 neurons then learns the right answers. Its accuracy and bias match the constructed (rebuilt)
+   model, and all three pathways come back.
 3. **A classifier on pathway scores or factor scores.** It gives near-perfect agreement with
    importance. Rejected as cheating (see Anti-goals).
 
@@ -140,7 +140,8 @@ The shared conversation code gets an option for how raw scores are turned into p
 defaulting to today's sum, so the constructed generator is unchanged. The trained generator has its
 own config, a copy of the three-pathway config with its own `fitName` and `outputDir` and the
 settings below. It keeps the constructed config's seed, so both datasets have the same
-conversations and ids, which makes them easy to compare side by side (my call). The four-pathway config is not copied.
+conversations and ids, which makes them easy to compare side by side (my call). The four-pathway
+config is not copied.
 
 ### The model
 
@@ -185,12 +186,10 @@ training reproduces.
 In the spike, with dropout, 2 of 20 seeds recovered every pathway at 0.94 or better: seed 2
 (0.97 / 0.97 / 0.98) and seed 9 (0.96 / 0.97 / 0.95). Most of the others mixed P0 and P1 into two
 factors that each match about 0.7–0.9. The pathways are still in those seeds' neurons, since
-letting any rotation of the three factors match recovers each at 0.96–0.98. The builder tries up to
-20 seeds and keeps one that passes every check. If none does, they stop and bring back the numbers
-rather than lowering the bar. The recovery check also catches a seed that stops working after a
-code change, and the recovery check
-catches a seed that stops working after a code change. Retuning means trying seeds again, and the
-config comment says so.
+letting any rotation of the three factors match recovers each at 0.96–0.98. The build tried seeds 1
+to 20: seeds 2 and 9 pass every check, and seed 2, with the higher lowest recovery (0.967 / 0.969 /
+0.977), is used. The recovery check catches a seed that stops working after a code change. Retuning
+means trying seeds again, and the config comment says so.
 
 ### Pathways
 
@@ -270,13 +269,15 @@ generator agree.
 
 ### Running and serving it
 
-- A new npm script, for example `generate:alien-trained`, runs the trained generator. `build`,
+- A new npm script, `generate:alien-trained`, runs the trained generator. `build`,
   `prestart` and `build:deploy` don't run it.
-- It writes its output to `data/alien-data-3-trained/`, which git ignores. With `--upload <version>`,
-  for example `--upload v1`, it then uploads the folder to S3 at
-  `models-resources/neural-pathways/data/alien-3-trained/<version>/` with the AWS CLI, only when every
-  check passes. The output isn't committed: it is 481 files (4.4 MB), and each regeneration would add
-  another copy to the repo's history.
+- It writes its output to `data/alien-data-3-trained/`, which git ignores. With
+  `--upload <version>`, for example `--upload v1`, it then uploads the folder to S3 at
+  `models-resources/neural-pathways/data/alien-3-trained/<version>/` with the AWS CLI, only when
+  every check passes. It checks that the version is well formed and not yet on S3 before the run as
+  well, so a bad version fails in seconds, and it rejects any other argument. The output isn't
+  committed: it is 481 files (4.4 MB), and each regeneration would add another copy to the repo's
+  history.
 - A version is never replaced: the upload refuses one that already exists, since deployed releases
   and branch builds keep reading the version they were built with. A regenerated dataset goes to the
   next version, and the app's URL moves with the change that needed it. `v1` is the first upload.
@@ -295,11 +296,11 @@ The trained generator runs these checks and fails when one fails.
 |---|---|
 | `shap-additivity` | unchanged, on the permutation SHAP values |
 | `note-evidence`, `word-coverage`, `hunger-is-unrecorded`, `decoys-are-decoys` | unchanged |
-| `achieved-correlations` | unchanged against the authored averaged scores. A second line reports each attribute's correlation with its trained pathway. |
+| `achieved-correlations` | unchanged, against the authored averaged scores. The summary's attributes block shows each attribute's correlation with its authored and its trained pathway, and `attributes-follow-trained-pathways` checks the trained ones. |
 | `target-follows-bias`, `bias-is-detectable`, `errors-include-unfair-waits` | unchanged, on the trained model's predictions |
 | `bias-pathway-agrees` | on the trained bias pathway's scores |
 | `model-learned-from-target` | becomes: refitting the classifier on the emitted neurons gives every classification back |
-| `importance-explains-model` | becomes a floor: at least a set share of classifications agree with the app's prediction from importance (spike: 89–93%, with 55–90 of 800 disagreeing; the builder sets the floor from the build with some margin). The probability-gap limit is dropped. |
+| `importance-explains-model` | becomes a floor: at least a set share of classifications agree with the app's prediction from importance (spike: 89–93%, with 55–90 of 800 disagreeing). The floor is 0.91, against 93.5% (52 disagree) in the build. The probability-gap limit is dropped. |
 | `pathways-are-orthogonal` | on the authored averaged scores, which build the world. Factor-analysis scores are uncorrelated by construction (r about 1e-14 in the build), so on the trained scores the check couldn't fail. |
 | `fa-recovers-pathways` | each authored pathway (averaged scores) matches a different factor, in the authored order after alignment, with score r at or above the agreed threshold. No loading check, because the authored dataset has no loadings for these neurons. |
 | new: `attributes-follow-trained-pathways` | each attribute with a pathway correlates with its trained pathway in the same direction, and `resource_stressed` at no less than 0.55 in magnitude, so students can still find the bias |
@@ -307,17 +308,26 @@ The trained generator runs these checks and fails when one fails.
 | new: `app-reads-the-files` | the same comparison on the files as written, read back from disk: every conversation's `classification`, probability and activations, and the app's alien dataset loader accepts the index. It runs before any upload. |
 | network fitting checks | don't apply; there's no fitted network |
 
-**Recovery threshold.** The ticket asks for an agreed threshold. The constructed data uses 0.94.
-It is 0.94, the same bar as the constructed data. Two of the spike's 20 seeds clear it on every
-pathway.
+**Recovery threshold.** The ticket asks for an agreed threshold: 0.94, the constructed data's bar.
+Two of the 20 seeds tried clear it on every pathway.
 
 ### Tests
 
-- **The generator still runs.** A Jest test runs the trained pipeline on a tiny config (about 60
-  conversations, a few dozen epochs, few SHAP orderings). It checks that it produces a dataset of
-  the expected shape and that `shap-additivity` and `network-is-the-model` pass. It doesn't check
-  recovery, which a tiny run can't meet. This also gets the trained generator type-checked, since
-  the build no longer runs it.
+- **The generator still runs.** Jest tests run the trained pipeline on a tiny config (60
+  conversations, 40 epochs, 2 SHAP orderings). They check that it draws the constructed generator's
+  conversations, is deterministic, and emits the trained scores, a 30 → 14 → 2 network and the raw
+  neurons as activations, and that `shap-additivity`, `network-is-the-model`,
+  `model-learned-from-target` and `hunger-is-unrecorded` pass. They don't check recovery, which a
+  tiny run can't meet.
+- **The parts.** Unit tests cover the encoder (its gradient against finite differences, and that it
+  changes with the seed and the dropout), `alignFactors` and `toNetwork`, the word contributions
+  (additivity, exact Shapley values for three tokens, and per-id orderings), the trained config's
+  validation, and each new check failing on data rigged to break it. The three shared checks that
+  take scores are tested for which set they read.
+- **The shared modules.** `buildDataset` with another model's scores and SHAP items, including the
+  importance fit on the given scores; `outcomesFromModel`; and `validateConfig` under `data/`.
+- **Type checks.** `build` runs `tsc` on the generators, since no test imports the trained
+  generator's entry point and the build doesn't run it.
 - **The published data works with the app.** No Jest test can read the files in S3, so the
   generator's `app-reads-the-files` check runs the app's own code on them before they are uploaded.
   Jest tests check that it fails on each kind of mismatch. A committed fixture,
@@ -329,8 +339,8 @@ pathway.
   in review: the earlier wording accepted that such a change would show up only on regenerating,
   assuming a test would have to read S3.
 - **The upload is tested without S3.** Jest tests run it with a fake command runner: it copies the
-  folder as JSON, refuses a version that exists, stops when it can't check, and rejects malformed
-  versions.
+  folder as JSON, refuses a version that exists, stops when it can't check, reports a failed copy,
+  and rejects malformed versions and unknown arguments.
 - `forward` gets unit tests for `input: "shares"`.
 - The constructed generator's existing tests must pass unchanged. The pathway score option is
   tested for both settings.
@@ -357,13 +367,16 @@ results can differ across Node versions, so such a comparison would fail for no 
   model's log-odds". Reword it to hold for both alien datasets. For the trained one, the sum is a
   summary that disagrees with the model on some conversations.
 - **docs/testing-alien-generator.md:** add how to run the trained generator.
+- **README.md, doc/datasets.md and docs/testing-alien-explorer.md:** list the trained dataset.
+- **docs/glossary.md:** add the trained model and word shares, and limit "the model", "fitted
+  network" and "authored activations" to the constructed datasets.
 
 ## Glossary
 
 | Term | Meaning here | Identifiers |
 |---|---|---|
-| constructed dataset | the existing three-pathway alien dataset, built from authored pathways | `alien-data-3`, fit `alien-fa-3` |
-| trained dataset | this story's dataset | `alien-data-3-trained`, its own `fitName` (for example `alien-fa-3-trained`) |
+| constructed dataset | the existing three-pathway alien dataset, built from authored pathways | `alien3`, folder `alien-data-3`, fit `alien-fa-3` |
+| trained dataset | this story's dataset | `alien3-trained`, folder `alien-data-3-trained`, fit `alien-fa-3-trained` |
 | authored pathway scores | the scores built from the vocabulary's weights; for the trained world, the per-word average | `corpus.scores` |
 | neurons | the encoder's 14 tanh outputs | activations files, `Activations.raw` |
 | trained pathways | the three factors from factor analysis on the neurons, aligned | emitted `pathway_scores` |
@@ -408,8 +421,8 @@ My calls (correct any):
 - The number of SHAP orderings, chosen so word scores are stable to about 0.01 between two seeds.
   No practical count kept every score within 0.01, so the build uses 1024: the median difference
   between two seeds is 0.006 against a median score of 0.109, and signs rarely change.
-- The importance-agreement floor, set from the build with some margin.
-- The encoder seed, from a few tried.
+- The importance-agreement floor, set from the build with some margin: 0.91, against 93.5% measured.
+- The encoder seed, from a few tried: seed 2, from seeds 1 to 20.
 - Whether anything needs speeding up. Training took about 8 seconds a seed in the spike; the SHAP
   step is new. It only runs by hand, so a run of a few minutes is fine.
 
