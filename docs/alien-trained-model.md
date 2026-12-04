@@ -1,17 +1,18 @@
 # The trained alien model
 
-The lab has two three-pathway alien datasets. The constructed one, `alien-data-3`, is built from
+The lab has two three-pathway alien datasets. The constructed one, `alien3`, is built from
 authored pathways: its pathway scores, neuron activations and model are made to fit together, as
-[alien-dataset-realism.md](alien-dataset-realism.md) describes. The trained one,
-`alien-data-3-trained`, comes from a real model trained on the same conversations. Its pathways are
+[alien-dataset-realism.md](alien-dataset-realism.md) describes. The trained one, `alien3-trained`,
+comes from a real model trained on the same conversations. Its pathways are
 found afterward, by factor analysis on that model's neurons, the way NNMaker finds them in a real
 model. The lab lists it as "Alien Conversations (trained model)".
 
 The trained dataset sits beside the constructed one and doesn't replace it. The activity still
 reads the constructed dataset, and no view draws the trained model's network yet. This document
 explains how the trained model is built and why, what it gives, and how to regenerate it. Its
-generator is in `generator/alien-trained/`, and its output is published to S3 at
-`models-resources/neural-pathways/data/alien-3-trained/v1/`.
+generator is in `generator/alien-trained/`, and its output is published to S3 under
+`models-resources/neural-pathways/data/alien-3-trained/`, one folder per version. The `baseUrl` of
+`alien3TrainedDataset` names the version the lab reads.
 
 ## How it differs from the constructed dataset
 
@@ -50,7 +51,7 @@ The dataset records this model in `metadata.network`, in the app's network forma
 30 → 14 → 2. The network's `input` is `"shares"`, so the app divides each word count by the
 message's word count before the first layer. The input standardization is folded into the first
 layer's weights and biases, which is exact. The second layer writes the classifier as two outputs,
-wait and approach, at minus and plus half the classifier's log-odds, so the larger one is always the
+wait and approach, at minus and plus half the classifier's log-odds, so the larger one is the
 classifier's prediction. The app can run the network and get every conversation's `classification`
 back.
 
@@ -103,7 +104,7 @@ that. The averaged scores correlate 0.95 with the summed ones. The attributes, t
 hunger are then solved from the averaged scores with the same code as the constructed dataset.
 
 The shared conversation code takes a `pathwayScore` option, `"sum"` or `"average"`. The constructed
-configs leave it at the sum, so their output doesn't change.
+configs leave it unset, which means the sum.
 
 ## Dropout
 
@@ -246,12 +247,12 @@ network. [testing-alien-generator.md](testing-alien-generator.md) describes the 
 npm run generate:alien-trained
 ```
 
-This trains the model, writes `data/alien-data-3-trained/` (ignored by git), and prints a summary: accuracy and
-error rates for the trained model and, for comparison, for a model fitted on the authored scores
-the way the constructed model is; recovery and explained variance per pathway; importance
-agreement; each attribute's correlation with its authored and trained pathway; and a `PASS` or
-`FAIL` line per check. It exits nonzero when a check fails, but writes the dataset either way so it
-can be inspected. A run takes about two minutes, most of it the word contributions.
+This trains the model, writes `data/alien-data-3-trained/` (ignored by git), and prints a summary:
+accuracy and error rates for the trained model and, for comparison, for the "world-outcomes model",
+fitted on the authored scores the way the constructed model is; recovery and explained variance per
+pathway; importance agreement; each attribute's correlation with its authored and trained pathway;
+and a `PASS` or `FAIL` line per check. It exits nonzero when a check fails, but writes the dataset
+either way so it can be inspected.
 
 The build never runs it. The app reads the trained dataset from S3, like the Yelp data, at the URL
 in the `baseUrl` of `alien3TrainedDataset` in `src/lab/shared/datasets/alien-dataset.ts`. To
