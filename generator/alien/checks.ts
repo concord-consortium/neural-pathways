@@ -415,7 +415,8 @@ export function layersDescribeTheData(run: GeneratorRun): CheckResult {
     name,
     passed: problems.length === 0,
     detail: problems.length === 0
-      ? `${layers.length} layers tile ${width} recorded neurons${network ? " and match the network" : ""}`
+      ? `${layers.length} ${layers.length === 1 ? "layer tiles" : "layers tile"} ${width} recorded neurons`
+        + (network ? " and match the network" : "")
       : problems.join("; "),
   };
 }
@@ -487,6 +488,7 @@ export function runChecks(run: GeneratorRun): CheckResult[] {
     decoysAreDecoys(run),
     pathwaysAreOrthogonal(run),
     faRecoversPathways(run),
+    layersDescribeTheData(run),
   ];
   if (run.config.network) {
     const network = emittedNetwork(run);

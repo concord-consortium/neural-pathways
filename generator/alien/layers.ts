@@ -43,3 +43,26 @@ export function layerProblems(layers: readonly ModelLayer[], neuronCount: number
   if (next > neuronCount) problems.push(`the layers reach activation ${next - 1}, past the last, ${neuronCount - 1}`);
   return problems;
 }
+
+/**
+ * The constructed datasets' layer description. Without a network there are only the constructed
+ * neurons, all recorded. With one, the first hidden layer is an embedding, and the hidden layers
+ * after it track the authored neurons in order (see `network` in generator/alien-config.ts), so
+ * their offsets mark which recorded values each approximates.
+ */
+export function constructedLayers(neuronCount: number, network?: Network): ModelLayer[] {
+  if (!network) return [{ name: "Constructed neurons", size: neuronCount, activation_offset: 0 }];
+  const sizes = network.layers.map(layer => layer.weights.length);
+  const tracking = sizes.slice(1, -1);
+  let offset = 0;
+  return [
+    { name: "Input words", size: network.vocabulary.length },
+    { name: "Embedding", size: sizes[0] },
+    ...tracking.map((size, i) => {
+      const layer = { name: `Hidden ${i + 1}`, size, activation_offset: offset };
+      offset += size;
+      return layer;
+    }),
+    { name: "Output", size: sizes[sizes.length - 1] },
+  ];
+}

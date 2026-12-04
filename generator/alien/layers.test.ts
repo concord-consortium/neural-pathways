@@ -1,6 +1,6 @@
 import { Network } from "../../src/core/network/network";
 import { ModelLayer } from "../../src/core/types/s3-data";
-import { layerProblems } from "./layers";
+import { constructedLayers, layerProblems } from "./layers";
 
 // 3 words → 2 → 1, with the 2 recorded.
 const network: Network = {
@@ -60,5 +60,30 @@ describe("layerProblems", () => {
 
   it("reports a size below 1", () => {
     expect(layerProblems([{ name: "A", size: 0 }], 0)).not.toEqual([]);
+  });
+});
+
+describe("constructedLayers", () => {
+  it("is one layer of constructed neurons without a network", () => {
+    expect(constructedLayers(14)).toEqual([{ name: "Constructed neurons", size: 14, activation_offset: 0 }]);
+  });
+
+  it("follows the network, with the layers after the embedding tracking the neurons in order", () => {
+    // 30 → 10 → 8 → 6 → 2, the alien3 shape.
+    const sized = (rows: number, cols: number) => ({
+      weights: Array.from({ length: rows }, () => new Array<number>(cols).fill(0)),
+      biases: new Array<number>(rows).fill(0), activation: "tanh" as const,
+    });
+    const net: Network = {
+      vocabulary: Array.from({ length: 30 }, (_, i) => `w${i}`),
+      layers: [sized(10, 30), sized(8, 10), sized(6, 8), sized(2, 6)],
+    };
+    expect(constructedLayers(14, net)).toEqual([
+      { name: "Input words", size: 30 },
+      { name: "Embedding", size: 10 },
+      { name: "Hidden 1", size: 8, activation_offset: 0 },
+      { name: "Hidden 2", size: 6, activation_offset: 8 },
+      { name: "Output", size: 2 },
+    ]);
   });
 });
