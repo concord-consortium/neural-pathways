@@ -57,11 +57,12 @@ It writes:
   file per two-hex-character prefix of the conversation id.
 
 `npm run build` runs this generator too, as one step of
-`npm-run-all lint:build lint:boundary generate:alien build:webpack`.
+`npm-run-all lint:build lint:boundary check:generator generate:alien build:webpack`.
 `dist/alien-data/` and `dist/alien-data-3/` are both excluded from
 `CleanWebpackPlugin`'s clean patterns (`webpack.config.js`), so a webpack build does not delete
-them — the data is meant to persist across builds that don't touch it. The build doesn't touch the
-trained dataset, which the app reads from S3; section 11 covers its generator.
+them — the data is meant to persist across builds that don't touch it. The build doesn't run the
+trained dataset's generator, which the app reads from S3, but `check:generator` type-checks it; section
+11 covers it.
 
 `writeDataset` deletes and rewrites the whole output directory on every run, so
 there is no cache to invalidate. **To force a regenerate**, just run
