@@ -1,6 +1,7 @@
 import { S3Index, S3Item } from "../../../core/types/s3-data";
 import { alien3Dataset, alien3TrainedDataset, alienDataset } from "./alien-dataset";
 import { alien3Dataset as alien3Definition } from "../../../core/datasets/alien3-dataset";
+import publishedNetwork from "../../../core/network/__fixtures__/alien3-trained-v1.json";
 
 const generatedDefinition = {
   key: "voices_raised",
@@ -36,6 +37,10 @@ describe("alien3TrainedDataset", () => {
     expect(alien3TrainedDataset.label).toBe("Alien Conversations (trained model)");
     expect(alien3TrainedDataset.baseUrl).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/");
     expect(alien3TrainedDataset.baseUrl.startsWith("/")).toBe(false);
+  });
+
+  it("reads the version whose network the forward-pass fixture holds", () => {
+    expect(alien3TrainedDataset.baseUrl).toMatch(new RegExp(`/alien-3-trained/${publishedNetwork.version}/$`));
   });
 
   it("shares the search help and attribute handling of the constructed datasets", () => {

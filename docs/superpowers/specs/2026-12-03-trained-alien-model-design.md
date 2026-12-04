@@ -320,9 +320,14 @@ pathway.
   the build no longer runs it.
 - **The published data works with the app.** No Jest test can read the files in S3, so the
   generator's `app-reads-the-files` check runs the app's own code on them before they are uploaded.
-  Jest tests check that it fails on each kind of mismatch. An app change made later, to the network
-  format or input handling, that the published data doesn't follow shows up only when the dataset
-  is regenerated, or in the lab.
+  Jest tests check that it fails on each kind of mismatch. A committed fixture,
+  `src/core/network/__fixtures__/alien3-trained-v1.json`, keeps the published network and ten of
+  its conversations, including the four closest to a probability of 0.5, and a Jest test checks that
+  `forward` still gives their published classification, probability and activations. Another checks
+  that `baseUrl` names the fixture's version. So an app change made later, to the network format or
+  input handling, that the published data doesn't follow fails in CI rather than in the lab. Decided
+  in review: the earlier wording accepted that such a change would show up only on regenerating,
+  assuming a test would have to read S3.
 - **The upload is tested without S3.** Jest tests run it with a fake command runner: it copies the
   folder as JSON, refuses a version that exists, stops when it can't check, and rejects malformed
   versions.

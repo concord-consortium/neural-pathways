@@ -267,15 +267,17 @@ reading the version they were built with, so a regenerated dataset always goes t
 and the `baseUrl` change ships with the code change that needed it. `v1` is the dataset described
 here.
 
-No test reads the published files. The `app-reads-the-files` check runs the app's own code on them
-before they are uploaded. A later app change that the published data doesn't follow shows up only
-when the dataset is regenerated, or in the lab.
+`src/core/network/__fixtures__/alien3-trained-v1.json` holds the published network and ten of its
+conversations, with their published classification, probability and activations. A Jest test checks
+that the app's forward pass still gives those values, and another that the fixture's version is the
+one `baseUrl` names, so a later app change that the published data doesn't follow fails in CI. When
+`baseUrl` moves to a new version, rebuild the fixture from it, as its note says.
 
 When to regenerate:
 
 - **A change that alters the trained output**, such as the world config, the shared world code, or
   the SHAP settings: run `npm run generate:alien-trained`, check that every check passes, upload it
-  as the next version, and commit the new `baseUrl` with the change.
+  as the next version, and commit the new `baseUrl` and the rebuilt fixture with the change.
 - **A change that alters the random draws** the encoder depends on: its initial weights, its
   dropout masks, or the order of draws from the shared generator. The shipped seed may stop working,
   so search seeds again. Set `encoder.seed` in `generator/alien-trained/config.ts` to each of 1 to 20
