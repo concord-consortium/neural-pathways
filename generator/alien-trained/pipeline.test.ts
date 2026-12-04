@@ -19,11 +19,15 @@ describe("generateTrained", () => {
   it("emits the trained scores and a 30 -> 14 -> 2 network on word shares", () => {
     expect(run.dataset.index.reviews[0].pathway_scores[tiny.fitName]).toEqual(run.pathwayScores[0]);
     expect(run.dataset.index.metadata.network?.layers.map(l => l.biases.length)).toEqual([14, 2]);
+    expect(run.dataset.index.metadata.network?.layers[0].weights[0]).toHaveLength(30);
     expect(run.dataset.index.metadata.network?.input).toBe("shares");
   });
 
   it("activation files hold the raw neurons", () => {
     expect(run.activations.raw[0]).toHaveLength(14);
+    const id = run.dataset.ids[0];
+    const bucket = run.dataset.activationBuckets.get(id.slice(0, 2));
+    expect(bucket?.reviews.find(review => review.id === id)?.activations).toEqual(run.activations.raw[0]);
   });
 
   it("keeps the authored scores in the corpus and the model's scores in the output", () => {

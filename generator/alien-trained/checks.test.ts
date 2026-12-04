@@ -48,7 +48,7 @@ describe("runTrainedChecks", () => {
     }
   });
 
-  it("reports every check by name", () => {
+  it("reports every check it runs in memory by name, in order", () => {
     expect(runTrainedChecks(run).map(r => r.name)).toEqual([
       "shap-additivity", "note-evidence", "achieved-correlations", "word-coverage",
       "target-follows-bias", "bias-is-detectable", "errors-include-unfair-waits", "hunger-is-unrecorded",
@@ -164,10 +164,11 @@ describe("runTrainedChecks", () => {
 });
 
 describe("formatTrainedSummary", () => {
-  it("names the seeds, both models, the recovery and every check", () => {
+  it("names both seeds, both models, the recovery and every check", () => {
     const checks = runTrainedChecks(run);
     const text = formatTrainedSummary(run, checks);
     expect(text).toContain(`encoder seed ${tiny.encoder.seed}`);
+    expect(text).toContain(`trained alien dataset — seed ${tiny.seed},`);
     expect(text).toContain("world-outcomes model");
     expect(text).toContain("recovery r");
     expect(text).toContain("importance agrees");

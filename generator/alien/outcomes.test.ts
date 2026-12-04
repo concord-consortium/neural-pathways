@@ -156,7 +156,7 @@ describe("outcomesFromModel", () => {
     expect(out.achieved).toEqual(summarizeOutcomes(outcomes.target, out.classification, biasValues));
   });
 
-  it("summarizes the world's own classification the way solveOutcomes did", () => {
+  it("summarizes the world's own classification as solveOutcomes does", () => {
     expect(summarizeOutcomes(outcomes.target, outcomes.classification, biasValues)).toEqual(outcomes.achieved);
   });
 });
