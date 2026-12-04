@@ -280,6 +280,11 @@ describe("buildDataset with another model's scores and SHAP items", () => {
     const fit = given.index.metadata.fa_fits[config.fitName];
     expect(fit.pathway_score_max![0]).toBe(0.5 + dataset.ids.length - 1);
     expect(fit.pathway_score_min![0]).toBe(0.5);
+    const expected = logisticRegression(
+      pathwayScores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    )!;
+    expect(fit.pathway_importance).toEqual(expected.terms.map(term => term.coefficient));
+    expect(fit.pathway_importance_intercept).toBe(expected.intercept);
     const bucket = given.ids[0].slice(0, 2);
     expect(given.shapBuckets.get(bucket)!.reviews.find(r => r.id === given.ids[0])).toEqual(shapItems[0]);
   });
