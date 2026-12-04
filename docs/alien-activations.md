@@ -1,10 +1,10 @@
 # Alien Neuron Activations
 
 The constructed alien datasets have fourteen per-neuron activations per conversation,
-constructed so that a factor analysis over them recovers the authored pathways. This note
+built so that a factor analysis over them recovers the authored pathways. This note
 records the construction in brief and answers an open question about it: where is the floor?
 
-The trained alien dataset, `alien-data-3-trained`, is different: its activations are real
+The trained alien dataset, `alien3-trained`, is different: its activations are real
 neurons, the outputs of the 14 neurons of a model trained on the conversations, and its pathways
 come from factor analysis on them. The construction, the sweep and the fitted network below don't
 apply to it. [alien-trained-model.md](alien-trained-model.md) explains how it is built.
