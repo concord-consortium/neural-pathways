@@ -17,7 +17,10 @@ export function wordCounts(vocabulary: readonly string[], text: string): number[
   return vocabulary.map(word => counts.get(word) ?? 0);
 }
 
-/** Each vocabulary word's count in `text` divided by the total count of vocabulary words in `text`; all zeros when there are none. */
+/**
+ * Each vocabulary word's count in `text` divided by the total count of vocabulary words in `text`;
+ * all zeros when there are none.
+ */
 export function wordShares(vocabulary: readonly string[], text: string): number[] {
   const counts = wordCounts(vocabulary, text);
   const total = counts.reduce((sum, count) => sum + count, 0);

@@ -86,9 +86,35 @@ describe("runTrainedChecks", () => {
     expect(result(broken, "importance-explains-model")?.passed).toBe(false);
   });
 
-  it("fails attributes-follow-trained-pathways when the emitted pathway scores are reversed", () => {
-    const broken = { ...run, pathwayScores: run.pathwayScores.map(row => row.map(v => -v)) };
-    expect(result(broken, "attributes-follow-trained-pathways")?.passed).toBe(false);
+  describe("attributes-follow-trained-pathways", () => {
+    const name = "attributes-follow-trained-pathways";
+    // Pathway scores that follow the authored ones, so each attribute correlates at about its target.
+    const aligned = {
+      ...run,
+      pathwayScores: standardize(run.corpus.scores.map(row => row.slice(0, tiny.pathwayCount))),
+    };
+    const biasPathway = tiny.attributes.find(a => a.key === tiny.biasAttributeKey)?.pathway as number;
+
+    it("passes when the scores follow the authored pathways", () => {
+      expect(result(aligned, name)).toMatchObject({ passed: true });
+    });
+
+    it("fails, naming the direction, when the scores are reversed", () => {
+      const reversed = { ...aligned, pathwayScores: aligned.pathwayScores.map(row => row.map(v => -v)) };
+      const found = result(reversed, name);
+      expect(found?.passed).toBe(false);
+      expect(found?.detail).toMatch(/not in the direction of its target/);
+    });
+
+    it("fails on the bias floor alone when the bias pathway is mostly noise but still points the right way", () => {
+      const rng = createRng(3);
+      const pathwayScores = aligned.pathwayScores.map(row =>
+        row.map((v, p) => (p === biasPathway ? 0.5 * v + rng.normal() : v)));
+      const found = result({ ...aligned, pathwayScores }, name);
+      expect(found?.passed).toBe(false);
+      expect(found?.detail).toMatch(/\|r\| 0\.\d+ < 0\.55/);
+      expect(found?.detail).not.toMatch(/not in the direction/);
+    });
   });
 
   it("fails network-is-the-model when a weight is changed", () => {

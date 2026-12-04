@@ -17,11 +17,18 @@ const WEIGHT_TOLERANCE = 1e-9;
 function checkOutputDir(config: AlienConfig, outputRoot: string): void {
   const dir = config.outputDir;
   const root = path.resolve("/repo");
-  const fromDist = path.relative(path.join(root, outputRoot), path.resolve(root, dir));
-  const insideDist = dir !== "" && !path.isAbsolute(dir)
-    && fromDist !== "" && fromDist !== ".." && !fromDist.startsWith(`..${path.sep}`)
-    && !path.isAbsolute(fromDist);
-  if (!insideDist) {
+  const rootIsSafe = outputRoot !== "" && outputRoot !== "." && !path.isAbsolute(outputRoot)
+    && !outputRoot.split(/[\\/]/).includes("..");
+  if (!rootIsSafe) {
+    throw new Error(
+      `outputRoot "${outputRoot}" is unsafe: it must be a relative folder name that does not climb out with "..".`,
+    );
+  }
+  const fromRoot = path.relative(path.join(root, outputRoot), path.resolve(root, dir));
+  const insideRoot = dir !== "" && !path.isAbsolute(dir)
+    && fromRoot !== "" && fromRoot !== ".." && !fromRoot.startsWith(`..${path.sep}`)
+    && !path.isAbsolute(fromRoot);
+  if (!insideRoot) {
     throw new Error(
       `outputDir "${dir}" is unsafe: writeDataset deletes it recursively before writing. Use a `
       + `relative path to a folder inside ${outputRoot}/, e.g. "${outputRoot}/alien-data".`,

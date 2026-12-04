@@ -25,8 +25,6 @@ export interface TrainedRun extends GeneratorRun {
   aligned: AlignedPathways;
 }
 
-const FACTOR_COUNT = 3;
-
 function column(rows: number[][], j: number): number[] {
   return rows.map(row => row[j]);
 }
@@ -55,6 +53,12 @@ function columnStats(rows: number[][], what: string): { mean: number[]; sd: numb
 export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   // The trained dataset is committed, so it is written under data/ rather than dist/.
   validateConfig(config, "data");
+  if (config.encoder.neuronCount !== config.activations.neuronCount) {
+    throw new Error(
+      `encoder.neuronCount ${config.encoder.neuronCount} must equal activations.neuronCount `
+      + `${config.activations.neuronCount}: the emitted explained variance divides by the latter`,
+    );
+  }
   const rng = createRng(config.seed);
 
   const corpus = buildCorpus(config, rng);
@@ -73,7 +77,7 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   const neuron = columnStats(rawNeurons, "neuron");
   const standardized = rawNeurons.map(row => row.map((v, j) => (v - neuron.mean[j]) / neuron.sd[j]));
 
-  const fit = fitFactorAnalysis(standardized, FACTOR_COUNT);
+  const fit = fitFactorAnalysis(standardized, config.pathwayCount);
   const aligned = alignFactors(fit, standardized, corpus.scores);
 
   // logisticRegression reports its terms per standard deviation of each neuron, so put them back on the

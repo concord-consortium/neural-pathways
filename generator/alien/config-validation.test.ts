@@ -67,6 +67,14 @@ describe("validateConfig", () => {
     expect(() => validateConfig(config, "data")).toThrow(/outputDir/i);
   });
 
+  it("rejects an outputRoot that is empty, \".\", absolute or climbs out with ..", () => {
+    const config = clone();
+    config.outputDir = "alien-data";
+    for (const root of ["", ".", "/tmp", "../data", "data/../.."]) {
+      expect(() => validateConfig(config, root)).toThrow(/outputRoot/);
+    }
+  });
+
   it("rejects an empty outputDir", () => {
     const config = clone();
     config.outputDir = "";

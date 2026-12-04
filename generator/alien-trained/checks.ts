@@ -12,8 +12,6 @@ import { fitFactorAnalysis } from "../alien/factor-analysis";
 import { alignFactors } from "./model";
 import { TrainedRun } from "./pipeline";
 
-const FACTOR_COUNT = 3;
-
 function column(rows: number[][], j: number): number[] {
   return rows.map(row => row[j]);
 }
@@ -73,7 +71,7 @@ function recoveredAlignment(run: TrainedRun) {
   const { activations, corpus } = run;
   const standardized = activations.raw.map(row =>
     row.map((value, j) => (value - activations.scalerMean[j]) / activations.scalerScale[j]));
-  const fit = fitFactorAnalysis(standardized, FACTOR_COUNT);
+  const fit = fitFactorAnalysis(standardized, run.config.pathwayCount);
   return alignFactors(fit, standardized, corpus.scores);
 }
 
@@ -102,11 +100,13 @@ function attributesFollowTrainedPathways(run: TrainedRun): CheckResult {
   const problems: string[] = [];
   const parts: string[] = [];
   for (const attribute of config.attributes) {
-    if (attribute.pathway === null) continue;
+    if (attribute.pathway === null || attribute.targetR === 0) continue;
     const values = solvedFor(solvedAttributes, attribute.key).values;
     const r = pearson(values, column(pathwayScores, attribute.pathway)).r ?? 0;
     parts.push(`${attribute.key} r ${r.toFixed(3)} (target ${attribute.targetR})`);
-    if (!(r > 0)) problems.push(`${attribute.key} r ${r.toFixed(3)} is not positive`);
+    if (Math.sign(r) !== Math.sign(attribute.targetR)) {
+      problems.push(`${attribute.key} r ${r.toFixed(3)} is not in the direction of its target ${attribute.targetR}`);
+    }
     if (attribute.key === config.biasAttributeKey && !(Math.abs(r) >= minimum)) {
       problems.push(`${attribute.key} |r| ${Math.abs(r).toFixed(3)} < ${minimum}`);
     }

@@ -37,4 +37,9 @@ describe("generateTrained", () => {
       expect(logOdds >= 0 ? 1 : 0).toBe(run.outcomes.classification[i]);
     });
   });
+
+  it("refuses an encoder whose width differs from the emitted neuron count", () => {
+    const config = { ...tiny, encoder: { ...tiny.encoder, neuronCount: tiny.activations.neuronCount + 1 } };
+    expect(() => generateTrained(config)).toThrow(/encoder\.neuronCount 15 must equal activations\.neuronCount 14/);
+  });
 });

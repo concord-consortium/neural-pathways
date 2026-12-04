@@ -68,4 +68,18 @@ describe("wordContributions", () => {
     wordContributions("two", turns, model, { seed: 1, orderings: 3 });
     expect(wordContributions("one", turns, model, { seed: 1, orderings: 3 })).toEqual(first);
   });
+
+  it("approaches each token's exact Shapley value as the orderings grow", () => {
+    const item = wordContributions("two", [["a", "b"]], model, { seed: 1, orderings: 2000 });
+    const empty = pathwayScoresFor(model, [0, 0, 0]);
+    const onlyA = pathwayScoresFor(model, [1, 0, 0]);
+    const onlyB = pathwayScoresFor(model, [0, 1, 0]);
+    const both = pathwayScoresFor(model, [0.5, 0.5, 0]);
+    for (let p = 0; p < empty.length; p++) {
+      const exactA = 0.5 * ((onlyA[p] - empty[p]) + (both[p] - onlyB[p]));
+      const exactB = 0.5 * ((onlyB[p] - empty[p]) + (both[p] - onlyA[p]));
+      expect(Math.abs(item.words[1].scores[p] - exactA)).toBeLessThan(2e-2);
+      expect(Math.abs(item.words[2].scores[p] - exactB)).toBeLessThan(2e-2);
+    }
+  });
 });
