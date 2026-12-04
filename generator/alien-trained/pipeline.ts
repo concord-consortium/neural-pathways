@@ -71,6 +71,9 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   const standardized = rawNeurons.map(row => row.map((v, j) => (v - neuron.mean[j]) / neuron.sd[j]));
 
   const fit = fitFactorAnalysis(standardized, config.pathwayCount);
+  if (!fit.converged) {
+    throw new Error(`Factor analysis of the neurons did not converge within ${fit.iterations} iterations`);
+  }
   const aligned = alignFactors(fit, standardized, corpus.scores);
 
   // logisticRegression reports its terms per standard deviation of each neuron, so put them back on the

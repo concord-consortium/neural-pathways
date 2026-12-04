@@ -1,4 +1,5 @@
 import { threePathwayConfig } from "../alien-config";
+import * as factorAnalysis from "../alien/factor-analysis";
 import { generate } from "../alien/pipeline";
 import { generateTrained } from "./pipeline";
 import { tiny } from "./test-config";
@@ -41,5 +42,16 @@ describe("generateTrained", () => {
   it("refuses an encoder whose width differs from the emitted neuron count", () => {
     const config = { ...tiny, encoder: { ...tiny.encoder, neuronCount: tiny.activations.neuronCount + 1 } };
     expect(() => generateTrained(config)).toThrow(/encoder\.neuronCount 15 must equal activations\.neuronCount 14/);
+  });
+
+  it("refuses a factor analysis of the neurons that didn't converge", () => {
+    const real = factorAnalysis.fitFactorAnalysis;
+    const spy = jest.spyOn(factorAnalysis, "fitFactorAnalysis")
+      .mockImplementation((...args) => ({ ...real(...args), converged: false }));
+    try {
+      expect(() => generateTrained(tiny)).toThrow(/Factor analysis of the neurons did not converge/);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
