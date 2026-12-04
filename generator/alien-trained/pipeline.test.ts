@@ -54,16 +54,28 @@ describe("generateTrained", () => {
     });
   });
 
-  it("reconstructs the neurons from the factor scores, before they are standardized", () => {
-    const { loadings } = run.aligned.fit;
-    const texts = run.dataset.texts;
+  it("emits loadings that, times the emitted scores, rebuild the neurons as factor analysis does", () => {
+    const fit = run.dataset.index.metadata.fa_fits[tiny.fitName];
+    const loadings = fit.loadings as number[][];
     [0, 1, 2].forEach(i => {
-      const shares = wordShares(run.model.vocabulary, texts[i]);
-      const factors = factorScoresFor(run.model, shares);
-      const reconstructed = loadings[0].map((_, j) => factors.reduce((sum, f, p) => sum + f * loadings[p][j], 0));
-      expect(run.activations.reconstructionR2[i]).toBeCloseTo(
-        reconstructionR2(run.activations.standardized[i], reconstructed), 12);
+      const scores = run.dataset.index.reviews[i].pathway_scores[tiny.fitName];
+      const factors = factorScoresFor(run.model, wordShares(run.model.vocabulary, run.dataset.texts[i]));
+      loadings[0].forEach((_, j) => {
+        const heatmap = scores.reduce((sum, score, p) => sum + score * loadings[p][j], 0);
+        const fromFactors = factors.reduce((sum, f, p) => sum + f * run.aligned.fit.loadings[p][j], 0);
+        expect(heatmap).toBeCloseTo(fromFactors, 12);
+      });
+      const rebuilt = loadings[0].map((_, j) => scores.reduce((sum, score, p) => sum + score * loadings[p][j], 0));
+      expect(run.dataset.index.reviews[i].reconstruction_r2?.[tiny.fitName])
+        .toBeCloseTo(reconstructionR2(run.activations.standardized[i], rebuilt), 12);
     });
+  });
+
+  it("emits the factor analysis's explained variance, not the scaled loadings' summed squares", () => {
+    const fit = run.dataset.index.metadata.fa_fits[tiny.fitName];
+    const expected = run.aligned.fit.explainedVariancePerFactor.slice(0, tiny.pathwayCount);
+    expect(fit.explained_variance_per_pathway).toEqual(expected);
+    expect(fit.explained_variance_total).toBeCloseTo(expected.reduce((sum, v) => sum + v, 0), 12);
   });
 
   it("the classifier reproduces the emitted classification from the raw neurons", () => {

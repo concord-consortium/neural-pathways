@@ -244,18 +244,16 @@ export function buildDataset(input: BuildDatasetInput): Dataset {
     (activationBuckets.get(bucket) as ActivationBucketWire).reviews.push({ id, activations: activations.raw[i] });
   });
 
+  const explainedVariance = activations.explainedVariancePerPathway
+    ?? explainedVariancePerPathway(activations.loadings, config.activations.neuronCount);
   const index: IndexWire = {
     metadata: {
       fa_fits: {
         [fitName]: {
           source_split: reviewSetName,
           n_pathways: config.pathwayCount,
-          explained_variance_per_pathway: explainedVariancePerPathway(
-            activations.loadings, config.activations.neuronCount,
-          ),
-          explained_variance_total: explainedVariancePerPathway(
-            activations.loadings, config.activations.neuronCount,
-          ).reduce((sum, value) => sum + value, 0),
+          explained_variance_per_pathway: explainedVariance,
+          explained_variance_total: explainedVariance.reduce((sum, value) => sum + value, 0),
           loadings: activations.loadings,
           noise_variance: activations.noiseVariance,
           scaler_mean: activations.scalerMean,
