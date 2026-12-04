@@ -29,7 +29,7 @@ which nobody recorded.
 | Errors, stressed vs other groups | 37% vs 11% | 32% vs 12% |
 | Neuron activations | built from the pathways plus noise | the trained model's own neurons |
 | Variance the three pathways explain | 0.90, set by hand | 0.26, measured |
-| Conversations where importance and the model disagree | 1 of 800 | 52 of 800 |
+| Conversations where importance and the model disagree | 1 of 800 | 56 of 800 |
 | Word contributions | each word on one pathway, the same in every message | every word on every pathway, varying by message |
 
 The error pattern, the bias and the way students find it all hold in the trained dataset. The
@@ -135,8 +135,16 @@ each lean on one pathway, so simple structure doesn't point at the authored path
 Factor analysis gives its factors in no meaningful order or sign. The generator puts them in the
 authored order and sets each one's sign so its scores correlate positively with the authored
 pathway it matches. This only labels the factors, so the attribute definitions and the notes keep
-their meaning. The dataset's `pathway_scores` are these factor scores as factor analysis gives
-them, not standardized, as NNMaker emits them.
+their meaning.
+
+The dataset's `pathway_scores` are these factor scores standardized: each pathway's scores are
+divided by their standard deviation across the 800 conversations, 0.81, 0.80 and 0.74, so that like
+the constructed dataset's they average 0 with a standard deviation of 1. Factor analysis shrinks its
+scores toward 0, and pathway importance (below) is fitted per standard deviation, so the lab
+explorer's prediction from importance is the fit's own only on standardized scores. The loadings are
+multiplied by the same standard deviations, so score × loading, which the heatmap uses to rebuild
+the neurons, is still factor analysis's own, and so is `reconstruction_r2`. The explained variance
+is factor analysis's too, so in this dataset it is no longer the loadings' summed squares over 14.
 
 With the shipped encoder seed, the trained pathways correlate with the authored ones at 0.967 (P0),
 0.969 (P1) and 0.977 (P2). The attributes correlate with their trained pathways at 0.629
@@ -172,7 +180,7 @@ plus the fit's intercept, to predict from the pathways alone.
 In the constructed dataset the model is itself a fit on the three pathways, so importance recovers
 nearly its exact weights and disagrees with it on 1 conversation. The trained model reads 14
 neurons, which carry more than the three pathways, so importance is a summary of it. It agrees with
-the model on 93.5% of conversations and disagrees on 52 of the 800.
+the model on 93.0% of conversations and disagrees on 56 of the 800.
 
 That is the honest relation between a model and its pathways, and it is not tuned away. Teaching
 that the pathways always explain the model would teach a misconception. The

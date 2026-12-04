@@ -815,7 +815,7 @@ The summary lists the trained model's accuracy and error rates beside those of t
 model", fitted on the authored scores, then each pathway's recovery correlation and explained variance, how often
 importance agrees with the model, each attribute's correlation with its authored and trained
 pathway, and seventeen self-check lines. With the shipped config every line says `PASS`, the
-recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.5% (52 disagree). The
+recovery correlations are 0.967, 0.969 and 0.977, and importance agrees on 93.0% (56 disagree). The
 run exits nonzero when a check fails, and writes the dataset either way.
 
 The last check, `app-reads-the-files`, reads the written files back and runs the app's own code on

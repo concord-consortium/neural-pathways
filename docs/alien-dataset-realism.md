@@ -128,7 +128,7 @@ What it doesn't show:
 
 - **That the pathways explain the model as fully as the constructed data suggests.** The three
   pathways explain 26% of the neurons' variance, not 90%, and a prediction from pathway importance
-  disagrees with the model on 52 of the 800 conversations, not 1. Here the pathways summarize a
+  disagrees with the model on 56 of the 800 conversations, not 1. Here the pathways summarize a
   real model rather than being what it was built from, and a summary leaves things out.
 - **A world that isn't constructed.** The conversations, the attributes, the right answers and
   hunger are still authored, and hunger still leaves no trace in the conversations, so the bias

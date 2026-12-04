@@ -75,7 +75,7 @@ with the spike's in parentheses where they differ:
 | Model accuracy | 0.81 | 0.82 (spike 0.83) |
 | Errors, stressed vs other groups | 0.37 vs 0.11 | 0.32 vs 0.12 (spike 0.32 vs 0.11) |
 | Variance the three pathways explain | 0.90 (set by hand) | 0.26 |
-| Conversations where importance and the model disagree | 1 of 800 | 52 of 800 (spike 55–90, depending on the seed) |
+| Conversations where importance and the model disagree | 1 of 800 | 56 of 800 (spike 55–90, depending on the seed) |
 | Word contributions | each word on one pathway, the same in every message | every word on every pathway, varying by message |
 
 **Low explained variance.** The three pathways explain about a quarter of the neurons' variation,
@@ -90,7 +90,7 @@ measured. The lab explorer shows it.
 
 **Importance disagrees more often.** Importance is a logistic fit of the model's probabilities on
 three pathway scores, and the model reads 14 neurons that carry more than three pathways. So
-importance is a good summary that's wrong for about 1 conversation in 15 (52 of 800 in the build).
+importance is a good summary that's wrong for about 1 conversation in 15 (56 of 800 in the build).
 That's the honest relation between a model and its pathways.
 
 ## Approaches
@@ -210,10 +210,18 @@ The fitted factors are put in the authored order, and each one's sign is set so 
 correlate positively with the authored pathway it matches. Factor analysis gives no meaningful
 order or sign. Aligning them only labels the factors, so the attribute definitions' `pathway`
 indices and the notes keep their meaning. The loadings' rows and signs are permuted to match. The
-emitted `pathway_scores` are these factor scores as factor analysis gives them, not standardized,
-as NNMaker emits them (my call). The heatmap rebuilds neurons as score × loading, and
-`reconstruction_r2` does the same, so standardizing the scores would put both slightly off.
-Importance is fitted on the emitted scores, as the constructed generator does.
+emitted `pathway_scores` are these factor scores standardized: each pathway's scores are divided by
+their sample standard deviation (0.81, 0.80 and 0.74 in the build), so they have mean 0 and standard
+deviation 1, as the constructed scores do. Importance is fitted on the emitted scores, as the
+constructed generator does. It is per standard deviation, with its intercept for centered scores,
+and the lab explorer predicts from intercept + Σ score × importance with no scaling, so that sum is
+the fit's prediction only on standardized scores; on the unstandardized factor scores it disagreed
+with the fit on 10 of 800 conversations. `buildDataset` refuses scores that aren't standardized.
+The heatmap rebuilds neurons as score × loading, and `reconstruction_r2` does the same, so each
+pathway's loadings are multiplied by the same standard deviation, which keeps that product factor
+analysis's own. The explained variance stays factor analysis's (0.256). Decided in review: the
+earlier call emitted the factor scores unstandardized, as NNMaker emits them, to keep the heatmap
+right, which the scaled loadings now do.
 
 ### What the dataset records
 
@@ -222,13 +230,13 @@ from:
 
 | Field | Constructed dataset | Trained dataset |
 |---|---|---|
-| `pathway_scores` | authored scores (summed weights) | factor scores on the 14 neurons, aligned |
+| `pathway_scores` | authored scores (summed weights) | factor scores on the 14 neurons, aligned and standardized |
 | `classification`, `classification_probability` | logistic fit on authored scores | logistic fit on the 14 neurons |
 | `target`, `attributes`, notes | solved from authored summed scores | solved from authored averaged scores |
 | activations files | constructed from the pathways plus noise | the 14 encoder neurons' outputs |
-| `loadings`, `noise_variance` | set by hand | from the factor analysis |
+| `loadings`, `noise_variance` | set by hand | from the factor analysis, the loadings times each score's standard deviation |
 | `scaler_mean`, `scaler_scale` | set by hand | the neurons' means and standard deviations |
-| `explained_variance_per_pathway`, `_total` | summed squared loadings ÷ 14 | the same formula, measured |
+| `explained_variance_per_pathway`, `_total` | summed squared loadings ÷ 14 | the factor analysis's (its loadings' summed squares ÷ 14), measured |
 | `reconstruction_r2`, `pathway_variance_fractions` | existing formulas | existing formulas on the new values |
 | `pathway_importance`, `_intercept` | logistic fit of the probabilities on the scores | the same fit on the trained scores |
 | `pathway_score_min`, `_max`, `word_score_max` | existing formulas | existing formulas |
@@ -300,7 +308,7 @@ The trained generator runs these checks and fails when one fails.
 | `target-follows-bias`, `bias-is-detectable`, `errors-include-unfair-waits` | unchanged, on the trained model's predictions |
 | `bias-pathway-agrees` | on the trained bias pathway's scores |
 | `model-learned-from-target` | becomes: refitting the classifier on the emitted neurons gives every classification back |
-| `importance-explains-model` | becomes a floor: at least a set share of classifications agree with the app's prediction from importance (spike: 89–93%, with 55–90 of 800 disagreeing). The floor is 0.91, against 93.5% (52 disagree) in the build. The probability-gap limit is dropped. |
+| `importance-explains-model` | becomes a floor: at least a set share of classifications agree with the app's prediction from importance (spike: 89–93%, with 55–90 of 800 disagreeing). The floor is 0.91, against 93.0% (56 disagree) in the build. The probability-gap limit is dropped. |
 | `pathways-are-orthogonal` | on the authored averaged scores, which build the world. Factor-analysis scores are uncorrelated by construction (r about 1e-14 in the build), so on the trained scores the check couldn't fail. |
 | `fa-recovers-pathways` | each authored pathway (averaged scores) matches a different factor, in the authored order after alignment, with score r at or above the agreed threshold. No loading check, because the authored dataset has no loadings for these neurons. |
 | new: `attributes-follow-trained-pathways` | each attribute with a pathway correlates with its trained pathway in the same direction, and `resource_stressed` at no less than 0.55 in magnitude, so students can still find the bias |
@@ -421,7 +429,7 @@ My calls (correct any):
 - The number of SHAP orderings, chosen so word scores are stable to about 0.01 between two seeds.
   No practical count kept every score within 0.01, so the build uses 1024: the median difference
   between two seeds is 0.006 against a median score of 0.109, and signs rarely change.
-- The importance-agreement floor, set from the build with some margin: 0.91, against 93.5% measured.
+- The importance-agreement floor, set from the build with some margin: 0.91, against 93.0% measured.
 - The encoder seed, from a few tried: seed 2, from seeds 1 to 20.
 - Whether anything needs speeding up. Training took about 8 seconds a seed in the spike; the SHAP
   step is new. It only runs by hand, so a run of a few minutes is fine.
