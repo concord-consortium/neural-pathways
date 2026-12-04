@@ -2,7 +2,6 @@ import { STANDARD_L2_C, logisticRegression } from "../../src/core/math/regressio
 import { wordShares } from "../../src/core/network/forward";
 import { Activations, reconstructionR2 } from "../alien/activations";
 import { solveAttributes } from "../alien/attributes";
-import { validateConfig } from "../alien/config-validation";
 import { buildCorpus } from "../alien/conversations";
 import { buildDataset, conversationId, conversationText } from "../alien/emit";
 import { fitFactorAnalysis } from "../alien/factor-analysis";
@@ -11,6 +10,7 @@ import { Outcomes, outcomesFromModel, solveOutcomes } from "../alien/outcomes";
 import { createRng } from "../alien/rng";
 import { GeneratorRun } from "../alien/pipeline";
 import { TrainedAlienConfig } from "./config-types";
+import { validateTrainedConfig } from "./config-validation";
 import { encode, trainEncoder } from "./encoder";
 import { AlignedPathways, TrainedModel, alignFactors, pathwayScoresFor, standardizeInput, toNetwork } from "./model";
 import { wordContributions } from "./word-contributions";
@@ -51,15 +51,7 @@ function columnStats(rows: number[][], what: string): { mean: number[]; sd: numb
  * check the result.
  */
 export function generateTrained(config: TrainedAlienConfig): TrainedRun {
-  // The trained dataset is uploaded to S3 rather than served from dist/, so it is written under data/
-  // (ignored by git), where the build's cleaning of dist/ can't remove it before it is uploaded.
-  validateConfig(config, "data");
-  if (config.encoder.neuronCount !== config.activations.neuronCount) {
-    throw new Error(
-      `encoder.neuronCount ${config.encoder.neuronCount} must equal activations.neuronCount `
-      + `${config.activations.neuronCount}: the emitted explained variance divides by the latter`,
-    );
-  }
+  validateTrainedConfig(config);
   const rng = createRng(config.seed);
 
   const corpus = buildCorpus(config, rng);
