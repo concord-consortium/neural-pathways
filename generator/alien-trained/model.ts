@@ -17,6 +17,14 @@ export interface TrainedModel {
   neuronSd: number[];
   /** Factor analysis on standardized neurons, rows put in authored order and signed. */
   pathwayFit: FactorAnalysisFit;
+  /** The mean of each pathway's factor score across the conversations. */
+  pathwayScoreMean: number[];
+  /**
+   * The sample sd of each pathway's factor score across the conversations. Factor scores shrink toward
+   * 0, so their sd is below 1. pathway_importance is per sample sd, and the app sums score × importance
+   * with no scaling, so the scores must be standardized, as the constructed datasets' are.
+   */
+  pathwayScoreSd: number[];
   /** Logistic regression on the raw neurons. */
   classifier: { coefficients: number[]; intercept: number };
 }
@@ -26,14 +34,27 @@ export function standardizeInput(model: Pick<TrainedModel, "inputMean" | "inputS
 }
 
 /** The raw tanh outputs of the encoder for a conversation's word shares. */
-export function neuronsFor(model: TrainedModel, shares: number[]): number[] {
+export function neuronsFor(
+  model: Pick<TrainedModel, "inputMean" | "inputSd" | "encoder">, shares: number[],
+): number[] {
   return encode(model.encoder, standardizeInput(model, shares));
 }
 
-/** The pathway factor scores for a conversation's word shares, in authored pathway order. */
-export function pathwayScoresFor(model: TrainedModel, shares: number[]): number[] {
+/** The pathway factor scores for a conversation's word shares, in authored pathway order, unstandardized. */
+export function factorScoresFor(
+  model: Pick<TrainedModel, "inputMean" | "inputSd" | "encoder" | "neuronMean" | "neuronSd" | "pathwayFit">,
+  shares: number[],
+): number[] {
   const standardized = neuronsFor(model, shares).map((v, j) => (v - model.neuronMean[j]) / model.neuronSd[j]);
   return factorScores([standardized], model.pathwayFit)[0];
+}
+
+/**
+ * The pathway scores for a conversation's word shares, in authored pathway order: its factor scores
+ * standardized with the mean and sample sd they have across the conversations.
+ */
+export function pathwayScoresFor(model: TrainedModel, shares: number[]): number[] {
+  return factorScoresFor(model, shares).map((v, p) => (v - model.pathwayScoreMean[p]) / model.pathwayScoreSd[p]);
 }
 
 /** The classifier's log-odds of the positive class. */

@@ -61,7 +61,10 @@ export interface BuildDatasetInput {
   notes: string[];
   activations: Activations;
   config: AlienConfig;
-  /** [conversation][pathway]; used in place of corpus.scores when another model supplies the scores. */
+  /**
+   * [conversation][pathway]; used in place of corpus.scores when another model supplies the scores. Each
+   * pathway's scores must have mean 0 and sample sd 1, as corpus.scores do.
+   */
   pathwayScores?: number[][];
   /** One SHAP item per conversation in corpus order; used in place of the word-weight items. */
   shapItems?: S3ShapItem[];
@@ -131,10 +134,33 @@ function shapForConversation(
   };
 }
 
+/** How far a pathway's score mean may be from 0, and its sample sd from 1, for it to count as standardized. */
+const STANDARDIZED_TOLERANCE = 1e-9;
+
+/**
+ * Throws unless each pathway's scores have mean 0 and sample sd 1. pathway_importance is fit per sample
+ * sd, with the intercept for centered scores, and the app predicts a conversation's class from intercept
+ * + Σ score × importance with no scaling, so that sum is the fit's prediction only on standardized scores.
+ */
+export function checkStandardized(pathwayScores: number[][]): void {
+  const n = pathwayScores.length;
+  pathwayScores[0].forEach((_, p) => {
+    const mean = pathwayScores.reduce((sum, row) => sum + row[p], 0) / n;
+    const sd = Math.sqrt(pathwayScores.reduce((sum, row) => sum + (row[p] - mean) ** 2, 0) / (n - 1));
+    if (Math.abs(mean) > STANDARDIZED_TOLERANCE || Math.abs(sd - 1) > STANDARDIZED_TOLERANCE) {
+      throw new Error(
+        `Pathway ${p}'s scores have mean ${mean.toPrecision(4)} and sample sd ${sd.toPrecision(4)}; `
+        + "the app sums score × importance unscaled, so the scores must have mean 0 and sample sd 1",
+      );
+    }
+  });
+}
+
 export function buildDataset(input: BuildDatasetInput): Dataset {
   const { corpus, solvedAttributes, outcomes, notes, activations, config } = input;
   const { fitName, reviewSetName } = config;
   const pathwayScores = input.pathwayScores ?? corpus.scores;
+  checkStandardized(pathwayScores);
 
   const texts = corpus.conversations.map(conversation => conversationText(conversation.turns));
   const ids = texts.map(conversationId);

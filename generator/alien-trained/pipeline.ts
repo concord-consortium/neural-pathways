@@ -12,7 +12,9 @@ import { GeneratorRun } from "../alien/pipeline";
 import { TrainedAlienConfig } from "./config-types";
 import { validateTrainedConfig } from "./config-validation";
 import { encode, trainEncoder } from "./encoder";
-import { AlignedPathways, TrainedModel, alignFactors, pathwayScoresFor, standardizeInput, toNetwork } from "./model";
+import {
+  AlignedPathways, TrainedModel, alignFactors, factorScoresFor, pathwayScoresFor, standardizeInput, toNetwork,
+} from "./model";
 import { wordContributions } from "./word-contributions";
 
 export interface TrainedRun extends GeneratorRun {
@@ -29,14 +31,18 @@ function column(rows: number[][], j: number): number[] {
   return rows.map(row => row[j]);
 }
 
-/** Per-column mean and population sd. Throws naming the column when one is constant. */
-function columnStats(rows: number[][], what: string): { mean: number[]; sd: number[] } {
+/**
+ * Per-column mean and sd: the population sd, or the sample sd when `sample` is set. Throws naming the
+ * column when one is constant.
+ */
+function columnStats(rows: number[][], what: string, sample = false): { mean: number[]; sd: number[] } {
   const mean: number[] = [];
   const sd: number[] = [];
   for (let j = 0; j < rows[0].length; j++) {
     const values = column(rows, j);
     const m = values.reduce((sum, value) => sum + value, 0) / values.length;
-    const s = Math.sqrt(values.reduce((sum, value) => sum + (value - m) ** 2, 0) / values.length);
+    const divisor = sample ? values.length - 1 : values.length;
+    const s = Math.sqrt(values.reduce((sum, value) => sum + (value - m) ** 2, 0) / divisor);
     if (!(s > 0)) throw new Error(`The ${what} column ${j} has zero standard deviation, so it can't be standardized`);
     mean.push(m);
     sd.push(s);
@@ -90,14 +96,17 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   const coefficients = classifierFit.terms.map((term, j) => term.coefficient / sampleSd[j]);
   const intercept = coefficients.reduce((sum, c, j) => sum - c * neuron.mean[j], classifierFit.intercept);
 
-  const model: TrainedModel = {
-    vocabulary,
-    inputMean: input.mean,
-    inputSd: input.sd,
-    encoder,
-    neuronMean: neuron.mean,
-    neuronSd: neuron.sd,
+  const scoring = {
+    inputMean: input.mean, inputSd: input.sd, encoder, neuronMean: neuron.mean, neuronSd: neuron.sd,
     pathwayFit: aligned.fit,
+  };
+  const factorScores = shares.map(row => factorScoresFor(scoring, row));
+  const factorScoreStats = columnStats(factorScores, "pathway factor score", true);
+  const model: TrainedModel = {
+    ...scoring,
+    vocabulary,
+    pathwayScoreMean: factorScoreStats.mean,
+    pathwayScoreSd: factorScoreStats.sd,
     classifier: { coefficients, intercept },
   };
 
@@ -108,7 +117,8 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   const pathwayScores = shares.map(row => pathwayScoresFor(model, row));
 
   const { loadings } = aligned.fit;
-  const reconstructed = pathwayScores.map(scores => loadings[0].map((_, j) =>
+  // The loadings reconstruct the neurons from the factor scores, before they are standardized.
+  const reconstructed = factorScores.map(scores => loadings[0].map((_, j) =>
     scores.reduce((sum, score, p) => sum + score * loadings[p][j], 0)));
   const activations: Activations = {
     loadings,

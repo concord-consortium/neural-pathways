@@ -2,7 +2,8 @@ import { factorScores, FactorAnalysisFit } from "../alien/factor-analysis";
 import { pearson } from "../../src/core/math/statistics";
 import { forward, wordShares } from "../../src/core/network/forward";
 import {
-  alignFactors, linearPredictorFor, neuronsFor, pathwayScoresFor, standardizeInput, toNetwork, TrainedModel,
+  alignFactors, factorScoresFor, linearPredictorFor, neuronsFor, pathwayScoresFor, standardizeInput, toNetwork,
+  TrainedModel,
 } from "./model";
 
 // Six rows of two standardized neurons; authored pathway 0 follows neuron 1 and pathway 1 follows neuron 0.
@@ -57,6 +58,8 @@ describe("model helpers", () => {
     neuronMean: [0.05, -0.1],
     neuronSd: [0.4, 0.6],
     pathwayFit: makeFit([[1, -0.5]]),
+    pathwayScoreMean: [0.3],
+    pathwayScoreSd: [0.8],
     classifier: { coefficients: [1.5, -0.7], intercept: 0.2 },
   };
   const text = "a b b c";
@@ -71,10 +74,15 @@ describe("model helpers", () => {
     expect(linearPredictorFor(model, shares)).toBeCloseTo(1.5 * n0 - 0.7 * n1 + 0.2, 12);
   });
 
-  it("scores pathways from the standardized neurons", () => {
+  it("takes factor scores from the standardized neurons", () => {
     const neurons = neuronsFor(model, shares);
     const standardized = neurons.map((v, j) => (v - model.neuronMean[j]) / model.neuronSd[j]);
-    expect(pathwayScoresFor(model, shares)).toEqual(factorScores([standardized], model.pathwayFit)[0]);
+    expect(factorScoresFor(model, shares)).toEqual(factorScores([standardized], model.pathwayFit)[0]);
+  });
+
+  it("standardizes the factor scores with the pathway score mean and sd", () => {
+    const [factor] = factorScoresFor(model, shares);
+    expect(pathwayScoresFor(model, shares)[0]).toBeCloseTo((factor - 0.3) / 0.8, 12);
   });
 
   describe("toNetwork", () => {

@@ -19,6 +19,8 @@ const model: TrainedModel = {
   neuronMean: [0.05, -0.1],
   neuronSd: [0.4, 0.6],
   pathwayFit: fit,
+  pathwayScoreMean: [0.1, -0.2],
+  pathwayScoreSd: [0.8, 0.7],
   classifier: { coefficients: [1.5, -0.7], intercept: 0.2 },
 };
 

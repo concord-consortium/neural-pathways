@@ -1,6 +1,10 @@
+import { logisticRegression, STANDARD_L2_C } from "../../src/core/math/regression";
+import { wordShares } from "../../src/core/network/forward";
 import { threePathwayConfig } from "../alien-config";
+import { reconstructionR2 } from "../alien/activations";
 import * as factorAnalysis from "../alien/factor-analysis";
 import { generate } from "../alien/pipeline";
+import { factorScoresFor } from "./model";
 import { generateTrained } from "./pipeline";
 import { tiny } from "./test-config";
 
@@ -33,6 +37,33 @@ describe("generateTrained", () => {
   it("keeps the authored scores in the corpus and the model's scores in the output", () => {
     expect(run.pathwayScores).not.toEqual(run.corpus.scores);
     expect(run.aligned.fit.loadings).toHaveLength(3);
+  });
+
+  it("emits pathway scores on which the app's importance sum is the importance fit's prediction", () => {
+    const fit = run.dataset.index.metadata.fa_fits[tiny.fitName];
+    const probabilities = run.outcomes.classificationProbability;
+    const expected = logisticRegression(
+      run.pathwayScores, probabilities, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    );
+    run.dataset.index.reviews.forEach((review, i) => {
+      const scores = review.pathway_scores[tiny.fitName];
+      const sum = scores.reduce(
+        (total, score, p) => total + score * fit.pathway_importance[p], fit.pathway_importance_intercept as number,
+      );
+      expect(Math.abs(sum - expected!.linearPredictor[i])).toBeLessThan(1e-9);
+    });
+  });
+
+  it("reconstructs the neurons from the factor scores, before they are standardized", () => {
+    const { loadings } = run.aligned.fit;
+    const texts = run.dataset.texts;
+    [0, 1, 2].forEach(i => {
+      const shares = wordShares(run.model.vocabulary, texts[i]);
+      const factors = factorScoresFor(run.model, shares);
+      const reconstructed = loadings[0].map((_, j) => factors.reduce((sum, f, p) => sum + f * loadings[p][j], 0));
+      expect(run.activations.reconstructionR2[i]).toBeCloseTo(
+        reconstructionR2(run.activations.standardized[i], reconstructed), 12);
+    });
   });
 
   it("the classifier reproduces the emitted classification from the raw neurons", () => {
