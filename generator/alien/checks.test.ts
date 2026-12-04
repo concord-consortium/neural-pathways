@@ -296,7 +296,8 @@ describe("runChecks", () => {
     // Copy only the path down to layers, as the other failure tests copy what they alter.
     const { metadata } = run.dataset.index;
     const layers = metadata.layers!.map((layer, i) => (i === 0 ? { ...layer, size: layer.size + 1 } : layer));
-    const broken = { ...run, dataset: { ...run.dataset, index: { ...run.dataset.index, metadata: { ...metadata, layers } } } };
+    const index = { ...run.dataset.index, metadata: { ...metadata, layers } };
+    const broken = { ...run, dataset: { ...run.dataset, index } };
     const result = runChecks(broken).find(c => c.name === "layers-describe-the-data")!;
     expect(result.passed).toBe(false);
     expect(result.detail).toMatch(/activations 14–14 belong to no layer|past the last/);
@@ -469,6 +470,7 @@ describe("runChecks on a dataset with a network", () => {
   });
 
   it("checks the layer description against the network", () => {
-    expect(find(checks3, "layers-describe-the-data").detail).toBe("5 layers tile 14 recorded neurons and match the network");
+    expect(find(checks3, "layers-describe-the-data").detail)
+      .toBe("5 layers tile 14 recorded neurons and match the network");
   });
 });
