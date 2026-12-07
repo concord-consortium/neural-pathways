@@ -44,7 +44,8 @@ dataset, for the reasons below.
   neurons the activity's designs show. These are the neurons factor analysis reads, and their
   outputs are the dataset's activations.
 - **Classifier:** a logistic regression of the right answer on the 14 neurons, with the same
-  regularization as the constructed model. Its predictions are the dataset's `classification`, and
+  regularization as the constructed model (a penalty on large weights, which keeps a model from
+  fitting each example too closely). Its predictions are the dataset's `classification`, and
   its probabilities are `classification_probability`.
 
 The dataset records this model in `metadata.network`, in the app's network format, as
@@ -81,9 +82,11 @@ the generator gives the same model. `generator/alien-trained/config.ts` holds th
 The simpler design is a classifier trained end to end: words → 14 tanh neurons → right answer, all
 trained together against the right answers. It was tried, and it doesn't work here:
 
-- With little regularization, it memorizes the right answers, hunger included, and gets 99–100%
-  of the training conversations right. A model that gets every answer right has no bias left to
-  find.
+- With little regularization, it memorizes the right answers and gets 99–100% of the training
+  conversations right. It doesn't work out hunger: hunger is drawn at random, and the words only
+  hint at it through stress. But each conversation's mix of words is unique, so the network can
+  fit each conversation's answer separately, with hunger's effect included. A model that gets
+  every answer right has no bias left to find, and it wouldn't do as well on new conversations.
 - With regularization chosen on held-out conversations, it gets 93% right. Its neurons then carry
   only P0 and the bias pathway P2, because only those help predict the right answer, and P1 is
   lost. Adding the attributes as extra outputs didn't bring P1 back.

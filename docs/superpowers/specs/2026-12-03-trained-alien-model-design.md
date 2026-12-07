@@ -98,8 +98,13 @@ That's the honest relation between a model and its pathways.
 ### What model to train
 
 1. **Classifier only: words → 14 tanh neurons → right answer, trained end to end.** Rejected.
-   With little L2, it memorizes hunger and reaches 99–100% accuracy. Then the bias disappears,
-   because the model learned the unrecorded cause. With L2 chosen on held-out data, accuracy is 93%.
+   With a weak L2 penalty (a cost on large weights, which keeps a model from fitting each example
+   too closely), it memorizes each training conversation's right answer and reaches 99–100%
+   accuracy. The words can't tell it which conversations are hungry, since hunger is drawn at
+   random, but each conversation's mix of words is unique enough to fit its answer one by one,
+   with hunger's effect and the noise included. Then the bias disappears, because the model makes
+   no mistakes, and the fit wouldn't carry over to new conversations. With L2 chosen on held-out
+   data, accuracy is 93%.
    The neurons then carry only P0 and the bias pathway P2, because only they help predict the
    right answer, so P1 is lost. Adding the attributes as extra outputs didn't bring P1 back.
 2. **Autoencoder encoder plus a logistic classifier (chosen).** The encoder learns to reproduce
