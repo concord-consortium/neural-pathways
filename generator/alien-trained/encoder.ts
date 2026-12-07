@@ -39,7 +39,15 @@ function randomWeights(rng: Rng, rows: number, fanIn: number): number[][] {
 const zeros = (length: number) => new Array<number>(length).fill(0);
 const zeroMatrix = (rows: number, columns: number) => Array.from({ length: rows }, () => zeros(columns));
 
-/** Adam's running moments for one array of parameters, updated in place with each step's gradient. */
+/**
+ * Adam's running moments for one array of parameters, updated in place with each step's gradient.
+ * Adam (adaptive moment estimation) is the standard algorithm for training neural networks. The
+ * first moment, a running average of the gradient, works like momentum, so one noisy gradient
+ * doesn't jerk a weight around. Each step is divided by the square root of the second moment, a
+ * running average of the squared gradient, so a parameter whose gradient is usually large takes
+ * smaller steps and one whose gradient is small takes larger ones. Both averages start at zero, and
+ * the corrections in `step` make up for that in the first epochs.
+ */
 class AdamState {
   private firstMoment: number[];
   private secondMoment: number[];
