@@ -192,17 +192,30 @@ that the pathways always explain the model would teach a misconception. The
 ## Word contributions
 
 The trained pathway scores aren't a sum over words, so a word's contribution has to be measured.
-The generator uses permutation SHAP over each conversation's word tokens:
+The generator uses permutation SHAP over each conversation's word tokens. A token is one
+occurrence of a word in the conversation, as the lab shows it; the model reads the word shares
+those tokens add up to.
 
 - The value of a set of tokens is the pathway scores of a conversation made of only those tokens,
   run through the encoder and the factor scores.
 - The value of no tokens at all is the `base_values`.
-- The tokens are added one at a time in a random order, and each is credited with the change in
-  value it makes. A token's score is its average credit over many orderings.
+- Starting from no tokens, the tokens are added back one at a time in a random sequence, which has
+  nothing to do with their order in the message, and each is credited with the change in value it
+  makes. A token's score is its average credit over many orderings.
 
 In every ordering the credits add up exactly to the full score minus the base, so the
 `shap-additivity` check holds whatever the number of orderings. `[CLS]` and `[SEP]` score zero.
 Every word scores on every pathway, and a word's score varies from message to message.
+
+This follows how the Yelp dataset's word scores were made. They came from the SHAP library, which
+hides a word by putting DistilBERT's mask token in its place. That token is one DistilBERT learned
+in training to stand for a word it can't see. The library then averages each word's effect over
+many sets of hidden and shown words (see [SHAP in terminology.md](data/terminology.md#shap)). The
+trained encoder has no mask token, and it doesn't need one. It reads only word shares, not a
+sequence of tokens, so a hidden word is left out of the counts, and the shares are taken over the
+words that remain. That does the job the mask token does for DistilBERT: the model treats the word
+as absent. Which sets of words get tried differs: here they come from random orderings, and the
+library picks its own.
 
 The generator uses 1024 orderings. Fewer leave word scores noticeably dependent on the random
 orderings. Measured on this model, at 128 orderings two runs with different SHAP seeds differ by a
