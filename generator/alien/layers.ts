@@ -1,11 +1,10 @@
-import { Network } from "../../src/core/network/network";
+import { Network, networkSizes } from "../../src/core/network/network";
 import { ModelLayer } from "../../src/core/types/s3-data";
 
 /**
- * What is wrong with a dataset's layer description, one sentence each; empty when it is sound.
- * With a network, the layers must be the network's shape: its vocabulary, then each weight layer's
- * row count. The layers with an activation offset must cover the recorded activation vector,
- * 0 … neuronCount − 1, each neuron once, in list order.
+ * What is wrong with a dataset's layer description, one sentence each; empty when it is sound. The
+ * rules are those of `metadata.layers` in docs/data/s3-data-format.md, with `neuronCount` the length
+ * of the recorded activation vector.
  */
 export function layerProblems(layers: readonly ModelLayer[], neuronCount: number, network?: Network): string[] {
   const problems: string[] = [];
@@ -18,7 +17,7 @@ export function layerProblems(layers: readonly ModelLayer[], neuronCount: number
   });
 
   if (network) {
-    const sizes = [network.vocabulary.length, ...network.layers.map(layer => layer.weights.length)];
+    const sizes = networkSizes(network);
     if (layers.length !== sizes.length) {
       problems.push(`the description has ${layers.length} layers, but the network has ${sizes.length}`);
     } else {
