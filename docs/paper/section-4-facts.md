@@ -85,6 +85,42 @@ Datasets:
   - Source: docs/data/neural-pathways-review.md, "Open question"
   - Checked against: doc only
 
+- **F53. The Yelp result was "a poor teaching artifact."**
+  - Value: "That is an honest research result and a poor teaching artifact. A student following the
+    workflow to its end finds nothing, which teaches that the method doesn't work rather than
+    teaching how the method works." doc/datasets.md says the same: "a fine research result but a
+    poor lesson."
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md,
+    "Motivation"; doc/datasets.md, "How we got here"
+  - Checked against: doc only
+
+- **F54. Three reasons for an invented language, in priority order.**
+  - Value: (1) "Students cannot shortcut by reading. With a Yelp review, a student reads 'the food
+    was awful' and knows the answer; the pathways are then redundant decoration. Alien text is
+    opaque, so the pathways, attributes, and word effects are the only route to an answer. The
+    observer's notes become the only window into meaning." (2) "Pathways can be designed to have
+    meaning. The generative factors are chosen in advance, so each pathway maps to something
+    nameable. This is the direct fix for the documented failure." (3) "The vocabulary is small
+    enough to fully inspect," so a student can see every word's effect on every pathway "rather
+    than sampling from a 30k-word vocabulary." (The spec said ~40 words; the three-pathway dataset
+    has 30.)
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Why an
+    invented language"
+  - Checked against: doc only
+
+- **F55. The first design was a worked example, with an honesty constraint.**
+  - Value: "No model is trained; no Factor Analysis is run." The dataset "demonstrates how the
+    method works. It is not evidence that a model learned anything, because no model exists... a
+    worked example, in the same sense that a physics problem with frictionless surfaces is a worked
+    example." "Any curriculum material built on it must not claim otherwise." Later work added
+    activations with a factor analysis check, a fitted model, and a separate trained model.
+  - Kind: documented technical fact
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Decisions"
+    and "Honesty constraint"
+  - Checked against: doc only
+
 ## 2.2 Dataset structure and generation
 
 - **F8. The setting: recorded alien conversations, with observer field notes.**
@@ -234,6 +270,79 @@ Datasets:
   - Source: docs/alien-dataset-realism.md, "Why it is built this way";
     docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md, "What changes for students"
   - Checked against: doc only
+
+- **F56. The scenario question.**
+  - Value: "Based on this conversation, is now a good time to approach them?", chosen because "it
+    has real stakes for the observer, and because it cannot be answered by translating the words —
+    it is about the state of the encounter, not its content."
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Scenario"
+  - Checked against: doc only
+
+- **F57. What the field notes must contain.**
+  - Value: (1) "Evidence for every attribute, hidden ones included," or commissioning reveals
+    something the notes never supported. (2) "Material that is not an attribute. If every phrase
+    maps to some attribute, a reader can enumerate the attribute set from the notes and the
+    exercise degenerates into reading answers off a menu." (3) Enough variety that notes don't
+    read robotically. "Deciding what is not worth coding is part of real coding work."
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "What the notes
+    must contain"
+  - Checked against: generator summary ("note-evidence")
+
+- **F58. Hidden attributes are "commissioned," modeling qualitative coding.**
+  - Value: A hidden attribute is in the data but not shown until the student commissions a
+    (fictional) coder to code it. "This models the real constraint in qualitative research: coding
+    costs effort, so you must choose what to look for before you know whether it will pay off."
+    The bias attribute is hidden among three hidden decoys: "Four candidates and one payoff is the
+    designed situation." A pathway that correlates with nothing visible "sends them to read the
+    notes of its highest-scoring conversations, and scarcity language is what they find there."
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Attribute
+    visibility" and "The detectability ladder";
+    docs/superpowers/specs/2026-08-04-attribute-commissioning-design.md, "Overview" and "Scope"
+  - Checked against: generator summary ("attributes", hidden column)
+
+- **F59. The bias attribute was chosen because it is arguable.**
+  - Value: `resource_stressed` was chosen over "an obviously-illegitimate attribute such as group
+    markings" "precisely because it is arguable. A student can reasonably object that
+    resource-stressed groups might genuinely be more volatile, and therefore that the model is right
+    to use it. That objection is the same one real biased systems are defended with." "Bias is a
+    normative claim, not a statistical property."
+  - Kind: documented pedagogical intention
+  - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The planted bias"
+  - Checked against: doc only
+
+- **F60. Attributes were first designed as a "detectability ladder."**
+  - Value: The original four-pathway design set `voices_raised` at r ≈ 0.85 (found "by eye, case by
+    case"), `engaged_in_task` ≈ 0.35 (the correlation matrix, not by eye), `group_size` ≈ 0.15 (the
+    correlation matrix only), and the hidden `resource_stressed` ≈ 0.78 (only after commissioning).
+    "This ladder is what justifies building the correlation views at all." Today's three-pathway
+    values are 0.65, 0.35 and 0.65, with `group_size` a decoy. No source gives the reason for the
+    move from 0.85 and 0.78 to 0.65.
+  - Kind: documented pedagogical intention (the ladder); documented technical fact (the values)
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "The
+    detectability ladder"; docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md
+  - Checked against: generator/alien-config.ts (today's values)
+
+- **F61. The activity uses three pathways; four was "a starting guess."**
+  - Value: "Four was a starting guess, chosen because more pathways seemed likely to make the
+    variance and orthogonality constraints easier to satisfy, not because the activity needs four."
+    Two roles "are load-bearing and cannot be cut": P0 carries the truth, and the last pathway
+    carries the bias. The bias pathway keeps the same ten words in both datasets so the pivotal step
+    reads the same. "The student lesson uses the three-pathway dataset."
+  - Kind: documented technical fact
+  - Source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why",
+    "What the three-pathway dataset is" and "Vocabulary: thirty words"; doc/datasets.md, "How we
+    got here"
+  - Checked against: generator/alien-config.ts (comment on the vocabulary)
+
+- **F62. The constructed activations were given 0.90 explained variance to match Yelp.**
+  - Value: "Matches the yelp fits and the NNMaker rule of adding pathways until 90%. Gives a clean
+    elbow at the authored pathway count."
+  - Kind: documented technical fact
+  - Source: docs/superpowers/specs/2026-09-15-alien-activations-design.md, "Decisions"
+  - Checked against: generator summary (F39's elbow: 0.817 at two, 0.901 at three, 0.903 at four)
 
 ## 2.3 The models and their training
 
@@ -505,6 +614,364 @@ Datasets:
   - Source: generator summary; generator/alien/outcomes.ts
   - Checked against: generator summary ("model coefficients")
 
+- **F63. The activity's sequence and end goal.**
+  - Value: Students explore the notes and visible attributes, find that the model's errors look
+    patterned, learn correlations, find that no visible attribute explains the errors, turn to
+    pathways to see what the model "learned," find the pathway that correlates with errors, read
+    the notes of its highest-scoring conversations, spot scarcity language, and commission
+    `resource_stressed`, which correlates with the errors, the bias pathway and the right answers:
+    "the model didn't invent the bias. It learned it from the right answers it was trained on." The
+    end: "Hopefully at this point they can see why understanding what a model has learned is a
+    useful tool for detecting bias in a model. And pathways are one way to do that."
+  - Kind: documented pedagogical intention
+  - Source: docs/possible-activity.md, "Process"
+  - Checked against: doc only
+
+## Decisions
+
+Each decision names the alternatives its sources considered, the reason they give, and what it
+cost. "Why this one" quotes or closely paraphrases the source. Where no source gives a reason, it
+says [DESIGN RATIONALE NEEDED].
+
+### The world and the language
+
+- **D1. Teach with an invented language, not natural-language data.**
+  - Decision: Build a synthetic dataset of conversations in an invented language instead of using
+    the Yelp reviews and DistilBERT model the method was developed on.
+  - Alternatives considered: The Yelp data, which the lab tools still support.
+  - Why this one: On Yelp, only two pathways could be interpreted, so "a student following the
+    workflow to its end finds nothing." An invented language stops students reading the answer off
+    the text, lets pathways be designed to have meaning, and keeps the vocabulary small enough to
+    inspect completely.
+  - What it traded off: Students don't analyze a real model of real text. The world, its
+    categories and its answers are authored, so what students find is what was put there; the
+    sources state this as an honesty constraint (F55) rather than as a cost.
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md,
+    "Motivation" and "Why an invented language"
+  - Facts: F1, F3, F53, F54, F55
+
+- **D2. An alien encounter, with a question about the state of the encounter.**
+  - Decision: Conversations among aliens, recorded by observers who want to know whether it is a
+    good time to approach.
+  - Alternatives considered: none stated
+  - Why this one: The question "has real stakes for the observer" and "cannot be answered by
+    translating the words." Why aliens specifically, rather than another invented setting: [DESIGN
+    RATIONALE NEEDED]
+  - What it traded off: none stated. docs/possible-activity.md lists stretches in the story, such
+    as transcripts not saying which alien spoke.
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Scenario";
+    docs/possible-activity.md, "Stretches with the current story design"
+  - Facts: F8, F56
+
+- **D3. Words carry weights, not meanings.**
+  - Decision: Each word has only a weight on one pathway. No glosses; word groups are numbered.
+  - Alternatives considered: none stated
+  - Why this one: "Meaning is emergent rather than designed... nothing generated these words from
+    meaning, so documenting meanings would assert something untrue." Words should be "pronounceable
+    and visually distinct, so a student can hold a few in mind."
+  - What it traded off: The notes are students' only window into meaning. docs/possible-activity.md
+    floats giving translations of common words as a clue, which this rules out.
+  - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Vocabulary";
+    generator/alien/config-common.ts, comment on `WORD_GROUPS`
+  - Facts: F10, F11, F54
+
+- **D4. A pathway score is a sum of word weights, so word contributions are exact.**
+  - Decision: In the constructed dataset, a conversation's pathway score is the sum of its words'
+    weights, standardized, with no noise term; word selection is tilted by latent factors.
+  - Alternatives considered: none stated
+  - Why this one: "SHAP values are exact by construction, not fabricated." "No noise term is added
+    to the score, because noise would break additivity; the randomness comes from word selection."
+  - What it traded off: Each word counts on one pathway, the same in every message, unlike a real
+    model, where every word affects every pathway and depends on context (the trained model shows
+    this, F44).
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md,
+    "Decisions"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Pathway
+    scores"
+  - Facts: F13, F14, F44
+
+- **D5. Distinct word magnitudes.**
+  - Decision: Five magnitudes per half-group instead of one.
+  - Alternatives considered: A single magnitude.
+  - Why this one: One magnitude gives "only ~21 distinct scores across the whole corpus, which reads
+    as obviously synthetic."
+  - What it traded off: none stated
+  - Source: generator/alien/config-common.ts, comment on `MAGNITUDES`
+  - Facts: F10, F12
+
+- **D6. Field notes from templates, with evidence for every attribute and material that isn't one.**
+  - Decision: Template notes, deterministic at build time, that attest every attribute and include
+    filler.
+  - Alternatives considered: Notes written by a large language model, cached. Not built.
+  - Why this one: Build-time generation must be deterministic and need no credentials. Every
+    attribute needs evidence so commissioning is believable; filler stops students "reading answers
+    off a menu."
+  - What it traded off: Template notes risk reading robotically, so variety is required.
+  - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The seam" and
+    "What the notes must contain"; generator/alien/notes.ts
+  - Facts: F19, F57
+
+### What students are meant to find
+
+- **D7. Attributes with graded correlations, and a hidden bias attribute.**
+  - Decision: Three attributes follow pathways at different strengths; six are decoys; four are
+    hidden until commissioned, the bias attribute among them.
+  - Alternatives considered: The overview's six visible attributes. A commissioning budget, dropped:
+    "the constraint belongs to the curriculum rather than the app."
+  - Why this one: A "detectability ladder" so that "discovery requires progressively better tools
+    rather than progressively more staring." Hidden attributes model qualitative coding, where
+    "you must choose what to look for before you know whether it will pay off." "Four candidates
+    and one payoff is the designed situation." Why today's correlations are 0.65 / 0.35 / 0.65
+    instead of the ladder's 0.85 / 0.35 / 0.78: [DESIGN RATIONALE NEEDED]
+  - What it traded off: none stated
+  - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Motivation",
+    "Attribute visibility" and "The detectability ladder";
+    docs/superpowers/specs/2026-08-04-attribute-commissioning-design.md, "Decisions"
+  - Facts: F16, F17, F58, F60
+
+- **D8. An arguable bias attribute.**
+  - Decision: The model is biased with respect to `resource_stressed`, a feature of the
+    surroundings.
+  - Alternatives considered: "An obviously-illegitimate attribute such as group markings."
+  - Why this one: Students can object that the model is right to use it, which is "the same one
+    real biased systems are defended with." "Bias is a normative claim, not a statistical property."
+  - What it traded off: Students may conclude the model is right (F49). The sources treat this as
+    the lesson, and the rebuild raised it as a risk.
+  - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The planted bias"
+  - Facts: F18, F49, F59
+
+- **D9. Three pathways, not four.**
+  - Decision: The activity uses the three-pathway dataset: P0 carries the truth, P1 a pattern the
+    answer doesn't depend on, P2 the bias.
+  - Alternatives considered: The four-pathway dataset, kept for the lab.
+  - Why this one: "Four was a starting guess." The question was "how few pathways the activity can
+    run on and still be compelling." P0 and the bias pathway are load-bearing. The bias pathway
+    keeps the same ten words so the pivotal step reads the same in both.
+  - What it traded off: "One fewer column to work through before the bias pathway turns up. That
+    makes the activity marginally easier." Difficulty was "deliberately not compensated."
+  - Source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why", "What
+    the three-pathway dataset is" and "Difficulty is deliberately not compensated"
+  - Facts: F15, F61
+
+- **D10. A 55 / 35 / 10 variance split.**
+  - Decision: P0 55%, P1 35%, P2 (bias) 10% of the summed word-score variance.
+  - Alternatives considered: Reusing the four-pathway scales, about 65 / 24 / 12. Mirroring the real
+    Yelp data's 82 / 5 / 1 / 1.
+  - Why this one: The 65 / 24 / 12 profile "shifts both P0 and the bias pathway away from their
+    four-pathway values." Against Yelp's profile: "deliberately less lopsided... so all four
+    pathways are legible in the UI."
+  - What it traded off: The split is less like the real model's. The bias pathway carries the least
+    variance, which keeps it from being the first thing a student sees [interpretation (ours)].
+  - Source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Variance
+    split: 55 / 35 / 10"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md,
+    "Pathway scores"
+  - Facts: F15
+
+### Making the model's bias learnable
+
+- **D11. The bias comes from an unrecorded cause, hunger, not from a hand-written penalty.**
+  - Decision: The right answer depends on P0 and on hunger, which is common in stressed groups and
+    recorded nowhere. Resource stress itself has no effect.
+  - Alternatives considered: The first design, where the right answer ignored resource stress and
+    the model added a penalty for it. Cues for hunger in the text and a two-part (concept
+    bottleneck) model are recorded as ideas, not built.
+  - Why this one: "No training could have produced that model, since nothing in the data rewarded
+    treating stressed groups differently." "Reviewers who know machine learning have noticed." It
+    mirrors how real bias arises: an attribute stands in for a cause the model can't see.
+  - What it traded off: The model is wrong in both directions, not only against stressed groups.
+    Error rates became results to tune toward, not inputs. Students may side with the model until
+    hunger is collected. The bias still comes from information the model never had.
+  - Source: docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md, "Intent" and "What
+    changes for students"; docs/alien-dataset-realism.md, "How a model ends up biased", "Why it is
+    built this way" and "Ideas under consideration"
+  - Facts: F20, F21, F22, F23, F26, F47, F49
+
+- **D12. The constructed model is a fit to the right answers.**
+  - Decision: A regularized logistic regression of the right answer on the pathway scores is the
+    model.
+  - Alternatives considered: A written model, with a check that training would land near it.
+  - Why this one: The written model "leaves the reviewers' objection half answered." A fit makes
+    "learning from the data reproduces the model" true by construction.
+  - What it traded off: Exact control over error rates.
+  - Source: docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md, "Approaches
+    considered"
+  - Facts: F24, F25, F46
+
+- **D13. Pathway importance is fitted to the model's probabilities.**
+  - Decision: Importance is an L2-regularized (C = 1) logistic fit of the model's probabilities on
+    the pathway scores, with an intercept.
+  - Alternatives considered: The model's own weights; a regularized fit to the model's yes-or-no
+    predictions.
+  - Why this one: The model's weights aren't a fit, so they only work where the project built the
+    model; a fit works however the pathways were made. A fit to yes-or-no predictions lets the
+    penalty set the weights' size (about 2.5 times the model's), which contradicts the model.
+  - What it traded off: On the constructed data it nearly reproduces the model (1 disagreement in
+    800), which may overstate how well pathways summarize a real model (F42's 56 of 800 in the
+    trained data) [interpretation (ours)].
+  - Source: docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md, "Approaches
+    considered"; docs/alien-dataset-realism.md, "Importance is fitted to the model's
+    probabilities, with regularization"
+  - Facts: F42
+
+- **D14. One set of conversations, with no test set.**
+  - Decision: The 800 conversations are the ones the model was trained on.
+  - Alternatives considered: A second set of conversations, described as a change of setting, is an
+    open idea.
+  - Why this one: The story is "what did the model learn, and is it fair?" A second set must not be
+    called a test set: "To someone who works in machine learning, a test set is a random sample from
+    the same pool of data as the training set."
+  - What it traded off: Students can't ask how the model does on new conversations.
+    [interpretation (ours)]
+  - Source: docs/alien-dataset-realism.md, "One set of conversations" and "A second set of
+    conversations"
+  - Facts: F9
+
+### Activations and the network students see
+
+- **D15. 14 neurons, explaining 0.90 of the activations' variance.**
+  - Decision: The constructed dataset has 14 neurons, built so three pathways explain 0.90 of their
+    variance.
+  - Alternatives considered: 16 neurons, which the ticket asked for.
+  - Why this one: 14 "is what the UI/UX designs show" and clears the identifiability floor. 0.90
+    "matches the yelp fits and the NNMaker rule of adding pathways until 90%. Gives a clean elbow at
+    the authored pathway count."
+  - What it traded off: A real model trained on these conversations reaches only 0.26 (F41), so the
+    constructed data shows pathways summarizing a model far better than they do in a trained one
+    [interpretation (ours)].
+  - Source: docs/superpowers/specs/2026-09-15-alien-activations-design.md, "Decisions" and "Why 14
+    neurons is enough"; docs/alien-activations.md, "Why 14 neurons"
+  - Facts: F28, F29, F39, F62
+
+- **D16. The drawn network approximates the activations instead of generating them.**
+  - Decision: The 10 → 8 → 6 → 2 network is fitted so its hidden units track the 14 authored
+    neurons and its outputs reproduce every prediction.
+  - Alternatives considered: Fit the network, then use its own hidden values as the activations, so
+    the pathways come from exactly what is drawn.
+  - Why this one: Factor analysis recovers pathways only from neurons whose variation is their own;
+    the second hidden layer is computed from the first, and including both blends the pathways. A
+    network that generates the data needs about 10 neurons in one layer fed by 13 inputs, and a
+    different diagram. A student sees signs, rankings, bands and gauges, not exact values, so close
+    tracking keeps every view consistent.
+  - What it traded off: The drawn network's hidden values are only approximately the activations
+    the pathways come from (r 0.87–0.95). Refitting factor analysis on the network's own values
+    would show the mismatch. A network that generates the data is a planned follow-up.
+  - Source: docs/superpowers/specs/2026-10-16-alien3-network-design.md, "Why approximate, not
+    generate" and "Decisions"; docs/factor-analysis-dependent-neurons.md
+  - Facts: F30, F38
+
+### The trained model
+
+- **D17. Train a real model, without the pathways, and find the pathways afterward.**
+  - Decision: A second dataset scores the same conversations with a model trained on their words;
+    its pathways come from factor analysis on its neurons.
+  - Alternatives considered: A classifier on the pathway scores or factor scores, "rejected as
+    cheating."
+  - Why this one: "The approach the activity teaches is that someone else built a model and we try
+    to understand it with pathways. So the model must be built without the pathways." It answers "no
+    training could have produced this model" "with a model that was produced."
+  - What it traded off: The pathways summarize the model less well (F41, F42).
+  - Source: docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Intent", "Anti-goals"
+    and "What model to train"
+  - Facts: F6, F31, F32, F51
+
+- **D18. An autoencoder and a classifier, not an end-to-end classifier.**
+  - Decision: Train the 14 neurons to reconstruct the conversation, then fit a classifier on them.
+  - Alternatives considered: An end-to-end classifier, words → 14 neurons → right answer.
+  - Why this one: The end-to-end classifier either memorized hunger (99–100% accuracy, no bias left
+    to find) or, regularized, kept only P0 and P2 and lost P1. The autoencoder's neurons "have to
+    describe the whole conversation, not only what predicts the right answer, so all three pathways
+    are in them."
+  - What it traded off: A two-stage model is less like the classifiers students hear about.
+    [interpretation (ours)]
+  - Source: docs/alien-trained-model.md, "Why an autoencoder";
+    docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "What model to train"
+  - Facts: F32, F34
+
+- **D19. Word shares as input, and averaged pathway scores.**
+  - Decision: The model reads each word's share of the conversation; the trained world's pathway
+    scores average weight per word.
+  - Alternatives considered: Word counts and summed scores, as in the constructed dataset.
+  - Why this one: "So a conversation's length can't reach the neurons." With summed scores, "the
+    authored pathways partly measure how long a conversation is, and nothing in the neurons could
+    match that."
+  - What it traded off: The trained world's scores differ slightly from the constructed ones (r
+    0.95).
+  - Source: docs/alien-trained-model.md, "Word shares and averaged pathway scores"
+  - Facts: F14, F31
+
+- **D20. Dropout during training.**
+  - Decision: Each neuron is switched off at random half the time during training.
+  - Alternatives considered: No dropout.
+  - Why this one: It spreads each pathway across several neurons, which then "rise and fall
+    together, and that is what factor analysis measures." It raised the explained variance from
+    0.16 to about 0.26.
+  - What it traded off: none stated; accuracy, bias and recovery were "essentially unchanged."
+  - Source: docs/alien-trained-model.md, "Dropout"
+  - Facts: F32, F41
+
+- **D21. No factor rotation.**
+  - Decision: The trained factors are not rotated.
+  - Alternatives considered: Varimax rotation.
+  - Why this one: Varimax made recovery worse (no seed reached 0.94; seed 2 fell to 0.88 / 0.90 /
+    0.86), because dropout spreads each pathway across neurons. "It's left out because it did worse,
+    not to match the real pipeline."
+  - What it traded off: none stated
+  - Source: docs/alien-trained-model.md, "Finding the pathways";
+    docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Pathways"
+  - Facts: F40
+
+- **D22. Three pathways, with the explained variance reported as measured.**
+  - Decision: Three trained pathways, though they explain 0.256 of the neurons' variance.
+  - Alternatives considered: NNMaker's rule, adding pathways until 90%; tuning toward 0.90.
+  - Why this one: The rule "would never stop here": explained variance levels off at about 0.30, and
+    extra pathways "follow two or three random words." The low value is "mostly the conversations,
+    not the model": the word inputs themselves carry about 21%.
+  - What it traded off: The pathways describe about a quarter of what the neurons do.
+  - Source: docs/alien-trained-model.md, "Explained variance, and why it is low"
+  - Facts: F37, F41
+
+- **D23. Importance may disagree with the model, and isn't tuned to agree.**
+  - Decision: Importance agrees with the trained model on 93% of conversations; the check sets a
+    floor of 91%, not a match.
+  - Alternatives considered: Tuning importance to match the model.
+  - Why this one: "That is the honest relation between a model and its pathways... Teaching that the
+    pathways always explain the model would teach a misconception."
+  - What it traded off: A student predicting from pathways alone gets 56 of 800 conversations wrong.
+  - Source: docs/alien-trained-model.md, "Importance disagrees more often";
+    docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Anti-goals"
+  - Facts: F42, F48
+
+- **D24. Word contributions measured by permutation SHAP.**
+  - Decision: 1,024 random orderings per conversation, copies of a word averaged.
+  - Alternatives considered: 128 orderings; pairing each ordering with its reverse.
+  - Why this one: The trained scores aren't a sum over words. At 128 orderings, word scores depended
+    noticeably on the random orderings and some changed sign; pairing didn't help.
+  - What it traded off: About two minutes per generator run.
+  - Source: docs/alien-trained-model.md, "Word contributions"
+  - Facts: F44
+
+- **D25. A seed search, with a recovery bar of 0.94.**
+  - Decision: Encoder seed 2, one of the 2 of 20 seeds tried that recover every pathway at r ≥ 0.94.
+  - Alternatives considered: Other seeds, most of which mix P0 and P1.
+  - Why this one: Seed 2 has the higher lowest recovery. In the seeds that mix, the pathways are
+    still in the neurons: allowing any rotation of the three factors recovers each at 0.96–0.98.
+  - What it traded off: The model is selected for clean recovery, which a reader may see as
+    choosing a favorable run [interpretation (ours)].
+  - Source: docs/alien-trained-model.md, "The encoder seed";
+    docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Seed"
+  - Facts: F35
+
+- **D26. The activity keeps the constructed dataset; the trained one sits beside it.**
+  - Decision: Students use the constructed dataset. The trained dataset is in the lab, for the
+    project leaders to compare.
+  - Alternatives considered: Switching the activity to the trained dataset.
+  - Why this one: The trained dataset "is experimental... The activity keeps using the constructed
+    dataset until someone decides otherwise."
+  - What it traded off: Students analyze a model whose pathways were authored and whose drawn
+    network approximates its activations.
+  - Source: docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Intent";
+    docs/alien-dataset-realism.md, "The goal: a model that was actually trained"
+  - Facts: F51
+
 ## Gaps and questions
 Each question names who can answer it and which facts or subsections it affects.
 
@@ -566,3 +1033,33 @@ Each question names who can answer it and which facts or subsections it affects.
   - Affects: 2.3, 2.4. Factor analysis, logistic regression with L2 regularization, autoencoders,
     Adam, dropout and SHAP each need a citation. The repo names none except Fiacco's thesis (F2)
     and, for an idea not built, Koh et al., "Concept Bottleneck Models" (ICML 2020).
+
+- **Q12. Why aliens?**
+  - Audience: learning scientist
+  - Affects: D2, 2.1. The sources explain why the language is invented and why the question is
+    about the encounter, but not why the setting is alien rather than another invented one. For
+    example, was it to avoid students' prior knowledge or real-world stereotypes? [DESIGN RATIONALE
+    NEEDED]
+
+- **Q13. Why did the attribute correlations move from the ladder's values?**
+  - Audience: developer
+  - Affects: D7, F60. The overview designed `voices_raised` at about 0.85 and `resource_stressed` at
+    about 0.78; both are 0.65 today. No source records why.
+
+- **Q14. Is the orthogonality check's stated reason still current?**
+  - Audience: developer
+  - Affects: F15. The generator spec says pathways must be orthogonal so the right answer can't
+    track resource stress through P0. Since the rebuild, the right answer tracks resource stress on
+    purpose, through hunger. The check still runs; its reason in the spec is stale.
+
+- **Q15. Will students ever get translations of words?**
+  - Audience: learning scientist
+  - Affects: D3. docs/possible-activity.md floats translations of common words as a clue; the
+    generator spec rules out glosses because they would "assert something untrue."
+
+- **Q16. What are students told about how the model was made?**
+  - Audience: learning scientist
+  - Affects: D1, D26, 2.5. The original honesty constraint said curriculum materials "must not
+    claim" the dataset shows a model learned anything. Since the rebuild, the constructed model is
+    fitted to the right answers. How the curriculum describes the model to students bears on what
+    the paper can say.
