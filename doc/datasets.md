@@ -24,8 +24,8 @@ lesson can run on. The student lesson uses the three-pathway dataset.
 | `alien3` | The same generator with three planted pathways | `npm run generate:alien`, written to `dist/alien-data-3/` | 800 conversations | 14 | 3 (`alien-fa-3`) | The student lesson, and the lab tools |
 | `alien3-trained` | The same conversations, but the neurons, predictions and pathways come from a model trained on the conversations' words ([docs/alien-trained-model.md](../docs/alien-trained-model.md)) | `npm run generate:alien-trained -- --upload vN`, which writes it to `data/alien-data-3-trained/` (ignored by git) and publishes it to S3 as version `vN` (`models-resources/neural-pathways/data/alien-3-trained/vN/`); `baseUrl` names the version the lab reads | 800 conversations | 14 | 3 (`alien-fa-3-trained`) | The lab tools |
 
-Each dataset's index describes its model's layers in `metadata.layers`, which the Lab Explorer's
-Network view draws.
+Each dataset's index describes the layers behind its activations in `metadata.layers`, which the
+Lab Explorer's Network view draws.
 
 None of the alien datasets is committed. `npm start` and `npm run build` generate the constructed
 ones (`alien` and `alien3`), and a deploy publishes them at each build's root (see

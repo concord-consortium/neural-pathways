@@ -194,6 +194,11 @@ one thing, or one name for two things, settle it and add it here.
 
 ## The Lab Explorer's Network view
 
+- **layer description:** `metadata.layers`, a dataset's list of the layers behind its activations,
+  input to output (`docs/data/s3-data-format.md`).
+- **recorded layer:** a layer whose neurons' values the dataset holds as activations: it has an
+  `activation_offset`. The view marks it and draws the others hollow. Not the **unrecorded
+  factor**, a cause the observers never note.
 - **connection block:** the gray shape joining two neighboring columns when their weights aren't
   drawn one by one: the dataset publishes none, they don't fit the layer description, or a column is
   a grid. Not "band", which is an edge's width tier (`magnitudeBand`), and not "wire", the production

@@ -176,9 +176,9 @@ Block by block:
   what stopped it, the time, and the smallest margin. Healthy: `stopped by the margin`, in a
   second or two. `stopped by the cap` means fitting ran out of epochs;
   `network-reproduces-classification` then fails and says to try another `network.seed`.
-- **Self-checks** — fifteen `PASS`/`FAIL` lines for the four-pathway dataset and seventeen for alien3,
-  each with the measured value it was judged on. Healthy: all of them read `PASS`. Any `FAIL` also
-  prints exit code 1 from `npm run generate:alien`. Section 5 covers each check.
+- **Self-checks** — fifteen `PASS`/`FAIL` lines for the four-pathway dataset and seventeen for
+  alien3, each with the measured value it was judged on. Healthy: all of them read `PASS`. Any
+  `FAIL` also prints exit code 1 from `npm run generate:alien`. Section 5 covers each check.
 
 A bug is any block whose numbers don't match the description above — e.g. a
 variance split that's badly off, a pathway correlation far from 0, or a
@@ -509,15 +509,16 @@ count or `SCALE`'s target variance.
 
 ### layers-describe-the-data
 
-Checks `metadata.layers`, the description the Lab Explorer's Network view draws, against the data.
-The layers that record activations must cover each item's activation vector exactly, from 0 to the
-last neuron with no gaps or overlaps, and where the dataset has a network the layer sizes must be
-the network's: its vocabulary's length, then each weight layer's row count. The four-pathway
+Checks `metadata.layers`, the description the Lab Explorer's Network view draws, against the data
+by the rules in `docs/data/s3-data-format.md`. The layers that record activations must cover each
+item's activation vector exactly. Where the dataset has a network, the layer sizes must also be the
+network's. The four-pathway
 dataset's description is one layer of 14 constructed neurons (`1 layer covers 14 recorded neurons`);
 alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `and match the network`. A
 failure means the description (`constructedLayers` in `generator/alien/layers.ts`, or
 `trainedLayers` in `generator/alien-trained/model.ts`) and the network or the activations have
-drifted apart; the detail names the layer and the two numbers that disagree.
+drifted apart; the detail says what disagrees: a layer whose size isn't the network's, or
+activations that no layer covers or that two layers share.
 
 ### network-reproduces-classification (alien3 only)
 
@@ -611,12 +612,13 @@ self-checks
   PASS  decoys-are-decoys                 largest decoy correlation 0.0783 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0722 (limit 0.12)
   FAIL  fa-recovers-pathways              P1 came back as factor 2, not in the authored order; P1 scores r 0.807 < 0.94; P1 loadings cos 0.917 < 0.97; P2 came back as factor 3, not in the authored order; P2 scores r 0.894 < 0.94; P2 loadings cos 0.956 < 0.97; P3 came back as factor 1, not in the authored order; P3 scores r 0.862 < 0.94; P3 loadings cos 0.736 < 0.97. Recovered: P0->F0 r 0.994 cos 0.999, P1->F2 r 0.807 cos 0.917, P2->F3 r 0.894 cos 0.956, P3->F1 r 0.862 cos 0.736
+  PASS  layers-describe-the-data          1 layer covers 14 recorded neurons
 ```
 
 Every number moved — the variance split is off by a point or two instead of
 exact, the pathway correlations are larger (though still well inside the 0.12
-orthogonality limit), the rarest word count changed from 291 to 302 — and thirteen
-of the fourteen four-pathway checks still pass, same as at the shipped seed. **The fourteenth,
+orthogonality limit), the rarest word count changed from 291 to 302 — and fourteen
+of the fifteen four-pathway checks still pass, same as at the shipped seed. **One,
 `fa-recovers-pathways`, fails here**: only `P0` comes back as its own factor in
 authored order — `P1`, `P2` and `P3` come back permuted (as `F2`, `F3` and `F1`)
 with every score correlation and loading cosine below the 0.94/0.97 thresholds
@@ -624,7 +626,7 @@ with every score correlation and loading cosine below the 0.94/0.97 thresholds
 therefore exits 1 at this seed. Read together with section 4: the shipped seed
 20260803 clears factor-analysis recovery comfortably (r 0.96–0.99), but that
 margin is not guaranteed at an arbitrary seed — `seed: 42` is a genuine
-counterexample, not a flaky test. The other thirteen checks have wider margins, but
+counterexample, not a flaky test. The other fourteen checks have wider margins, but
 they are not guaranteed at every seed either; a reseed can occasionally fail one.
 For example, setting `threePathwayConfig`'s `seed` to 777 fails
 `network-tracks-activations` (neuron 8 at r 0.833 on this machine, against 0.85).
@@ -699,7 +701,7 @@ Delete the line you added and confirm `git diff generator/alien-config.ts` is
 empty.
 
 **After both exercises**, run `npm run generate:alien` once more and confirm it
-prints thirty `PASS` lines, fourteen for the four-pathway dataset and sixteen for alien3,
+prints thirty-two `PASS` lines, fifteen for the four-pathway dataset and seventeen for alien3,
 and exits 0. The config is back to what ships.
 
 ## 9. Inspecting the output files
