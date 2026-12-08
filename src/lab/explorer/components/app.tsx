@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useDeferredValue, useCallback, useEffect, useRef } from "react";
 import { filter, parse } from "liqe";
 import { S3Index, S3Item, S3ShapBucket, ItemShapData } from "../../../core/types/s3-data";
-import { ScaleMode, ScaleExtents, WordColorMode, WordScaleScope, ViewMode } from "../types/explorer-data";
+import { ScaleMode, ScaleExtents, VIEW_MODES, WordColorMode, WordScaleScope, ViewMode } from "../types/explorer-data";
 import { fetchIndex, fetchShap } from "../../../core/data-loader";
 import { flattenItem } from "../utils/flatten-item";
 import { buildSeries } from "../utils/build-series";
@@ -69,8 +69,6 @@ function parseCommissioned(value: string | undefined): ReadonlySet<string> {
   if (!value) return NO_COMMISSIONS;
   return new Set(value.split(",").filter(Boolean));
 }
-
-const VIEW_MODES: ViewMode[] = ["explore", "correlations", "fields", "network"];
 
 /**
  * Anything unrecognized degrades to explore, the same way an unknown coded key

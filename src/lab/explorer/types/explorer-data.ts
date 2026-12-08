@@ -16,7 +16,9 @@ export interface ScaleExtents {
   perPathway: [number, number][];
 }
 
-export type ViewMode = "explore" | "correlations" | "fields" | "network";
+/** The Explorer's views, in toggle order. The type comes from the list, so a view can't be in one and not the other. */
+export const VIEW_MODES = ["explore", "correlations", "fields", "network"] as const;
+export type ViewMode = typeof VIEW_MODES[number];
 
 /**
  * One column of numbers aligned across an item list — either an external
