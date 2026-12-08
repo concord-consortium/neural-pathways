@@ -5,7 +5,7 @@ import { magnitudeBand } from "../../../core/network/network-scales";
 import { ModelLayer } from "../../../core/types/s3-data";
 import { useKeyboardScrollable } from "../../../core/use-keyboard-scrollable";
 import {
-  ColumnLayout, LABEL_LINE_HEIGHT, activationRange, layoutNetwork, weightBands, weightsFit,
+  ColumnLayout, LABEL_LINE_HEIGHT, activationRange, layoutNetwork, weightThresholds, weightsFit,
 } from "../utils/network-layout";
 import "./network-view.scss";
 
@@ -28,8 +28,8 @@ function describe(layer: ModelLayer): string {
   return [layer.name, neuronCount(layer.size), ...(range ? [range] : [])].join(", ");
 }
 
-/** A plain band from one column's neurons to the next's: fully connected, weights not drawn. */
-function bandPath(from: ColumnLayout, to: ColumnLayout): string {
+/** A plain connection block from one column's neurons to the next's: fully connected, weights not drawn. */
+function connectionBlockPath(from: ColumnLayout, to: ColumnLayout): string {
   return `M ${from.right} ${from.top} L ${to.left} ${to.top} `
     + `L ${to.left} ${to.bottom} L ${from.right} ${from.bottom} Z`;
 }
@@ -42,10 +42,10 @@ function bandPath(from: ColumnLayout, to: ColumnLayout): string {
 export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => {
   const [scrollerRef, scrollerProps] = useKeyboardScrollable<HTMLDivElement>();
   const layout = useMemo(() => (layers?.length ? layoutNetwork(layers) : null), [layers]);
-  const weighted = useMemo(
-    () => (layers && network && weightsFit(layers, network) ? { network, bands: weightBands(network) } : null),
-    [layers, network],
-  );
+  const weighted = useMemo(() => {
+    if (!layers || !network || !weightsFit(layers, network)) return null;
+    return { network, thresholds: weightThresholds(network) };
+  }, [layers, network]);
 
   if (!layers || !layout) {
     return (
@@ -59,7 +59,12 @@ export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => 
   const gaps = columns.slice(1).map((to, gap) => {
     const from = columns[gap];
     if (!weighted || from.gridded || to.gridded) {
-      return <path key={gap} className="network-view-band" data-testid="network-band" d={bandPath(from, to)} />;
+      return (
+        <path
+          key={gap} className="network-view-connection-block" data-testid="network-connection-block"
+          d={connectionBlockPath(from, to)}
+        />
+      );
     }
     const { weights } = weighted.network.layers[gap];
     return (
@@ -68,7 +73,7 @@ export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => 
           <line
             key={`${j}-${i}`} className="network-view-edge" data-testid="network-edge"
             x1={from.neurons[i].x} y1={from.neurons[i].y} x2={to.neurons[j].x} y2={to.neurons[j].y}
-            stroke={signColor(weight)} strokeWidth={EDGE_WIDTHS[magnitudeBand(weight, weighted.bands[gap])]}
+            stroke={signColor(weight)} strokeWidth={EDGE_WIDTHS[magnitudeBand(weight, weighted.thresholds[gap])]}
           />
         )))}
       </g>
@@ -92,7 +97,7 @@ export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => 
             </g>
           ))}
           {gaps}
-          {/* The outlines go over the bands, which cross the boxes' edges. */}
+          {/* The outlines go over the connection blocks, which cross the boxes' edges. */}
           {groups.map((group, i) => (
             <rect
               key={i} className="network-view-group-outline" data-testid="network-group-outline"

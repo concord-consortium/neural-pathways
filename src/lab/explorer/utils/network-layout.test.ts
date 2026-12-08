@@ -1,6 +1,6 @@
 import { Network } from "../../../core/network/network";
 import { ModelLayer } from "../../../core/types/s3-data";
-import { activationRange, layoutNetwork, weightBands, weightsFit } from "./network-layout";
+import { activationRange, layoutNetwork, weightThresholds, weightsFit } from "./network-layout";
 
 const yelp: ModelLayer[] = [
   { name: "CLS embedding", size: 768, group: "DistilBERT", activation_offset: 0 },
@@ -102,8 +102,8 @@ describe("weightsFit", () => {
   });
 });
 
-describe("weightBands", () => {
-  it("cuts each gap's bands from that gap's own |weights|", () => {
-    expect(weightBands(net)).toEqual([[3, 5], [10, 20]]);
+describe("weightThresholds", () => {
+  it("cuts each gap's thresholds from that gap's own |weights|", () => {
+    expect(weightThresholds(net)).toEqual([[3, 5], [10, 20]]);
   });
 });

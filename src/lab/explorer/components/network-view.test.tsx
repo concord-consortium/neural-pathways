@@ -4,7 +4,7 @@ import { signColor } from "../../../core/colors";
 import { Network } from "../../../core/network/network";
 import { magnitudeBand } from "../../../core/network/network-scales";
 import { ModelLayer } from "../../../core/types/s3-data";
-import { layoutNetwork, weightBands } from "../utils/network-layout";
+import { layoutNetwork, weightThresholds } from "../utils/network-layout";
 import { NetworkView } from "./network-view";
 
 const EMPTY = "This dataset doesn't describe its network.";
@@ -63,18 +63,18 @@ describe("NetworkView", () => {
     render(<NetworkView layers={small} network={net} />);
     const edges = screen.getAllByTestId("network-edge");
     expect(edges).toHaveLength(8);
-    const bands = weightBands(net);
+    const thresholds = weightThresholds(net);
     const widths = [1, 2, 3];
     // The first edge is the first weight: input 0 into encoder unit 0.
     expect(edges[0]).toHaveAttribute("stroke", signColor(1));
-    expect(edges[0]).toHaveAttribute("stroke-width", String(widths[magnitudeBand(1, bands[0])]));
+    expect(edges[0]).toHaveAttribute("stroke-width", String(widths[magnitudeBand(1, thresholds[0])]));
     // The second gap's first weight, 10, is mid against its own gap's weights (10, 20), though thick
     // against the first gap's.
     expect(edges[6]).toHaveAttribute("stroke-width", "2");
     // The last is the second output weight, negative and the gap's largest.
     expect(edges[7]).toHaveAttribute("stroke", signColor(-20));
     expect(edges[7]).toHaveAttribute("stroke-width", "3");
-    expect(screen.queryAllByTestId("network-band")).toHaveLength(0);
+    expect(screen.queryAllByTestId("network-connection-block")).toHaveLength(0);
   });
 
   it("runs each edge from its input neuron to its output neuron", () => {
@@ -88,37 +88,37 @@ describe("NetworkView", () => {
     expect(edge).toHaveAttribute("y2", String(columns[1].neurons[1].y));
   });
 
-  it("draws each group's outline over the bands, so a band doesn't hide a box's edge", () => {
+  it("draws each group's outline over the connection blocks, so a block doesn't hide a box's edge", () => {
     render(<NetworkView layers={yelp} />);
-    const [lastBand] = screen.getAllByTestId("network-band").slice(-1);
+    const [lastBlock] = screen.getAllByTestId("network-connection-block").slice(-1);
     for (const outline of screen.getAllByTestId("network-group-outline")) {
-      expect(lastBand.compareDocumentPosition(outline)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(lastBlock.compareDocumentPosition(outline)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     }
     expect(screen.getAllByTestId("network-group-outline")).toHaveLength(2);
   });
 
-  it("joins columns with plain bands when there are no weights", () => {
+  it("joins columns with plain connection blocks when there are no weights", () => {
     render(<NetworkView layers={small} />);
-    expect(screen.getAllByTestId("network-band")).toHaveLength(2);
+    expect(screen.getAllByTestId("network-connection-block")).toHaveLength(2);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
   });
 
-  it("joins columns with plain bands when the weights don't fit the description", () => {
+  it("joins columns with plain connection blocks when the weights don't fit the description", () => {
     const misfit = [small[0], { ...small[1], size: 5 }, small[2]];
     render(<NetworkView layers={misfit} network={net} />);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
-    expect(screen.getAllByTestId("network-band")).toHaveLength(2);
+    expect(screen.getAllByTestId("network-connection-block")).toHaveLength(2);
   });
 
-  it("draws bands, not a crash, when the weight rows don't match the layer before", () => {
+  it("draws connection blocks, not a crash, when the weight rows don't match the layer before", () => {
     const trimmed = { ...net, vocabulary: ["a", "b"] };
     const layers = [{ ...small[0], size: 2 }, small[1], small[2]];
     render(<NetworkView layers={layers} network={trimmed} />);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
-    expect(screen.getAllByTestId("network-band")).toHaveLength(2);
+    expect(screen.getAllByTestId("network-connection-block")).toHaveLength(2);
   });
 
-  it("joins a gridded layer with a band even when there are weights", () => {
+  it("joins a gridded layer with a connection block even when there are weights", () => {
     const wide: Network = {
       vocabulary: Array.from({ length: 40 }, (_, i) => `w${i}`),
       layers: [{
@@ -127,11 +127,11 @@ describe("NetworkView", () => {
     };
     const layers: ModelLayer[] = [{ name: "Input words", size: 40 }, { name: "Output", size: 2 }];
     render(<NetworkView layers={layers} network={wide} />);
-    expect(screen.getAllByTestId("network-band")).toHaveLength(1);
+    expect(screen.getAllByTestId("network-connection-block")).toHaveLength(1);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
   });
 
-  it("joins a layer to a gridded one with a band even when there are weights", () => {
+  it("joins a layer to a gridded one with a connection block even when there are weights", () => {
     const wide: Network = {
       vocabulary: ["a", "b"],
       layers: [{
@@ -140,7 +140,7 @@ describe("NetworkView", () => {
     };
     const layers: ModelLayer[] = [{ name: "Input words", size: 2 }, { name: "Hidden", size: 40 }];
     render(<NetworkView layers={layers} network={wide} />);
-    expect(screen.getAllByTestId("network-band")).toHaveLength(1);
+    expect(screen.getAllByTestId("network-connection-block")).toHaveLength(1);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
   });
 

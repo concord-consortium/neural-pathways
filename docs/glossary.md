@@ -191,3 +191,10 @@ one thing, or one name for two things, settle it and add it here.
 - **step row:** the row of controls above the network in Looking Inside a Neural Network and above
   the drawing in Extract the Neural Pathways, holding the steps, Reset and About. `StepButtonGroup`
   draws the steps and Reset in it. Not "toolbar".
+
+## The Lab Explorer's Network view
+
+- **connection block:** the gray shape joining two neighboring columns when their weights aren't
+  drawn one by one: the dataset publishes none, they don't fit the layer description, or a column is
+  a grid. Not "band", which is an edge's width tier (`magnitudeBand`), and not "wire", the production
+  diagram's gray line under an edge.

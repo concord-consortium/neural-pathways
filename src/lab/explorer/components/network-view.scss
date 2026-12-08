@@ -55,7 +55,7 @@
 
 // Light, with an outline at 3:1 against the white panel and the group fill, so the connection
 // still reads (WCAG 1.4.11).
-.network-view-band {
+.network-view-connection-block {
   fill: #e3e5e8;
   stroke: #7d848f;
 }
@@ -101,7 +101,7 @@
     stroke: CanvasText;
   }
 
-  .network-view-band {
+  .network-view-connection-block {
     fill: Canvas;
     stroke: GrayText;
   }

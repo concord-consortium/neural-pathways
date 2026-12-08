@@ -118,7 +118,7 @@ export function activationRange(layer: ModelLayer): string | null {
 /**
  * Whether the network is the description's shape, with every weight row as long as the layer before
  * it. Only then can its weights be drawn between the described columns; a stale or hand-edited index
- * otherwise gets plain bands rather than misplaced or missing edge ends.
+ * otherwise gets plain connection blocks rather than misplaced or missing edge ends.
  */
 export function weightsFit(layers: readonly ModelLayer[], network: Network): boolean {
   const sizes = networkSizes(network);
@@ -132,6 +132,6 @@ export function weightsFit(layers: readonly ModelLayer[], network: Network): boo
  * activation × weight over forward passes; this view is about shape, not any one message, so it
  * bands the weights alone.
  */
-export function weightBands(network: Network): BandThresholds[] {
+export function weightThresholds(network: Network): BandThresholds[] {
   return network.layers.map(layer => terciles(layer.weights.flatMap(row => row.map(Math.abs))));
 }
