@@ -66,8 +66,8 @@ Field names follow the index's existing snake_case (`fa_fits`, `review_sets`). I
 | Dataset | `layers` (input → output) |
 |---|---|
 | `yelp` | CLS embedding 768 (DistilBERT, offset 0) → Hidden 1, 6 (Classifier, offset 768) → Hidden 2, 6 (Classifier, offset 774) → Output 2 (Classifier) |
-| `alien-data-3-trained` | Input words 30 → Encoder 14 (offset 0) → Output 2 |
-| `alien-data-3` (constructed) | Input words 30 → Embedding 10 → Hidden 8 (offset 0) → Hidden 6 (offset 8) → Output 2 |
+| `alien3-trained` | Input words 30 → Encoder 14 (offset 0) → Output 2 |
+| `alien3` (constructed) | Input words 30 → Embedding 10 → Hidden 1, 8 (offset 0) → Hidden 2, 6 (offset 8) → Output 2 |
 | `alien` (four-pathway) | one layer: Constructed neurons, its activation count (offset 0) |
 
 For the constructed alien3, the 8 and 6 units track the 14 authored activations in order (see the
@@ -83,41 +83,47 @@ of neurons.
 - Where a dataset also has `metadata.network`, its layer sizes must match the description's sizes:
   the vocabulary's length, then each weight layer's row count. The alien generators' checks enforce
   this.
-- The layers with offsets must tile the activation vector: the offsets plus sizes cover
-  0 … neuron count − 1 with no gaps or overlaps. The generators check this for the alien sets. For
-  Yelp, the NNmaker script asserts it before writing.
+- The layers with offsets must cover the activation vector: in list order, with whole-number
+  offsets, the offsets plus sizes run over 0 … neuron count − 1 with no gaps or overlaps. The
+  generators check this for the alien sets, with `layerProblems` in `generator/alien/layers.ts`,
+  which both use. For Yelp, the NNmaker script asserts it before writing.
 
 ## Publishing
 
-- **Constructed alien sets** (`alien`, `alien-data-3`): the generator writes `layers`. These are
+- **Constructed alien sets** (`alien`, `alien3`): the generator writes `layers`. These are
   regenerated locally, so nothing is uploaded.
 - **Trained alien set:** the generator writes `layers`. Publish as `v2` with the existing
-  `--upload` command, and point `alien3TrainedDataset.baseUrl` at `v2`. `v1` stays as it is.
+  `--upload` command, and point `alien3TrainedDataset.baseUrl` at `v2`. `v1` stays as it is. After
+  the rebase onto NPW-78's standardized pathway scores, the trained set was rebuilt and written over
+  the first `v2` by hand, since `--upload` refuses an existing version. No merged code read that
+  `v2`. The forward-pass fixture moved to `alien3-trained-v2.json` with it.
 - **Yelp:** in the NNmaker fork (`~/Development/NNmaker`, `browser-data/generate_s3_data.py`),
   `write_index` adds `layers`. The script loads one flat 780-wide `hidden` array per split, so the
   split into CLS 768, Hidden 1 6 and Hidden 2 6 (the order `NNmodels/code/
   distilbert_trained_classifier.py` concatenates them in), plus the 2 outputs, is written into the
-  script by hand. It asserts that the sizes with offsets add up to the array's width. Publish to `neural-pathways/data/v2/`, not over `v1`, so deployed builds keep
-  reading what they were built with. Change `PREFIX` in `upload_s3_data.sh` to `v2`. Before
+  script by hand. It asserts that the sizes with offsets add up to the array's width. Publish to
+  `neural-pathways/data/v2/`, not over `v1`, so deployed builds keep reading what they were built
+  with. Change `PREFIX` in `upload_s3_data.sh` to `v2`. Before
   uploading, compare the new `s3-dist` with the published `v1`. Every file other than `index.json`
   must be identical, and `index.json` must differ only by `metadata.layers`. If regeneration
   changes anything else, patch `layers` into a copy of the `v1` index instead of regenerating.
   Then point `yelpDataset.baseUrl` at `v2`.
 - NNmaker's `browser-data/s3-data-format.md` and this repo's copy in `docs/data/` get the new
   field, along with `doc/datasets.md`.
-- **Order and who uploads** (decided by Claude, not yet confirmed with Scott). Build and test the
-  view against locally generated data first: the alien generators' output and NNmaker's local
-  `s3-dist`. Uploads come last. A published version can never be replaced, so the implementer asks
-  Scott in the session before each upload, then runs it with his AWS login. The `baseUrl` changes
-  to `v2` are committed only after their upload succeeds. NNmaker changes are committed directly on
-  its `main`, since the fork needs no PR review.
+- **Order and who uploads.** Build and test the view against locally generated data first: the
+  alien generators' output and NNmaker's local `s3-dist`. Uploads come last. A version that merged
+  code reads is never replaced, so the implementer asks Scott in the session before each upload,
+  then runs it with his AWS login. The `baseUrl` changes to `v2` are committed only after their
+  upload succeeds. The NNmaker changes go through a PR on its fork (concord-consortium/NNmaker#4),
+  for the record, merged once this work has been tested and reviewed.
 
 ## The view
 
 A fourth Explorer mode, Network, beside Explore, Correlations and Fields (`ViewMode` in
 `src/lab/explorer/types/explorer-data.ts`). It uses the Explorer's dataset selector and keeps
-`view=network` in the hash like the other modes. The code lives in `src/lab/explorer/components/`
-(Lab code: unreviewed, but tested like the rest of the Explorer).
+`view=network` in the hash like the other modes. The view is in `src/lab/explorer/components/` and
+its layout in `src/lab/explorer/utils/network-layout.ts` (Lab code: unreviewed, but tested like the
+rest of the Explorer).
 
 ```
  ┌ DistilBERT ─────────────┐ ┌ Classifier ───────────────────┐
@@ -131,33 +137,37 @@ A fourth Explorer mode, Network, beside Explore, Correlations and Fields (`ViewM
 ```
 
 - **Columns**, one per layer, left to right, with the layer's name and size under it.
-- **Big layers wrap into a grid.** A layer of more than about 30 neurons is drawn as a block of
-  small dots, about square. Smaller layers are a single column of full-size circles.
+- **Big layers wrap into a grid.** A layer of more than 30 neurons (`GRID_THRESHOLD`) is drawn as a
+  block of small dots, about square. Smaller layers are a single column of full-size circles.
 - **Groups:** neighboring layers with the same `group` are boxed together with the group's name on
   top.
 - **Recorded activations:** layers with an `activation_offset` get a marker, with the index range
-  they occupy (e.g. "activations 768–773"). Layers without one are drawn lighter. This is the
-  difference the view is mainly for, so it shows at a glance.
-- **Connections:** when the dataset has `metadata.network`, each edge shows its weight alone (decided
-  by Claude): the production diagram's sign color, and a width band of |weight| against cut points
-  taken from that gap's own weights, using the production banding rule (`signColor` and
+  they occupy (e.g. "activations 768–773", or "activation 5" for one neuron). Layers without one
+  are drawn hollow. This is the difference the view is mainly for, so it shows at a glance.
+- **Connections:** when the dataset has a `metadata.network` that fits the description
+  (`weightsFit`), each edge shows its weight alone (decided by Claude): the production diagram's
+  sign color (`signColor` in `src/core/colors.ts`), and a width band of |weight| against cut points
+  taken from that gap's own weights, using the production banding rule (`terciles` and
   `magnitudeBand` in `src/core/network/network-scales.ts`, which the Lab may import). No forward
   pass over the items, since the view is about shape, not about any message. The production scales
   themselves aren't reused: they band activation × weight from forward passes, and they have no
-  cut points for the input gap. Otherwise neighboring columns are joined by a plain gray band, meaning "fully
-  connected, weights not published". Edges from a gridded layer are also drawn as a band, since
-  thousands of lines would be noise.
-- **No description:** a dataset without `metadata.layers` shows "This dataset doesn't describe its
-  network."
+  cut points for the input gap. Otherwise neighboring columns are joined by a plain gray
+  connection block, meaning "fully connected, weights not drawn". A gap from or into a gridded
+  layer is also a connection block, since thousands of lines would be noise.
+- **No description:** a dataset without `metadata.layers`, or with an empty list, shows "This
+  dataset doesn't describe its network."
 - **Size and zoom** (`docs/accessibility.md`): the drawing is SVG at full size. Labels are never
-  scaled to fit. When it's wider than the panel, it scrolls sideways in its own region, which the
+  scaled to fit. When it's wider than the panel, it scrolls sideways in its own scroller, which the
   keyboard can reach (`useKeyboardScrollable` from core).
+- **Contrast:** the hollow neurons' outlines and the connection blocks' outlines are at least 3:1
+  against the panel and the group fill (WCAG 1.4.11). In forced colors, the drawing takes the
+  theme's colors, since forced colors leave SVG fills as they are.
 
 ## Approaches considered
 
 1. **The description in each dataset's published data** (chosen). The data describes itself, and
    the view and any later tool read it the same way. It costs a republish of Yelp and the trained
-   set. Scott controls the NNmaker fork, which needs no PR review, so republishing takes minutes.
+   set. Scott controls the NNmaker fork, so republishing is quick.
 2. **The description in the Lab's dataset config.** No republishing, but the description would live
    apart from the data it describes.
 3. **Both**, with the config as a fallback. More moving parts than four datasets need.
@@ -165,6 +175,7 @@ A fourth Explorer mode, Network, beside Explore, Correlations and Fields (`ViewM
 ## Calls left to the builder
 
 - The grid's exact dot size, spacing and column widths, within the rules above.
-- Gray band styling, and how a group box is drawn.
+- Connection block styling, and how a group box is drawn.
 - Whether the type and the checks are worth a small shared helper (e.g. a function that validates
-  `layers` against `network` and the activation count) used by both generators.
+  `layers` against `network` and the activation count) used by both generators. Built as
+  `layerProblems`.
