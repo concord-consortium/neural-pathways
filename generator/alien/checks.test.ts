@@ -482,6 +482,6 @@ describe("runChecks on a dataset with a network", () => {
 
   it("checks the layer description against the network", () => {
     expect(find(checks3, "layers-describe-the-data").detail)
-      .toBe("5 layers tile 14 recorded neurons and match the network");
+      .toBe("5 layers cover 14 recorded neurons and match the network");
   });
 });

@@ -142,7 +142,7 @@ self-checks
   PASS  decoys-are-decoys                 largest decoy correlation 0.0597 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0212 (limit 0.12)
   PASS  fa-recovers-pathways              P0->F0 r 0.994 cos 1.000, P1->F1 r 0.977 cos 0.993, P2->F2 r 0.971 cos 0.993, P3->F3 r 0.959 cos 0.998 (minimums r 0.94, cos 0.97)
-  PASS  layers-describe-the-data          1 layer tiles 14 recorded neurons
+  PASS  layers-describe-the-data          1 layer covers 14 recorded neurons
 
 wrote 800 conversations to /Users/.../dist/alien-data
 ```
@@ -513,7 +513,7 @@ Checks `metadata.layers`, the description the Lab Explorer's Network view draws,
 The layers that record activations must cover each item's activation vector exactly, from 0 to the
 last neuron with no gaps or overlaps, and where the dataset has a network the layer sizes must be
 the network's: its vocabulary's length, then each weight layer's row count. The four-pathway
-dataset's description is one layer of 14 constructed neurons (`1 layer tiles 14 recorded neurons`);
+dataset's description is one layer of 14 constructed neurons (`1 layer covers 14 recorded neurons`);
 alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `and match the network`. A
 failure means the description (`constructedLayers` in `generator/alien/layers.ts`, or
 `trainedLayers` in `generator/alien-trained/model.ts`) and the network or the activations have

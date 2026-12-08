@@ -415,7 +415,7 @@ export function layersDescribeTheData(run: GeneratorRun): CheckResult {
     name,
     passed: problems.length === 0,
     detail: problems.length === 0
-      ? `${layers.length} ${layers.length === 1 ? "layer tiles" : "layers tile"} ${width} recorded neurons`
+      ? `${layers.length} ${layers.length === 1 ? "layer covers" : "layers cover"} ${width} recorded neurons`
         + (network ? " and match the network" : "")
       : problems.join("; "),
   };
