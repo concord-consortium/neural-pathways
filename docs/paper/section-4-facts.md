@@ -454,6 +454,9 @@ Datasets:
     P1 was lost. Adding the attributes as extra outputs didn't bring P1 back.
   - Kind: documented technical fact
   - Source: docs/alien-trained-model.md, "Why an autoencoder"
+    (this branch's copy says "memorizes ... hunger included"; the trained-model branch, commit
+    cbb64de, already says it memorizes each conversation's answer and "wouldn't do as well on new
+    conversations")
   - Checked against: doc only (the spike isn't in the repo)
 
 - **F35. Only 2 of 20 encoder seeds recover every pathway.**
@@ -1050,6 +1053,9 @@ Each question names who can answer it and which facts or subsections it affects.
     about the encounter, but not why the setting is alien rather than another invented one. For
     example, was it to avoid students' prior knowledge or real-world stereotypes? [DESIGN RATIONALE
     NEEDED]
+    The alien idea came from the partners: the story that started the alien work (created by Leslie,
+    reported by Jie) asked for "faked 'alien' language reviews that contain emoji symbols only."
+    So Leslie or Jie can say why.
 
 - **Q13. Why did the attribute correlations move from the ladder's values?**
   - Audience: developer
@@ -1081,3 +1087,9 @@ Each question names who can answer it and which facts or subsections it affects.
     82% the chosen model reaches, which is surprising for a model that can't see hunger.) How did
     the overfitted model do on held-out conversations? The paper's argument against it is that it
     wouldn't do well on new conversations, and a number would support that.
+
+- **Q18. Who were the "reviewers who know machine learning" who noticed the bias was added by
+  hand?**
+  - Audience: developer (Scott)
+  - Affects: D11, the outline's team markings. The rebuild spec gives this as the reason for the
+    rebuild. If they were partners, the hunger rebuild was asked for by the team, not only approved.

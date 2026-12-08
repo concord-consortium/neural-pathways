@@ -122,121 +122,177 @@ with what each traded off, are the thread through every subsection.
 Most interesting to the paper's readers first. "Main text" decisions appear in the draft;
 "held" decisions go to the draft's held list with their suggested home.
 
+"Team (guess)" says whether partners have seen each decision, from the Jira stories and comments:
+requested by the team, approved or acknowledged in a review, shown with no response recorded, or
+ours alone. The guesses are for Scott to correct. Decisions that stay "ours alone" get a
+`[TEAM REVIEW NEEDED]` marker in the draft and a back-matter list, so partners look at them when
+they review the paper.
+
 - **D11. The bias comes from an unrecorded cause, hunger.**
   - Why it matters to readers: It shows how to build a bias that a model could really learn,
     through a stand-in attribute, which is how bias arises in real systems.
   - Placement: main text
+  - Team (guess): approved by Jie in the rebuild story's project team review (December 7). Carolyn
+    saw the before-and-after comparison by email. The framing question Scott asked them, whether
+    "the model is biased against stressed groups" still tells the right story before hunger is
+    collected, has no recorded answer. The spec says the rebuild was prompted because "reviewers who
+    know machine learning have noticed"; if those reviewers were partners, this was requested by the
+    team (Q18).
 
 - **D1. An invented language, not natural-language data.**
   - Why it matters to readers: The core move. It explains why the project departs from authentic
     data, and the cost of doing so.
   - Placement: main text
+  - Team (guess): requested by the team. The story that started the alien work (created by Leslie,
+    reported by Jie) asked for "faked 'alien' language reviews that contain emoji symbols only."
+    Invented words instead of emoji were our change.
 
 - **D17. Train a real model without the pathways, and find them afterward.**
   - Why it matters to readers: It answers the obvious reviewer objection to a constructed dataset,
     and states the activity's stance on what interpretability is.
   - Placement: main text
+  - Team (guess): ours alone. The trained-model story is still in progress and hasn't gone to the
+    team.
 
 - **D26. The activity keeps the constructed dataset.**
   - Why it matters to readers: Readers need to know which model students actually see.
   - Placement: main text
+  - Team (guess): ours alone. The trained dataset hasn't been shown to the team.
 
 - **D8. An arguable bias attribute.**
   - Why it matters to readers: A pedagogical choice specific to AI ethics education: bias as a
     normative claim students argue about.
   - Placement: main text
+  - Team (guess): seen, not discussed. Jie and Carolyn saw the resource-stress bias in the rebuild
+    review in December. Why it was chosen (that it is arguable, unlike group markings) wasn't put to
+    them.
 
 - **D23. Importance may disagree with the model.**
   - Why it matters to readers: A design choice made to avoid a specific misconception about
     interpretability methods.
   - Placement: main text
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D22. Three pathways, with explained variance reported as measured.**
   - Why it matters to readers: The honest numbers behind the authenticity trade-off.
   - Placement: main text
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D7. Graded correlations, and a hidden bias attribute.**
   - Why it matters to readers: It shows how the dataset is tuned so that different tools are needed
     to find different things, and how hidden attributes model qualitative coding.
   - Placement: main text
+  - Team (guess): partly requested. The story asked for "strong correlations between the attributes
+    and the pathway scores." Graded strengths and hidden attributes that students commission are
+    ours; shown in the August demo (the demo branch was attribute-commissioning), no response
+    recorded.
 
 - **D16. The drawn network approximates the activations.**
   - Why it matters to readers: A disclosure the paper owes its readers, and a concrete case of a
     visualization constraint shaping the model.
   - Placement: main text
+  - Team (guess): acknowledged by Jie. She reported the network story. Scott explained to her
+    (October 14) that the drawn network can't produce the pathways and offered a larger network; the
+    story was rewritten and passed her review. No reply from her is recorded.
 
 - **D18. An autoencoder, not an end-to-end classifier.**
   - Why it matters to readers: The obvious design overfitted: it memorized the training
     conversations, so it would do poorly on conversations it hadn't seen. A familiar machine
     learning problem, and a reason readers will recognize. (It also left no bias to find.)
   - Placement: main text
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D12. The constructed model is a fit to the right answers.**
   - Why it matters to readers: Part of D11's story, in a sentence.
   - Placement: main text
+  - Team (guess): approved by Jie with D11. Scott's review note told her the model is now fitted to
+    the answers.
 
 - **D13. Importance fitted to the model's probabilities.**
   - Why it matters to readers: Needed to define importance; the alternatives are technical.
   - Placement: main text (the definition); the alternatives held — appendix or supplementary
     material
+  - Team (guess): ours alone. Not in the review note to Jie; a story to show both versions of
+    importance is still open.
 
 - **D15. 14 neurons, at 0.90 explained variance.**
   - Why it matters to readers: 14 is set by the visual design, and 0.90 by imitation of the real
     fits; both bear on authenticity.
   - Placement: main text
+  - Team (guess): split. 14 neurons comes from the team's designs; 0.90 explained variance is ours
+    alone.
 
 - **D3. Words carry weights, not meanings.**
   - Why it matters to readers: A clause within D1.
   - Placement: main text
+  - Team (guess): ours alone. Visible in the August demo, but never discussed that we can find.
 
 - **D2. The alien encounter and its question.**
   - Why it matters to readers: Sets the scene; the reason for aliens specifically is undocumented
     (Q12).
   - Placement: main text
+  - Team (guess): partly requested. The alien idea came from the same story (Leslie, Jie). The
+    encounter and its approach-or-wait question are ours. Scott demoed them in August, and Leslie
+    shared the recording with Jie; no response is recorded.
 
 - **D9. Three pathways, not four.**
   - Why it matters to readers: Shows the dataset was pared to the fewest pathways that keep the
     activity working.
   - Placement: main text (one clause); the full reasoning held — section 8 (discussion)
+  - Team (guess): consistent with the team's designs: the activity prototype hard-coded 3 pathways ×
+    14 neurons. Whether the designs followed our three-pathway dataset or the other way round is
+    unknown.
 
 - **D25. A seed search, with a recovery bar.**
   - Why it matters to readers: Transparency about how the trained model was chosen.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D14. One set of conversations, no test set.**
   - Why it matters to readers: A framing choice for ML-literate readers.
   - Placement: held — appendix or supplementary material
+  - Team (guess): approved by Jie as part of the rebuild story: it is that story's first acceptance
+    criterion. Scott wrote the criteria.
 
 - **D10. The 55 / 35 / 10 variance split.**
   - Why it matters to readers: Tuning detail.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone. Not visible to the team.
 
 - **D4. Pathway scores as sums of word weights.**
   - Why it matters to readers: Explains why word contributions are exact in the constructed data;
     matters more for section 5's word view.
   - Placement: held — section 5 or an appendix
+  - Team (guess): ours alone. Not visible to the team.
 
 - **D6. Template field notes.**
   - Why it matters to readers: The notes' requirements matter to the activity; the template
     mechanism doesn't.
   - Placement: held — section 6 (curriculum integration) or an appendix
+  - Team (guess): partly requested. The story asked that each review "have attributes about it (in
+    english)." Notes built from templates are ours; shown in the August demo, no response recorded.
 
 - **D20. Dropout.**
   - Why it matters to readers: Technical.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D19. Word shares and averaged scores.**
   - Why it matters to readers: Technical.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D21. No factor rotation.**
   - Why it matters to readers: Technical.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D24. Permutation SHAP.**
   - Why it matters to readers: Technical; matters more for section 5.
   - Placement: held — section 5 or an appendix
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D5. Distinct word magnitudes.**
   - Why it matters to readers: Technical.
   - Placement: held — appendix or supplementary material
+  - Team (guess): ours alone. Not visible to the team.
