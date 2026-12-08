@@ -48,9 +48,10 @@
   }
 }
 
+// At 3:1 against the white panel and the group fill, since the box is what shows a group (WCAG 1.4.11).
 .network-view-group-outline {
   fill: none;
-  stroke: #c4c9d1;
+  stroke: #7d848f;
 }
 
 // Light, with an outline at 3:1 against the white panel and the group fill, so the connection

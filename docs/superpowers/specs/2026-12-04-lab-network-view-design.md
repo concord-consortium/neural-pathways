@@ -159,7 +159,7 @@ rest of the Explorer).
 - **Size and zoom** (`docs/accessibility.md`): the drawing is SVG at full size. Labels are never
   scaled to fit. When it's wider than the panel, it scrolls sideways in its own scroller, which the
   keyboard can reach (`useKeyboardScrollable` from core).
-- **Contrast:** the hollow neurons' outlines and the connection blocks' outlines are at least 3:1
+- **Contrast:** the hollow neurons', connection blocks' and group boxes' outlines are at least 3:1
   against the panel and the group fill (WCAG 1.4.11). In forced colors, the drawing takes the
   theme's colors, since forced colors leave SVG fills as they are.
 
