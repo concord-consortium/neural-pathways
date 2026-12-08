@@ -442,9 +442,14 @@ Datasets:
   - Source: docs/alien-trained-model.md, "How it differs from the constructed dataset"
   - Checked against: generator summary ("trained model accuracy 82.0%, error resource_stressed=1 31.7%, resource_stressed=0 12.1%")
 
-- **F34. An end-to-end classifier was tried and failed.**
+- **F34. An end-to-end classifier was tried and overfitted.**
   - Value: Words → 14 tanh neurons → right answer, trained together. With little regularization it
-    memorized the right answers, hunger included, at 99–100% training accuracy. With
+    got 99–100% of the training conversations right. It had memorized the individual
+    conversations: it was overfitted, and an overfitted model does poorly on conversations it
+    hasn't seen. Hunger isn't in its inputs, so it can't have learned hunger itself. A model that
+    gets every training answer right also leaves no bias for students to find. The repository's
+    docs call this "memorizing hunger"; Scott corrected that in his review of the outline
+    (2026-12-08). Its accuracy on unseen conversations isn't recorded (Q17). With
     regularization chosen on held-out conversations, 93%, and its neurons carried only P0 and P2;
     P1 was lost. Adding the attributes as extra outputs didn't bring P1 back.
   - Kind: documented technical fact
@@ -880,8 +885,9 @@ says [DESIGN RATIONALE NEEDED].
 - **D18. An autoencoder and a classifier, not an end-to-end classifier.**
   - Decision: Train the 14 neurons to reconstruct the conversation, then fit a classifier on them.
   - Alternatives considered: An end-to-end classifier, words → 14 neurons → right answer.
-  - Why this one: The end-to-end classifier either memorized hunger (99–100% accuracy, no bias left
-    to find) or, regularized, kept only P0 and P2 and lost P1. The autoencoder's neurons "have to
+  - Why this one: The end-to-end classifier either overfitted, memorizing the individual training
+    conversations (99–100% right on them, so it wouldn't do well on new conversations and showed no
+    bias to find), or, regularized, kept only P0 and P2 and lost P1. The autoencoder's neurons "have to
     describe the whole conversation, not only what predicts the right answer, so all three pathways
     are in them."
   - What it traded off: A two-stage model is less like the classifiers students hear about.
@@ -1067,3 +1073,11 @@ Each question names who can answer it and which facts or subsections it affects.
     claim" the dataset shows a model learned anything. Since the rebuild, the constructed model is
     fitted to the right answers. How the curriculum describes the model to students bears on what
     the paper can say.
+
+- **Q17. What were the end-to-end classifier's accuracies measured on?**
+  - Audience: developer
+  - Affects: F34, D18, 2.3. The 99–100% is on the training conversations. Was the 93% for the
+    regularized model measured on held-out conversations or training ones? (93% is well above the
+    82% the chosen model reaches, which is surprising for a model that can't see hunger.) How did
+    the overfitted model do on held-out conversations? The paper's argument against it is that it
+    wouldn't do well on new conversations, and a number would support that.

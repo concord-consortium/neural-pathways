@@ -73,7 +73,8 @@ with what each traded off, are the thread through every subsection.
   - The trained model: 30 word shares → 14 tanh neurons, trained as an autoencoder, then a
     classifier; built without the pathways, because the activity's stance is that someone else
     built the model; 82% accurate, with the same bias (F6, F31, F32, F33).
-  - Why an autoencoder: an end-to-end classifier memorized hunger, or lost P1 (F34).
+  - Why an autoencoder: an end-to-end classifier overfitted, memorizing the individual training
+    conversations, so it wouldn't do well on new ones; regularized, it lost P1 (F34).
   - Students use the constructed dataset (F51).
 - Decisions: D12, D15, D16, D17, D18, D26
 
@@ -165,8 +166,9 @@ Most interesting to the paper's readers first. "Main text" decisions appear in t
   - Placement: main text
 
 - **D18. An autoencoder, not an end-to-end classifier.**
-  - Why it matters to readers: The end-to-end model memorizing the unrecorded cause is a striking
-    result: a model that is too good has no bias left to find.
+  - Why it matters to readers: The obvious design overfitted: it memorized the training
+    conversations, so it would do poorly on conversations it hadn't seen. A familiar machine
+    learning problem, and a reason readers will recognize. (It also left no bias to find.)
   - Placement: main text
 
 - **D12. The constructed model is a fit to the right answers.**
