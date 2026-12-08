@@ -4,7 +4,7 @@ import { signColor } from "../../../core/colors";
 import { Network } from "../../../core/network/network";
 import { magnitudeBand } from "../../../core/network/network-scales";
 import { ModelLayer } from "../../../core/types/s3-data";
-import { weightBands } from "../utils/network-layout";
+import { layoutNetwork, weightBands } from "../utils/network-layout";
 import { NetworkView } from "./network-view";
 
 const EMPTY = "This dataset doesn't describe its network.";
@@ -68,10 +68,24 @@ describe("NetworkView", () => {
     // The first edge is the first weight: input 0 into encoder unit 0.
     expect(edges[0]).toHaveAttribute("stroke", signColor(1));
     expect(edges[0]).toHaveAttribute("stroke-width", String(widths[magnitudeBand(1, bands[0])]));
+    // The second gap's first weight, 10, is mid against its own gap's weights (10, 20), though thick
+    // against the first gap's.
+    expect(edges[6]).toHaveAttribute("stroke-width", "2");
     // The last is the second output weight, negative and the gap's largest.
     expect(edges[7]).toHaveAttribute("stroke", signColor(-20));
     expect(edges[7]).toHaveAttribute("stroke-width", "3");
     expect(screen.queryAllByTestId("network-band")).toHaveLength(0);
+  });
+
+  it("runs each edge from its input neuron to its output neuron", () => {
+    render(<NetworkView layers={small} network={net} />);
+    const { columns } = layoutNetwork(small);
+    // The sixth edge is weight [1][2]: input 2 into encoder unit 1.
+    const edge = screen.getAllByTestId("network-edge")[5];
+    expect(edge).toHaveAttribute("x1", String(columns[0].neurons[2].x));
+    expect(edge).toHaveAttribute("y1", String(columns[0].neurons[2].y));
+    expect(edge).toHaveAttribute("x2", String(columns[1].neurons[1].x));
+    expect(edge).toHaveAttribute("y2", String(columns[1].neurons[1].y));
   });
 
   it("joins columns with plain bands when there are no weights", () => {
@@ -103,6 +117,19 @@ describe("NetworkView", () => {
       }],
     };
     const layers: ModelLayer[] = [{ name: "Input words", size: 40 }, { name: "Output", size: 2 }];
+    render(<NetworkView layers={layers} network={wide} />);
+    expect(screen.getAllByTestId("network-band")).toHaveLength(1);
+    expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);
+  });
+
+  it("joins a layer to a gridded one with a band even when there are weights", () => {
+    const wide: Network = {
+      vocabulary: ["a", "b"],
+      layers: [{
+        weights: Array.from({ length: 40 }, () => [1, -1]), biases: new Array<number>(40).fill(0), activation: "linear",
+      }],
+    };
+    const layers: ModelLayer[] = [{ name: "Input words", size: 2 }, { name: "Hidden", size: 40 }];
     render(<NetworkView layers={layers} network={wide} />);
     expect(screen.getAllByTestId("network-band")).toHaveLength(1);
     expect(screen.queryAllByTestId("network-edge")).toHaveLength(0);

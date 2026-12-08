@@ -33,6 +33,7 @@ describe("layoutNetwork", () => {
     expect(hidden.gridded).toBe(false);
     expect(new Set(hidden.neurons.map(n => n.x)).size).toBe(1);
     expect(layoutNetwork([{ name: "Input words", size: 30 }]).columns[0].gridded).toBe(false);
+    expect(layoutNetwork([{ name: "Input words", size: 31 }]).columns[0].gridded).toBe(true);
   });
 
   it("keeps every neuron inside its column's drawn extent", () => {
@@ -76,6 +77,7 @@ describe("activationRange", () => {
   it("names the recorded range", () => {
     expect(activationRange(yelp[1])).toBe("activations 768–773");
     expect(activationRange({ name: "x", size: 1, activation_offset: 5 })).toBe("activation 5");
+    expect(activationRange({ name: "x", size: 2, activation_offset: 5 })).toBe("activations 5–6");
   });
 
   it("is null for a layer that isn't recorded", () => {

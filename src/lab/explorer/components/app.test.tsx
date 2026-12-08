@@ -487,6 +487,19 @@ describe("App dataset switching", () => {
     expect(window.location.hash).toContain("view=network");
   });
 
+  it("draws the dataset's weights in the Network view", async () => {
+    window.location.hash = "#dataset=alien&view=network";
+    render(<App />);
+    const index = makeIndex("alien-fa-4", alienItem, alienAttributes);
+    index.metadata.layers = [{ name: "Input words", size: 2 }, { name: "Output", size: 1 }];
+    index.metadata.network = {
+      vocabulary: ["a", "b"], layers: [{ weights: [[1, -1]], biases: [0], activation: "linear" }],
+    };
+    await resolveNext("alien", index);
+
+    expect(screen.getAllByTestId("network-edge")).toHaveLength(2);
+  });
+
   it("follows a dataset switch in the Network view", async () => {
     window.location.hash = "#view=network";
     render(<App />);
