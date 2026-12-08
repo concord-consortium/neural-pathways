@@ -387,6 +387,17 @@ describe("runChecks on a dataset with a network", () => {
     ]);
   });
 
+  it("fails layers-describe-the-data when an unrecorded layer's size isn't the network's", () => {
+    // Input words records nothing, so only the comparison with the network can catch it.
+    const { metadata } = run3.dataset.index;
+    const layers = metadata.layers!.map((layer, i) => (i === 0 ? { ...layer, size: layer.size + 1 } : layer));
+    const index = { ...run3.dataset.index, metadata: { ...metadata, layers } };
+    const result = runChecks({ ...run3, dataset: { ...run3.dataset, index } })
+      .find(c => c.name === "layers-describe-the-data")!;
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/layer 0 \(Input words\) has size 31, but the network's has 30/);
+  });
+
   it("passes on the shipped config, stating the measured values", () => {
     const failed = checks3.filter(check => !check.passed);
     expect(failed.map(f => `${f.name}: ${f.detail}`)).toEqual([]);
