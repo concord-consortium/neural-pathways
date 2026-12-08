@@ -41,7 +41,6 @@
 .network-view-group {
   rect {
     fill: #f7f8fa;
-    stroke: #c4c9d1;
   }
 
   text {
@@ -49,8 +48,16 @@
   }
 }
 
+.network-view-group-outline {
+  fill: none;
+  stroke: #c4c9d1;
+}
+
+// Light, with an outline at 3:1 against the white panel and the group fill, so the connection
+// still reads (WCAG 1.4.11).
 .network-view-band {
   fill: #e3e5e8;
+  stroke: #7d848f;
 }
 
 .network-view-edge {
@@ -62,9 +69,12 @@
     fill: #4a4f57;
   }
 
-  // Lighter, but solid, so the edges behind don't show through and darken it.
+  // Hollow, with an outline at 3:1 against the panel and the group fill (WCAG 1.4.11). The white
+  // fill hides the edges behind.
   &.unrecorded circle {
-    fill: #c4c9d1;
+    fill: #fff;
+    stroke: #7d848f;
+    stroke-width: 1.5;
   }
 }
 
@@ -74,4 +84,38 @@
 
 .network-view-name {
   font-weight: 600;
+}
+
+// Forced colors repaint the panel but leave SVG fills and strokes as they are, so the dark text and
+// neurons would vanish on a dark theme's canvas. The same drawing, in the theme's colors.
+@media (forced-colors: active) {
+  .explorer-network-scroller text {
+    fill: CanvasText;
+  }
+
+  .network-view-group rect {
+    fill: Canvas;
+  }
+
+  .network-view-group-outline {
+    stroke: CanvasText;
+  }
+
+  .network-view-band {
+    fill: Canvas;
+    stroke: GrayText;
+  }
+
+  .network-view-column circle {
+    fill: CanvasText;
+  }
+
+  .network-view-column.unrecorded circle {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .network-view-marker {
+    fill: Highlight;
+  }
 }

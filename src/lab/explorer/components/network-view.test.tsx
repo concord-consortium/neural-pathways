@@ -88,6 +88,15 @@ describe("NetworkView", () => {
     expect(edge).toHaveAttribute("y2", String(columns[1].neurons[1].y));
   });
 
+  it("draws each group's outline over the bands, so a band doesn't hide a box's edge", () => {
+    render(<NetworkView layers={yelp} />);
+    const [lastBand] = screen.getAllByTestId("network-band").slice(-1);
+    for (const outline of screen.getAllByTestId("network-group-outline")) {
+      expect(lastBand.compareDocumentPosition(outline)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    expect(screen.getAllByTestId("network-group-outline")).toHaveLength(2);
+  });
+
   it("joins columns with plain bands when there are no weights", () => {
     render(<NetworkView layers={small} />);
     expect(screen.getAllByTestId("network-band")).toHaveLength(2);

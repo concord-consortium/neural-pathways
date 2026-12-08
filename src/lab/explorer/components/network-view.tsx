@@ -92,6 +92,13 @@ export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => 
             </g>
           ))}
           {gaps}
+          {/* The outlines go over the bands, which cross the boxes' edges. */}
+          {groups.map((group, i) => (
+            <rect
+              key={i} className="network-view-group-outline" data-testid="network-group-outline"
+              x={group.x} y={group.y} width={group.width} height={group.height} rx={6}
+            />
+          ))}
           {columns.map((column, i) => {
             const range = activationRange(column.layer);
             const recorded = range ? "recorded" : "unrecorded";
