@@ -40,7 +40,39 @@ describe("layerProblems", () => {
   });
 
   it("reports a gap in the recorded neurons", () => {
-    expect(layerProblems([{ name: "A", size: 2, activation_offset: 0 }], 3).join(" ")).toMatch(/2/);
+    expect(layerProblems([{ name: "A", size: 2, activation_offset: 0 }], 3))
+      .toEqual(["activations 2–2 belong to no layer"]);
+  });
+
+  it("reports a gap between two recorded layers", () => {
+    const apart: ModelLayer[] = [
+      { name: "A", size: 2, activation_offset: 0 }, { name: "B", size: 2, activation_offset: 3 },
+    ];
+    expect(layerProblems(apart, 5)).toEqual(["activations 2–2 belong to no layer"]);
+  });
+
+  it("reports a recorded layer inside an earlier one, and still finds the end of the earlier one", () => {
+    const inside: ModelLayer[] = [
+      { name: "A", size: 4, activation_offset: 0 }, { name: "B", size: 1, activation_offset: 1 },
+    ];
+    expect(layerProblems(inside, 4)).toEqual(["layer B starts at 1, inside the layer before it"]);
+  });
+
+  it("reports recorded layers out of list order", () => {
+    const swapped: ModelLayer[] = [
+      { name: "B", size: 2, activation_offset: 2 }, { name: "A", size: 2, activation_offset: 0 },
+    ];
+    expect(layerProblems(swapped, 4)).toEqual(["the recorded layers are out of order: layer A starts at 0, before B"]);
+  });
+
+  it.each([NaN, -1, 0.5, null])("reports an activation offset of %p", offset => {
+    const layers = [{ name: "A", size: 2, activation_offset: offset as number }];
+    expect(layerProblems(layers, 2)).toEqual([`layer 0 (A) starts at ${offset}, not a whole number of at least 0`]);
+  });
+
+  it("reports a layer with no name", () => {
+    const layers = [{ size: 2, activation_offset: 0 } as ModelLayer];
+    expect(layerProblems(layers, 2)).toEqual(["layer 0 has no name"]);
   });
 
   it("reports recorded neurons that overlap", () => {
@@ -60,6 +92,11 @@ describe("layerProblems", () => {
 
   it("reports a size below 1", () => {
     expect(layerProblems([{ name: "A", size: 0 }], 0)).not.toEqual([]);
+  });
+
+  it("reports a size that isn't a whole number", () => {
+    expect(layerProblems([{ name: "A", size: 1.5 }, { name: "B", size: 2, activation_offset: 0 }], 2))
+      .toEqual(["layer 0 (A) has size 1.5, not a whole number of at least 1"]);
   });
 });
 
