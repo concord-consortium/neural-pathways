@@ -3,6 +3,11 @@
 The structure follows Step 2 of the paper's Prompt tab (2.1–2.5). Ids refer to
 [section-4-facts.md](section-4-facts.md): F for facts, D for decisions, Q for questions.
 
+**Naming.** The draft never names the NNMaker repository. It was built as part of this project,
+so readers won't know it. The draft calls it the project's earlier pipeline on Yelp reviews. The
+same goes for the repository's own names (`alien3`, `alien3-trained`, file paths) outside source
+notes.
+
 **Framing.** The constructed dataset is what students use, and the section says plainly what was
 authored: the pathways, the activations built from them, and the network fitted to approximate
 them. The trained model is the check: a model really trained on the same conversations recovers
@@ -16,7 +21,7 @@ with what each traded off, are the thread through every subsection.
 - Budget: 250
 - Points:
   - The method: pathways as factors found by factor analysis on a trained model's neuron
-    activations, after Fiacco's thesis; NNMaker applied it to a DistilBERT classifier of Yelp
+    activations, after Fiacco's thesis; this project first applied it to a DistilBERT classifier of Yelp
     reviews (F1, F2).
   - The problem: only two of the Yelp pathways could be interpreted, so a student following the
     method "finds nothing," which teaches that the method fails rather than how it works (F3,
@@ -77,8 +82,8 @@ with what each traded off, are the thread through every subsection.
 - Budget: 300
 - Points:
   - The computational definition, with the projection and reconstruction equations: loadings,
-    pathway scores, noise variance, explained variance (F36). NNMaker picks the number of pathways
-    by explained variance (F37).
+    pathway scores, noise variance, explained variance (F36). The Yelp pipeline adds pathways until
+    they explain 90% of the variance (F37).
   - The assumption that no neuron is computed from another, and what it implies for which neurons
     go in (F38).
   - Constructed: factor analysis on the 14 neurons gives back the authored pathways (r ≥ 0.98), with

@@ -1,8 +1,12 @@
 # Section 4 fact sheet: the alien dataset and computational model
 
-Working notes for drafting section 4 of the NNMaker paper, "Pedagogical dataset and computational
+Working notes for drafting section 4 of the paper, "Pedagogical dataset and computational
 model design." Every claim the draft makes should trace to an item here. Facts are grouped by the
 Prompt tab's subsections, 2.1–2.5.
+
+NNMaker is the repository this project built for the Yelp work. Readers won't know the name, so
+the draft calls it the project's earlier pipeline on Yelp reviews. The name stays here only in
+source notes and in quotes from the specs.
 
 Kinds:
 
@@ -25,14 +29,14 @@ Datasets:
 
 ## 2.1 Motivation
 
-- **F1. The pathway method comes from the NNMaker pipeline, applied to Yelp reviews.**
+- **F1. The project first applied the pathway method to Yelp reviews.**
   - Value: Real Yelp restaurant reviews labeled positive or negative (plus 432 GPT-written
     reviews), classified by a DistilBERT model. Factor analysis on 780 neuron activations per
     review gives 6 or 7 pathways depending on the split (`train-fa-6`, `test-fa-7`, `dev-fa-6`).
     6,427 reviews in all.
   - Kind: documented technical fact
   - Source: doc/datasets.md, "How we got here" and "Catalog"; docs/data/review-datasets.md
-  - Checked against: doc only (the Yelp data is built by the separate NNMaker repository)
+  - Checked against: doc only (the Yelp data is built by this project's separate NNMaker repository)
 
 - **F2. The method follows Fiacco's thesis.**
   - Value: Fiacco, "Functional Components as a Paradigm for Neural Model Explainability,"
@@ -468,7 +472,7 @@ Datasets:
     "Explained variance"
   - Checked against: generator/alien/factor-analysis.ts (a port of scikit-learn's algorithm)
 
-- **F37. NNMaker chooses the number of pathways by explained variance.**
+- **F37. The Yelp pipeline chooses the number of pathways by explained variance.**
   - Value: Factors are added until the total explained variance reaches 90%.
   - Kind: documented technical fact
   - Source: docs/data/factor-analysis.md, "Fitting"
@@ -488,7 +492,7 @@ Datasets:
   - Value: Refitting factor analysis on the 14 constructed neurons brings back each authored pathway
     as its own factor: score r 0.993, 0.991, 0.984; loading cosine 1.000, 1.000, 0.993 (minimums
     0.94 and 0.97). Explained variance by number of factors: 1: 0.497, 2: 0.817, 3: 0.901, 4: 0.903,
-    so NNMaker's 90% rule would choose three.
+    so the Yelp pipeline's 90% rule would choose three.
   - Kind: documented technical fact
   - Source: docs/alien-activations.md, "How the activations are built"
   - Checked against: generator summary ("FA recovery", "refit explained variance by pathway count")
@@ -921,7 +925,7 @@ says [DESIGN RATIONALE NEEDED].
 
 - **D22. Three pathways, with the explained variance reported as measured.**
   - Decision: Three trained pathways, though they explain 0.256 of the neurons' variance.
-  - Alternatives considered: NNMaker's rule, adding pathways until 90%; tuning toward 0.90.
+  - Alternatives considered: the Yelp pipeline's rule, adding pathways until 90%; tuning toward 0.90.
   - Why this one: The rule "would never stop here": explained variance levels off at about 0.30, and
     extra pathways "follow two or three random words." The low value is "mostly the conversations,
     not the model": the word inputs themselves carry about 21%.
@@ -975,7 +979,7 @@ says [DESIGN RATIONALE NEEDED].
 ## Gaps and questions
 Each question names who can answer it and which facts or subsections it affects.
 
-- **Q1. Which layer of DistilBERT do NNMaker's 780 neurons come from?**
+- **Q1. Which layer of DistilBERT do the Yelp pipeline's 780 neurons come from?**
   - Audience: developer
   - Affects: F1, 2.1. The paper should say what the Yelp pathways were found in.
 
