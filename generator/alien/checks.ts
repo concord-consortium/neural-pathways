@@ -400,9 +400,8 @@ function emittedNetwork(run: GeneratorRun): Network | undefined {
 }
 
 /**
- * The layer description the views draw must be the data's shape: the network's sizes, when there is
- * one, and the recorded activations, covered once each. The width comes from the activations
- * themselves rather than the config.
+ * The layer description must be the data's shape (`layerProblems`). The width comes from the
+ * activations themselves rather than the config.
  */
 export function layersDescribeTheData(run: GeneratorRun): CheckResult {
   const name = "layers-describe-the-data";

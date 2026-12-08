@@ -105,7 +105,7 @@ describe("constructedLayers", () => {
     expect(constructedLayers(14)).toEqual([{ name: "Constructed neurons", size: 14, activation_offset: 0 }]);
   });
 
-  it("follows the network, with the layers after the embedding tracking the neurons in order", () => {
+  it("follows the network, with the hidden layers after the embedding tracking the neurons in order", () => {
     // 30 → 10 → 8 → 6 → 2, the alien3 shape.
     const sized = (rows: number, cols: number) => ({
       weights: Array.from({ length: rows }, () => new Array<number>(cols).fill(0)),

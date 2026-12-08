@@ -62,7 +62,7 @@ describe("generate with a network", () => {
       .toEqual(threePathwayConfig.vocabulary.map(entry => entry.word).sort());
   });
 
-  it("leaves every other value the generator emits as it was", () => {
+  it("changes nothing the generator emits but the network and its layer description", () => {
     const without = generate({ ...threePathwayConfig, network: undefined }).dataset;
     const { network, ...metadata } = run.dataset.index.metadata;
     expect(network).toBeDefined();

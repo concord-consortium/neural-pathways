@@ -9,7 +9,7 @@ const CIRCLE_RADIUS = 6;
 const CIRCLE_PITCH = 16;
 const DOT_RADIUS = 2;
 const DOT_PITCH = 6;
-/** Wide enough for the longest label, "activations 768–773", at the view's 12 px. */
+/** Wider than the widest labels in the four datasets, such as "Constructed neurons" in bold, at the view's 12 px. */
 const COLUMN_MIN_WIDTH = 140;
 /** Leaves room between two group boxes, each padding its columns by GROUP_PADDING. */
 const COLUMN_GAP = 60;
@@ -53,8 +53,8 @@ function slotFor(layer: ModelLayer): Slot {
 }
 
 /**
- * Lays the layers out left to right, one column each, centered on one line, at full size: one unit
- * is one CSS pixel, whatever the container, so the drawing scrolls rather than shrinks.
+ * Lays the layers out left to right, one column each, centered on one line, at full size: one SVG
+ * user unit is one CSS pixel, whatever the container, so the drawing scrolls rather than shrinks.
  */
 export function layoutNetwork(layers: readonly ModelLayer[]): NetworkLayout {
   const slots = layers.map(slotFor);

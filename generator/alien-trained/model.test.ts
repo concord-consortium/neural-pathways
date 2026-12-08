@@ -118,7 +118,7 @@ describe("model helpers", () => {
       ]);
     });
 
-    it("refuses a network that isn't an encoder then a classifier", () => {
+    it("refuses a network without exactly two layers", () => {
       const network = toNetwork(model);
       expect(() => trainedLayers({ ...network, layers: network.layers.slice(0, 1) })).toThrow(/2 layers/);
     });

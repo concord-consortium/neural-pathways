@@ -300,7 +300,7 @@ describe("runChecks", () => {
     const broken = { ...run, dataset: { ...run.dataset, index } };
     const result = runChecks(broken).find(c => c.name === "layers-describe-the-data")!;
     expect(result.passed).toBe(false);
-    expect(result.detail).toMatch(/activations 14–14 belong to no layer|past the last/);
+    expect(result.detail).toMatch(/past the last/);
   });
 
   it("fails layers-describe-the-data when the index has no description", () => {
@@ -379,7 +379,7 @@ describe("runChecks on a dataset with a network", () => {
     checks3 = runChecks(run3);
   }, 60000);
 
-  it("adds the two network checks after the fifteen", () => {
+  it("ends with the layers check, then the two network checks", () => {
     expect(checks3.map(c => c.name).slice(14)).toEqual([
       "layers-describe-the-data",
       "network-reproduces-classification",

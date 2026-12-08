@@ -35,9 +35,10 @@ function connectionBlockPath(from: ColumnLayout, to: ColumnLayout): string {
 }
 
 /**
- * Draws the shape of the model behind a dataset from its layer description: a column per layer, big
- * layers as grids, groups boxed, the recorded layers marked, and the weights when the dataset
- * publishes them. It draws whatever the description says, with nothing particular to any dataset.
+ * Draws the layers behind a dataset's activations from its layer description: a column per layer,
+ * big layers as grids, groups boxed, the recorded layers marked, and each weight when the dataset
+ * publishes weights that fit the description and neither column is a grid. It draws whatever the
+ * description says, with nothing particular to any dataset.
  */
 export const NetworkView: React.FC<NetworkViewProps> = ({ layers, network }) => {
   const [scrollerRef, scrollerProps] = useKeyboardScrollable<HTMLDivElement>();

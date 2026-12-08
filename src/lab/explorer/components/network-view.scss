@@ -27,7 +27,7 @@
     outline-offset: 2px;
   }
 
-  // Drawn at full size, one unit to a CSS pixel; never scaled to fit (docs/accessibility.md).
+  // Drawn at full size, one SVG user unit to a CSS pixel; never scaled to fit (docs/accessibility.md).
   svg {
     display: block;
   }

@@ -62,7 +62,7 @@ export function layerProblems(layers: readonly ModelLayer[], neuronCount: number
 }
 
 /**
- * The constructed datasets' layer description. Without a network there are only the constructed
+ * The constructed datasets' layer description. Without a network there are only the authored
  * neurons, all recorded. With one, the first hidden layer is an embedding, and the hidden layers
  * after it track the authored neurons in order (see `network` in generator/alien-config.ts), so
  * their offsets mark which recorded values each approximates.
