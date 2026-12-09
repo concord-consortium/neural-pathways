@@ -33,6 +33,20 @@ ones (`alien` and `alien3`), and a deploy publishes them at each build's root (s
 generate, so the build doesn't run its generator. It is published to S3 like the Yelp data, and the
 app reads it from there.
 
+## Data versions
+
+The two datasets on S3, `yelp` and `alien3-trained`, are versioned. Each version is its own folder,
+`data/vN/` for Yelp and `data/alien-3-trained/vN/` for the trained set, and each dataset's `baseUrl`
+names the version the lab reads. A published version is never overwritten: deployed releases and
+branch builds keep reading the version they were built with, so a regenerated dataset goes to the
+next unused version, and the `baseUrl` change ships with the code change that needed it.
+
+The two are numbered independently. Both are at `v2` now, which in each case is `v1` with
+`metadata.layers` added. Yelp is published from NNmaker with `browser-data/upload_s3_data.sh vN`, and
+the trained set with `npm run generate:alien-trained -- --upload vN`. Both refuse a version that
+already exists. The constructed `alien` and `alien3` aren't versioned, since each build generates
+and deploys its own.
+
 ## Where each one is defined
 
 - `yelp`: [src/lab/shared/datasets/yelp-dataset.ts](../src/lab/shared/datasets/yelp-dataset.ts)

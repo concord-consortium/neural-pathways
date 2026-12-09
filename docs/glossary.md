@@ -197,7 +197,9 @@ one thing, or one name for two things, settle it and add it here.
 - **layer description:** `metadata.layers`, a dataset's list of the layers behind its activations,
   input to output (`docs/data/s3-data-format.md`).
 - **recorded layer:** a layer whose neurons' values the dataset holds as activations: it has an
-  `activation_offset`. The view marks it and draws the others hollow. Not the **unrecorded
+  `activation_offset`. In alien3 the recorded values are the authored neurons, which the network's
+  hidden layers are fitted to track, so there the offset names the values a layer approximates, not
+  its own outputs. The view marks it and draws the others hollow. Not the **unrecorded
   factor**, a cause the observers never note.
 - **connection block:** the gray shape joining two neighboring columns when their weights aren't
   drawn one by one: the dataset publishes none, they don't fit the layer description, or a column is

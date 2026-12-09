@@ -510,15 +510,12 @@ count or `SCALE`'s target variance.
 ### layers-describe-the-data
 
 Checks `metadata.layers`, the description the Lab Explorer's Network view draws, against the data
-by the rules in `docs/data/s3-data-format.md`. The layers that record activations must cover each
-item's activation vector exactly. Where the dataset has a network, the layer sizes must also be the
-network's. The four-pathway
-dataset's description is one layer of 14 constructed neurons (`1 recorded layer covers 14 neurons`);
-alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `the 5 layers match the network`. A
-failure means the description (`constructedLayers` in `generator/alien/layers.ts`, or
-`trainedLayers` in `generator/alien-trained/model.ts`) and the network or the activations have
-drifted apart; the detail says what disagrees: a layer whose size isn't the network's, or
-activations that no layer covers or that two layers share.
+by the rules in `docs/data/s3-data-format.md`. The four-pathway dataset's description is one layer
+of 14 constructed neurons (`1 recorded layer covers 14 neurons`). alien3's follows its network,
+30 → 10 → 8 → 6 → 2, with its two hidden layers recorded (`2 recorded layers cover 14 neurons; the 5
+layers match the network`). A failure means the description (`constructedLayers` in
+`generator/alien/layers.ts`, or `trainedLayers` in `generator/alien-trained/model.ts`) and the
+network or the activations have drifted apart. The detail names each problem it finds.
 
 ### network-reproduces-classification (alien3 only)
 

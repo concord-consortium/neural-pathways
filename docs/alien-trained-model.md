@@ -285,14 +285,13 @@ in the `baseUrl` of `alien3TrainedDataset` in `src/lab/shared/datasets/alien-dat
 publish a run, give it a version:
 
 ```bash
-npm run generate:alien-trained -- --upload v3
+npm run generate:alien-trained -- --upload vN
 ```
 
-It uploads only when every check passes, using your AWS CLI login, and prints the URL to put in
-`baseUrl`. It refuses a version that already exists: deployed releases and branch builds keep
-reading the version they were built with, so a regenerated dataset always goes to the next version,
-and the `baseUrl` change ships with the code change that needed it. `v2` is the dataset described
-here: `v1` with its layers described in `metadata.layers`.
+where `vN` is the next unused version. It uploads only when every check passes, using your AWS CLI
+login, and prints the URL to put in `baseUrl`. It refuses a version that already exists, since a
+published version is never overwritten ("Data versions" in `doc/datasets.md` says why). `v2` is the
+dataset described here: `v1` with its layers described in `metadata.layers`.
 
 If the upload fails partway, the version holds some files, and a rerun refuses it as existing.
 Nothing reads a version until `baseUrl` names it, so remove the partial upload with
