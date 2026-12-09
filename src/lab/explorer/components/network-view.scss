@@ -1,3 +1,7 @@
+// The outline of the group boxes, connection blocks and hollow neurons: at least 3:1 against the
+// white panel and the group fill, so each shape shows (WCAG 1.4.11).
+$outline: #7d848f;
+
 .explorer-network-view {
   // Sized like the sibling .explorer-fields-view: flex: 1 fills the space beside the results panel,
   // and min-width: 0 lets it shrink so the scroller below is what scrolls.
@@ -27,7 +31,6 @@
     outline-offset: 2px;
   }
 
-  // Drawn at full size, one SVG user unit to a CSS pixel; never scaled to fit (docs/accessibility.md).
   svg {
     display: block;
   }
@@ -48,17 +51,16 @@
   }
 }
 
-// At 3:1 against the white panel and the group fill, since the box is what shows a group (WCAG 1.4.11).
+// The box is what shows a group.
 .network-view-group-outline {
   fill: none;
-  stroke: #7d848f;
+  stroke: $outline;
 }
 
-// Light, with an outline at 3:1 against the white panel and the group fill, so the connection
-// still reads (WCAG 1.4.11).
+// Light, with an outline so the connection still reads.
 .network-view-connection-block {
   fill: #e3e5e8;
-  stroke: #7d848f;
+  stroke: $outline;
 }
 
 .network-view-edge {
@@ -70,11 +72,10 @@
     fill: #4a4f57;
   }
 
-  // Hollow, with an outline at 3:1 against the panel and the group fill (WCAG 1.4.11). The white
-  // fill hides the edges behind.
+  // Hollow; the white fill hides the edges behind.
   &.unrecorded circle {
     fill: #fff;
-    stroke: #7d848f;
+    stroke: $outline;
     stroke-width: 1.5;
   }
 }
