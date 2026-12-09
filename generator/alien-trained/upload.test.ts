@@ -44,9 +44,10 @@ describe("uploadDataset", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("reports a failed copy", () => {
+  it("reports a failed copy, and how to remove what it left so the version can be retried", () => {
     const { run } = fakeRunner(NOTHING_THERE, { status: 1, stdout: "", stderr: "Access Denied" });
     expect(() => uploadDataset("/out", "v2", run)).toThrow(`upload to ${TARGET} failed: Access Denied`);
+    expect(() => uploadDataset("/out", "v2", run)).toThrow(`aws s3 rm --recursive ${TARGET}`);
   });
 
   it.each(["", "2", "v0", "v1.1", "v2/../v1", "latest"])("rejects the version %p before calling aws", version => {

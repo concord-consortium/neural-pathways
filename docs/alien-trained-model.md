@@ -292,6 +292,10 @@ reading the version they were built with, so a regenerated dataset always goes t
 and the `baseUrl` change ships with the code change that needed it. `v1` is the dataset described
 here.
 
+If the upload fails partway, the version holds some files, and a rerun refuses it as existing.
+Nothing reads a version until `baseUrl` names it, so remove the partial upload with
+`aws s3 rm --recursive <the version's s3:// folder>`, which the error prints, and run it again.
+
 `src/core/network/__fixtures__/alien3-trained-v1.json` holds the published network and ten of its
 conversations, with their published classification, probability and activations. A Jest test checks
 that the app's forward pass still gives those values, and another that the fixture's version is the
