@@ -142,7 +142,7 @@ self-checks
   PASS  decoys-are-decoys                 largest decoy correlation 0.0597 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0212 (limit 0.12)
   PASS  fa-recovers-pathways              P0->F0 r 0.994 cos 1.000, P1->F1 r 0.977 cos 0.993, P2->F2 r 0.971 cos 0.993, P3->F3 r 0.959 cos 0.998 (minimums r 0.94, cos 0.97)
-  PASS  layers-describe-the-data          1 layer covers 14 recorded neurons
+  PASS  layers-describe-the-data          1 recorded layer covers 14 neurons
 
 wrote 800 conversations to /Users/.../dist/alien-data
 ```
@@ -513,8 +513,8 @@ Checks `metadata.layers`, the description the Lab Explorer's Network view draws,
 by the rules in `docs/data/s3-data-format.md`. The layers that record activations must cover each
 item's activation vector exactly. Where the dataset has a network, the layer sizes must also be the
 network's. The four-pathway
-dataset's description is one layer of 14 constructed neurons (`1 layer covers 14 recorded neurons`);
-alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `and match the network`. A
+dataset's description is one layer of 14 constructed neurons (`1 recorded layer covers 14 neurons`);
+alien3's follows its network, 30 → 10 → 8 → 6 → 2, and the detail adds `the 5 layers match the network`. A
 failure means the description (`constructedLayers` in `generator/alien/layers.ts`, or
 `trainedLayers` in `generator/alien-trained/model.ts`) and the network or the activations have
 drifted apart; the detail says what disagrees: a layer whose size isn't the network's, or
@@ -612,7 +612,7 @@ self-checks
   PASS  decoys-are-decoys                 largest decoy correlation 0.0783 (limit 0.15)
   PASS  pathways-are-orthogonal           largest off-diagonal |r| 0.0722 (limit 0.12)
   FAIL  fa-recovers-pathways              P1 came back as factor 2, not in the authored order; P1 scores r 0.807 < 0.94; P1 loadings cos 0.917 < 0.97; P2 came back as factor 3, not in the authored order; P2 scores r 0.894 < 0.94; P2 loadings cos 0.956 < 0.97; P3 came back as factor 1, not in the authored order; P3 scores r 0.862 < 0.94; P3 loadings cos 0.736 < 0.97. Recovered: P0->F0 r 0.994 cos 0.999, P1->F2 r 0.807 cos 0.917, P2->F3 r 0.894 cos 0.956, P3->F1 r 0.862 cos 0.736
-  PASS  layers-describe-the-data          1 layer covers 14 recorded neurons
+  PASS  layers-describe-the-data          1 recorded layer covers 14 neurons
 ```
 
 Every number moved — the variance split is off by a point or two instead of

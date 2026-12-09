@@ -410,12 +410,13 @@ export function layersDescribeTheData(run: GeneratorRun): CheckResult {
   const width = run.activations.raw[0].length;
   const network = emittedNetwork(run);
   const problems = layerProblems(layers, width, network);
+  const recorded = layers.filter(layer => layer.activation_offset !== undefined).length;
   return {
     name,
     passed: problems.length === 0,
     detail: problems.length === 0
-      ? `${layers.length} ${layers.length === 1 ? "layer covers" : "layers cover"} ${width} recorded neurons`
-        + (network ? " and match the network" : "")
+      ? `${recorded} recorded ${recorded === 1 ? "layer covers" : "layers cover"} ${width} neurons`
+        + (network ? `; the ${layers.length} layers match the network` : "")
       : problems.join("; "),
   };
 }

@@ -309,6 +309,11 @@ describe("runChecks", () => {
     expect(runChecks(rigged).find(c => c.name === "layers-describe-the-data")!.passed).toBe(false);
   });
 
+  it("says how many recorded layers cover the neurons when the description fits", () => {
+    expect(checks.find(c => c.name === "layers-describe-the-data")!.detail)
+      .toBe("1 recorded layer covers 14 neurons");
+  });
+
   it("fails word-coverage when the threshold is raised above the real minimum", () => {
     const riggedConfig = {
       ...run.config,
@@ -480,8 +485,8 @@ describe("runChecks on a dataset with a network", () => {
     expect(find(results, "network-tracks-activations").passed).toBe(false);
   });
 
-  it("checks the layer description against the network", () => {
+  it("checks the layer description against the network, counting only the recorded layers as covering", () => {
     expect(find(checks3, "layers-describe-the-data").detail)
-      .toBe("5 layers cover 14 recorded neurons and match the network");
+      .toBe("2 recorded layers cover 14 neurons; the 5 layers match the network");
   });
 });
