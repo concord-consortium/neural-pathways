@@ -86,7 +86,7 @@ describe("generateTrained", () => {
     });
   });
 
-  it("refuses an encoder whose width differs from the emitted neuron count", () => {
+  it("validates the config before training", () => {
     const config = { ...tiny, encoder: { ...tiny.encoder, neuronCount: tiny.activations.neuronCount + 1 } };
     expect(() => generateTrained(config)).toThrow(/encoder\.neuronCount 15 must equal activations\.neuronCount 14/);
   });

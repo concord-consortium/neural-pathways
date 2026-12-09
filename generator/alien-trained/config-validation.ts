@@ -11,8 +11,8 @@ function checkShare(value: number, name: string): void {
 
 /**
  * The constructed generator's checks, with the trained dataset written under data/, plus the trained
- * settings. Each would otherwise fail late, as NaN word scores, or not at all: a dropout of 1 switches
- * off every neuron, so the encoder never learns from the data.
+ * settings, so a bad value fails here rather than as NaN word scores or an encoder that never learns
+ * (dropout 1).
  */
 export function validateTrainedConfig(config: TrainedAlienConfig): void {
   // The trained dataset is uploaded to S3 rather than served from dist/, so it is written under data/
@@ -23,7 +23,7 @@ export function validateTrainedConfig(config: TrainedAlienConfig): void {
   if (encoder.neuronCount !== config.activations.neuronCount) {
     throw new Error(
       `encoder.neuronCount ${encoder.neuronCount} must equal activations.neuronCount `
-      + `${config.activations.neuronCount}: the emitted explained variance divides by the latter`,
+      + `${config.activations.neuronCount}: the emitted activations and loadings have the latter's columns`,
     );
   }
   checkPositiveInteger(encoder.epochs, "encoder.epochs");

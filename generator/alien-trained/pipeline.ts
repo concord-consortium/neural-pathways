@@ -120,7 +120,7 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
   // The heatmap rebuilds a conversation's neurons as Σ pathway score × loading. Factor analysis's loadings
   // go with its factor scores, so each pathway's loadings are scaled by the sd its scores were divided by;
   // the product, and so the rebuilt neurons and reconstruction_r2, are the factor analysis's own. The
-  // explained variance is the factor analysis's too, which the scaled loadings no longer give.
+  // explained variance is the factor analysis's too, which the scaled loadings' summed squares don't give.
   const loadings = aligned.fit.loadings.map((row, p) => row.map(value => value * model.pathwayScoreSd[p]));
   const reconstructed = pathwayScores.map(scores => loadings[0].map((_, j) =>
     scores.reduce((sum, score, p) => sum + score * loadings[p][j], 0)));

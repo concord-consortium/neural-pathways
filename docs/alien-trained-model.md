@@ -39,21 +39,23 @@ dataset, for the reasons below.
 ## The model
 
 - **Input:** the 30 vocabulary words, each as its share of the conversation: the word's count
-  divided by the conversation's word count. Each share is standardized across the 800 conversations.
+  divided by the number of vocabulary words in the conversation. Each share is standardized across
+  the 800 conversations.
 - **Encoder:** 14 neurons, each a tanh of a weighted sum of the 30 inputs. Fourteen is the number of
   neurons the activity's designs show. These are the neurons factor analysis reads, and their
   outputs are the dataset's activations.
 - **Classifier:** a logistic regression of the right answer on the 14 neurons, with the same
-  regularization as the constructed model. Its predictions are the dataset's `classification`, and
+  regularization as the constructed model (a penalty on large weights, which keeps a model from
+  fitting each example too closely). Its predictions are the dataset's `classification`, and
   its probabilities are `classification_probability`.
 
 The dataset records this model in `metadata.network`, in the app's network format, as
 30 → 14 → 2. The network's `input` is `"shares"`, so the app divides each word count by the
-message's word count before the first layer. The input standardization is folded into the first
-layer's weights and biases, which is exact. The second layer writes the classifier as two outputs,
-wait and approach, at minus and plus half the classifier's log-odds, so the larger one is the
-classifier's prediction. The app can run the network and get every conversation's `classification`
-back.
+number of vocabulary words in the message before the first layer. The input standardization is
+folded into the first layer's weights and biases, which is exact. The second layer writes the
+classifier as two outputs, wait and approach, at minus and plus half the classifier's log-odds, so
+the larger one is the classifier's prediction. The app can run the network and get every
+conversation's `classification` back.
 
 ## Training in two stages
 
@@ -71,8 +73,8 @@ No weight is set by hand, and the pathway scores never reach the model. They are
 the world (the attributes, the right answers and hunger) and to check the result. A model built
 from the pathway scores would make finding pathways in it prove nothing.
 
-Training uses Adam, a standard way to step weights downhill, for 1500 passes over all 800
-conversations, with a learning rate of 0.01 and a small L2 penalty (0.001) on large weights.
+Training uses Adam, a standard way to step weights downhill, for 1500 epochs (passes over all 800
+conversations), with a learning rate of 0.01 and a small L2 penalty (0.001) on large weights.
 Everything random in training comes from one generator seeded by the encoder seed, so rerunning
 the generator gives the same model. `generator/alien-trained/config.ts` holds these settings.
 
@@ -81,9 +83,11 @@ the generator gives the same model. `generator/alien-trained/config.ts` holds th
 The simpler design is a classifier trained end to end: words → 14 tanh neurons → right answer, all
 trained together against the right answers. It was tried, and it doesn't work here:
 
-- With little regularization, it memorizes the right answers, hunger included, and gets 99–100%
-  of the training conversations right. A model that gets every answer right has no bias left to
-  find.
+- With little regularization, it memorizes the right answers and gets 99–100% of the training
+  conversations right. It doesn't work out hunger: hunger is drawn at random, and the words only
+  hint at it through stress. But each conversation's mix of words is unique, so the network can
+  fit each conversation's answer separately, with hunger's effect included. A model that gets
+  every answer right has no bias left to find, and it wouldn't do as well on new conversations.
 - With regularization chosen on held-out conversations, it gets 93% right. Its neurons then carry
   only P0 and the bias pathway P2, because only those help predict the right answer, and P1 is
   lost. Adding the attributes as extra outputs didn't bring P1 back.
@@ -144,7 +148,8 @@ scores toward 0, and pathway importance (below) is fitted per standard deviation
 explorer's prediction from importance is the fit's own only on standardized scores. The loadings are
 multiplied by the same standard deviations, so score × loading, which the heatmap uses to rebuild
 the neurons, is still factor analysis's own, and so is `reconstruction_r2`. The explained variance
-is factor analysis's too, so in this dataset it is no longer the loadings' summed squares over 14.
+is factor analysis's too, so unlike in the constructed datasets, it isn't the loadings' summed
+squares over 14.
 
 With the shipped encoder seed, the trained pathways correlate with the authored ones at 0.967 (P0),
 0.969 (P1) and 0.977 (P2). The attributes correlate with their trained pathways at 0.629
@@ -189,17 +194,30 @@ that the pathways always explain the model would teach a misconception. The
 ## Word contributions
 
 The trained pathway scores aren't a sum over words, so a word's contribution has to be measured.
-The generator uses permutation SHAP over each conversation's word tokens:
+The generator uses permutation SHAP over each conversation's word tokens. A token is one
+occurrence of a word in the conversation, as the lab shows it; the model reads the word shares
+those tokens add up to.
 
 - The value of a set of tokens is the pathway scores of a conversation made of only those tokens,
   run through the encoder and the factor scores.
 - The value of no tokens at all is the `base_values`.
-- The tokens are added one at a time in a random order, and each is credited with the change in
-  value it makes. A token's score is its average credit over many orderings.
+- Starting from no tokens, the tokens are added back one at a time in a random sequence, which has
+  nothing to do with their order in the message, and each is credited with the change in value it
+  makes. A token's score is its average credit over many orderings.
 
 In every ordering the credits add up exactly to the full score minus the base, so the
 `shap-additivity` check holds whatever the number of orderings. `[CLS]` and `[SEP]` score zero.
 Every word scores on every pathway, and a word's score varies from message to message.
+
+This follows how the Yelp dataset's word scores were made. They came from the SHAP library, which
+hides a word by putting DistilBERT's mask token in its place. That token is one DistilBERT learned
+in training to stand for a word it can't see. The library then averages each word's effect over
+many sets of hidden and shown words (see [SHAP in terminology.md](data/terminology.md#shap)). The
+trained encoder has no mask token, and it doesn't need one. It reads only word shares, not a
+sequence of tokens, so a hidden word is left out of the counts, and the shares are taken over the
+words that remain. That does the job the mask token does for DistilBERT: the model treats the word
+as absent. Which sets of words get tried differs: here they come from random orderings, and the
+library picks its own.
 
 The generator uses 1024 orderings. Fewer leave word scores noticeably dependent on the random
 orderings. Measured on this model, at 128 orderings two runs with different SHAP seeds differ by a
@@ -276,6 +294,10 @@ reading the version they were built with, so a regenerated dataset always goes t
 and the `baseUrl` change ships with the code change that needed it. `v2` is the dataset described
 here: `v1` with its layers described in `metadata.layers`.
 
+If the upload fails partway, the version holds some files, and a rerun refuses it as existing.
+Nothing reads a version until `baseUrl` names it, so remove the partial upload with
+`aws s3 rm --recursive <the version's s3:// folder>`, which the error prints, and run it again.
+
 `src/core/network/__fixtures__/alien3-trained-v2.json` holds the published network and ten of its
 conversations, with their published classification, probability and activations. A Jest test checks
 that the app's forward pass still gives those values, and another that the fixture's version is the
@@ -291,6 +313,6 @@ When to regenerate:
   dropout masks, or the order of draws from the shared generator. The shipped seed may stop working,
   so search seeds again. Set `encoder.seed` in `generator/alien-trained/config.ts` to each of 1 to 20
   in turn, run the generator, and note the `fa-recovers-pathways` line. Keep the bar at 0.94. Of the
-  seeds that pass every check, use the one whose lowest recovery correlation is highest, update the
-  config's comment to match, then regenerate and upload as above. If no
-  seed passes, don't lower the bar; the change needs another look.
+  seeds that pass every check, use the one whose lowest recovery correlation is highest, update "The
+  encoder seed" above to match, then regenerate and upload as above. If no seed passes, don't lower
+  the bar; the change needs another look.

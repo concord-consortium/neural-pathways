@@ -10,12 +10,18 @@ import { generateTrained } from "./pipeline";
 import { tiny } from "./test-config";
 
 const run = generateTrained(tiny);
+const dirs: string[] = [];
 
 function written(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "alien-trained-app-check-"));
+  dirs.push(dir);
   writeDataset(dir, run.dataset);
   return dir;
 }
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 function edit(dir: string, file: string, change: (json: any) => void): void {
   const full = path.join(dir, file);

@@ -82,7 +82,12 @@ export function uploadDataset(dir: string, version: string, run: CommandRunner =
     "--content-type", "application/json", "--cache-control", CACHE_CONTROL,
   ]);
   if (copy.status !== 0) {
-    throw new Error(`upload to ${target} failed: ${copy.stderr.trim() || `aws exited ${copy.status}`}`);
+    // A copy that fails partway leaves some files under the version, and checkVersionIsNew then refuses
+    // it. Nothing reads a version until baseUrl names it, so the partial files are safe to remove.
+    throw new Error(
+      `upload to ${target} failed: ${copy.stderr.trim() || `aws exited ${copy.status}`}. `
+      + `To retry this version, first remove what the copy left: aws s3 rm --recursive ${target}`,
+    );
   }
   return versionUrl(version);
 }

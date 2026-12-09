@@ -135,7 +135,7 @@ What it doesn't show:
   still comes from information the model never had (see "Ideas under consideration" below).
 
 It sits beside the constructed dataset and does not replace it. The activity still reads the
-constructed dataset.
+constructed dataset, and whether it should switch to the trained one is not decided.
 
 ## Still open
 
@@ -147,8 +147,7 @@ be more complex than what the activity shows, as long as it was actually trained
 it could be a two-part model in which the first part finds broad features and the second makes
 the prediction. The pathways would come from the trained model's own neurons. The trained version
 above shows that the 14 neurons of a model small enough to draw do give the pathways back, though
-they explain much less of the neurons' variance than in the constructed data. Whether it replaces
-the constructed dataset is not decided.
+they explain much less of the neurons' variance than in the constructed data.
 
 A real trained model could also support a more advanced follow-on activity. Once students
 identify hunger, they could retrain the model with it and watch the bias shrink.
