@@ -647,7 +647,9 @@ says [DESIGN RATIONALE NEEDED].
 
 "Team (guess)" says whether partners have seen the decision, from the Jira stories and comments:
 requested by the team, approved or acknowledged in a review, shown with no response recorded, or
-ours alone. The guesses are for Scott to correct; his comments are nested under each. Decisions
+ours alone. What matters is whether the team has seen or thought about a decision, not whose idea
+it was; where a source shows who proposed something, that is kept only as a timeline. The guesses
+are for Scott to correct; his comments are nested under each. Decisions
 that stay "ours alone" get a `[TEAM REVIEW NEEDED]` marker in the draft and a back-matter list, so
 partners look at them when they review the paper.
 
@@ -659,6 +661,13 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
 - The meeting notes: [Neural Net Maker Project Meeting Notes](https://docs.google.com/document/d/1v7hTpeUJBNwcNVM0C09zTRZb5sB51B_aqyc5EdaWQoc/edit).
 - The UI/UX comments: [Comments for NNMaker UI/UX Design](https://docs.google.com/document/d/1Joh_P9LoaaxNJH29BeJ8iOlmAbUrOtNACQcw3OfYkEw/edit),
   Jie's and Michael's review of the prototype.
+- The expert review protocol: [Subject Matter Expert Review Session Protocol](https://docs.google.com/document/d/1qpnxo06MS-KIbrr9ild7i_UYUvkM7ia3U4VmPxT9Pfo/edit),
+  Jie's protocol for review sessions of the prototype with Carolyn, Ritam and James (internal) and
+  external experts, rating scientific accuracy, authenticity, simplification, educational
+  significance and innovation. It has a tab of notes and a transcript from Ritam's session
+  (December 8), which is about the network and pathway views, not the dataset, and an empty tab for
+  James (December 9). Questions about the dataset for these experts go to Jie as suggested
+  additions to this document, collected once the decisions are reviewed and the section is drafted.
 
 "Drive check" lines under Scott's comments mark where these sources disagree with a comment.
 
@@ -710,11 +719,10 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       have the outcome be approach or wait. I believe I came up with the idea
       that the observers would record attributes. But what matters for this
       paper is that Jie and Carolyn are on board with this approach. In other words they've acknowledged it, and internalized it.
-    - Drive check: Jie's language design (July 27) already has scientists coding attributes from
-      what they observed: "Interaction stance (based on facial expressions and gestures)", "Resource
-      condition (based on food storage and population)". The alien story (July 21) asked for
-      attributes on each review. If observers recording attributes was your idea, it came before
-      July 27, perhaps in a meeting; nothing written shows that.
+    - Drive check: the team has had observers recording attributes since at least July 27: Jie's
+      language design has scientists coding attributes from what they observed, such as
+      "Interaction stance (based on facial expressions and gestures)" and "Resource condition (based
+      on food storage and population)". Whose idea it was doesn't matter for the paper (Scott).
 
 - **D3. Words carry weights, not meanings.**
   - Decision: Each word has only a weight on one pathway. No glosses; word groups are numbered.
@@ -740,6 +748,9 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       attributes (total number of aliens, ratio of adults to children, average height) have no
       words, as in ours. Where ours departs from her design is filler words, cross-loading words and
       grammar (above).
+    - Outcome (Scott, Dec 9): no discussion needed. Record how ours differs from Jie's language
+      design (no filler words, no cross-loading words, no grammar, no deciphered words) in the
+      design rationale matrix, so Jie can find it and raise it if she wants.
 
 - **D4. A pathway score is a sum of word weights, so word contributions are exact.**
   - Decision: In the constructed dataset, a conversation's pathway score is the sum of its words'
@@ -758,8 +769,8 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     Jie's language design, under "Token scores": "Assign arbitrary scores", "Consistent scores
     across cases", "Normalize within a sentence".
     - Yes this was ours alone. This looks like part of the answer to my question on D3. But it is coming at it from a different way. We need the constructed SHAP values to exactly sum to the pathway score. So if we define fixed weights for each word on the pathways then the score has to be the sum of these weights.
-    - Drive check: fixed word scores, "consistent scores across cases", are in Jie's language
-      design, so the idea isn't ours alone; exact SHAP values as the reason is.
+    - Drive check: Jie's language design asks for fixed word scores ("consistent scores across
+      cases"), so she had thought about it by July 27. Exact SHAP values as the reason is ours.
 
 - **D5. Distinct word magnitudes.**
   - Decision: Five magnitudes per half-group instead of one.
@@ -791,13 +802,12 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     "What the notes must contain"; generator/alien/notes.ts
   - Facts: F19, F57
   - Team (guess): partly from the team. Observation notes are in Jie's language design, as the
-    evidence for attributes, with a sample note. Building them from templates is ours. The team did
-    respond: the August 6 meeting notes, after the demo, record "Observer's note is not very
-    consistent."
+    evidence for attributes, with a sample note. Building them from templates is ours.
     - This was ours alone. However it has been explained to the team and they seemed to be fine with it. We don't have a hard requirement from the team that build-time generation has to be deterministic. However making it deterministic seems useful. This is an example of a general guideline that might be useful to highlight in the matrix. Please ask me later to explain why this deterministic approach is better than non-deterministic. If I remember right I think we decided to try this template approach and see how the text sounded. We thought if it didn't sound good then we'd try having the LLM write the field notes instead.
-    - Drive check: the notes themselves were Jie's idea (her language design has observation notes
-      and a sample one); only the templates are ours. And there is a recorded response: the August 6
-      meeting notes say "Observer's note is not very consistent."
+    - Drive check: the notes themselves are in Jie's language design (with a sample note); only the
+      templates are ours. The August 6 meeting notes say "Observer's note is not very consistent";
+      Scott doesn't know where that came from and is setting it aside (Dec 9). If consistency is a
+      problem, Jie or Carolyn can raise it.
 
 ### What students are meant to find
 
@@ -849,6 +859,9 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       step on the bias pathway: filter to its high scores, read the notes, commission resource
       level, and "Evaluate whether it is acceptable to use an alien's group' resource level as a
       factor".
+    - Outcome (Scott, Dec 9): since the activity still has students judge whether the model may use
+      the bias pathway, the hidden hunger attribute (D11) is justified: it is what lets that
+      judgment be settled with evidence.
 
 - **D9. Three pathways, not four.**
   - Decision: The activity uses the three-pathway dataset: P0 carries the truth, P1 a pattern the
@@ -914,7 +927,8 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       one: "There is something else going on in the training, causing the model to latch on resource
       constraint", "Need a plausible explanation for the bias", "Local tradition". It also lists
       "Results on the test data" and "Essential difference between training and test data", which
-      look like the other kind of model error in Scott's comment below.
+      look like the other kind of model error in Scott's comment below. The activity's step that
+      has students judge whether the model may use resource level is what hunger serves (D8).
     - This was my decision with you. Jie semi approved it, but didn't want to focus on it. I don't
       know if she will want to include this decision in the paper. I think it is key part of the
       dataset as it currently exists. If we want to take it out, we should make a dataset that
