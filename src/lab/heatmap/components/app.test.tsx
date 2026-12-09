@@ -133,7 +133,7 @@ describe("dataset selection", () => {
     render(<App />);
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Dataset:" })).toHaveValue("yelp"));
     expect(screen.getByRole("option", { name: "Alien Conversations (4 pathways)" })).toBeInTheDocument();
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining("neural-pathways/data/v1/index.json"));
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining("neural-pathways/data/v2/index.json"));
   });
 
   it("reads the dataset from the hash", async () => {
@@ -198,6 +198,6 @@ describe("dataset selection", () => {
     });
 
     expect(await screen.findByText("train-fa-2")).toBeInTheDocument();
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining("neural-pathways/data/v1/index.json"));
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining("neural-pathways/data/v2/index.json"));
   });
 });

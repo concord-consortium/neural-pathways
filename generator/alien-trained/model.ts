@@ -1,6 +1,7 @@
 import { factorScores, FactorAnalysisFit } from "../alien/factor-analysis";
 import { pearson } from "../../src/core/math/statistics";
 import { Network } from "../../src/core/network/network";
+import { ModelLayer } from "../../src/core/types/s3-data";
 import { Encoder, encode } from "./encoder";
 
 export interface TrainedModel {
@@ -148,4 +149,22 @@ export function toNetwork(model: TrainedModel): Network {
       },
     ],
   };
+}
+
+/**
+ * The trained network's layer description: the input words, the encoder, whose neurons are the
+ * dataset's recorded activations, and the classifier's two outputs. Sizes are read from the network.
+ */
+export function trainedLayers(network: Network): ModelLayer[] {
+  if (network.layers.length !== 2) {
+    throw new Error(
+      `The trained network needs 2 layers, an encoder then a classifier, but has ${network.layers.length}`,
+    );
+  }
+  const [encoder, classifier] = network.layers;
+  return [
+    { name: "Input words", size: network.vocabulary.length },
+    { name: "Encoder", size: encoder.weights.length, activation_offset: 0 },
+    { name: "Output", size: classifier.weights.length },
+  ];
 }

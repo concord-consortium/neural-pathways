@@ -17,3 +17,8 @@ export interface Network {
   input?: "counts" | "shares";
   layers: readonly NetworkLayer[];
 }
+
+/** The size of each of the network's layers, input to output: its vocabulary, then each layer's units. */
+export function networkSizes(network: Network): number[] {
+  return [network.vocabulary.length, ...network.layers.map(layer => layer.weights.length)];
+}

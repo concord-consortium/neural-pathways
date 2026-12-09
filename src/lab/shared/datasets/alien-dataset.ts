@@ -33,5 +33,5 @@ export const alien3TrainedDataset = withAlienSearch(createAlienDataset({
   id: "alien3-trained",
   label: "Alien Conversations (trained model)",
   // Published by `npm run generate:alien-trained -- --upload vN`; see generator/alien-trained/upload.ts.
-  baseUrl: "https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/",
+  baseUrl: "https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v2/",
 }));

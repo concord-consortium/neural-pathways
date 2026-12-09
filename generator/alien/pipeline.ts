@@ -4,6 +4,7 @@ import { validateConfig } from "./config-validation";
 import { AlienConfig } from "./config-types";
 import { Corpus, buildCorpus } from "./conversations";
 import { Dataset, buildDataset } from "./emit";
+import { constructedLayers } from "./layers";
 import { FittedNetwork, fitNetwork } from "./network";
 import { Outcomes, solveOutcomes } from "./outcomes";
 import { TemplateNoteRenderer, renderNotes } from "./notes";
@@ -50,6 +51,7 @@ export function generate(config: AlienConfig): GeneratorRun {
     }, config.network);
     dataset.index.metadata.network = network.network;
   }
+  dataset.index.metadata.layers = constructedLayers(config.activations.neuronCount, network?.network);
 
   return { config, corpus, solvedAttributes, outcomes, notes, activations, dataset, network };
 }

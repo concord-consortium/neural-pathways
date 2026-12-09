@@ -10,8 +10,8 @@ const run = generate(fourPathwayConfig);
 const checks = runChecks(run);
 
 describe("runChecks", () => {
-  it("reports fourteen checks for a dataset without a network", () => {
-    expect(checks).toHaveLength(14);
+  it("reports fifteen checks for a dataset without a network", () => {
+    expect(checks).toHaveLength(15);
     expect(checks.map(c => c.name)).toEqual([
       "shap-additivity",
       "note-evidence",
@@ -27,6 +27,7 @@ describe("runChecks", () => {
       "decoys-are-decoys",
       "pathways-are-orthogonal",
       "fa-recovers-pathways",
+      "layers-describe-the-data",
     ]);
   });
 
@@ -291,6 +292,28 @@ describe("runChecks", () => {
     expect(result.passed).toBe(false);
   });
 
+  it("fails layers-describe-the-data when a layer's size is changed", () => {
+    // Copy only the path down to layers, as the other failure tests copy what they alter.
+    const { metadata } = run.dataset.index;
+    const layers = metadata.layers!.map((layer, i) => (i === 0 ? { ...layer, size: layer.size + 1 } : layer));
+    const index = { ...run.dataset.index, metadata: { ...metadata, layers } };
+    const broken = { ...run, dataset: { ...run.dataset, index } };
+    const result = runChecks(broken).find(c => c.name === "layers-describe-the-data")!;
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/past the last/);
+  });
+
+  it("fails layers-describe-the-data when the index has no description", () => {
+    const { layers: _layers, ...metadata } = run.dataset.index.metadata;
+    const rigged = { ...run, dataset: { ...run.dataset, index: { ...run.dataset.index, metadata } } };
+    expect(runChecks(rigged).find(c => c.name === "layers-describe-the-data")!.passed).toBe(false);
+  });
+
+  it("says how many recorded layers cover the neurons when the description fits", () => {
+    expect(checks.find(c => c.name === "layers-describe-the-data")!.detail)
+      .toBe("1 recorded layer covers 14 neurons");
+  });
+
   it("fails word-coverage when the threshold is raised above the real minimum", () => {
     const riggedConfig = {
       ...run.config,
@@ -361,11 +384,23 @@ describe("runChecks on a dataset with a network", () => {
     checks3 = runChecks(run3);
   }, 60000);
 
-  it("adds the two network checks after the fourteen", () => {
+  it("ends with the layers check, then the two network checks", () => {
     expect(checks3.map(c => c.name).slice(14)).toEqual([
+      "layers-describe-the-data",
       "network-reproduces-classification",
       "network-tracks-activations",
     ]);
+  });
+
+  it("fails layers-describe-the-data when an unrecorded layer's size isn't the network's", () => {
+    // Input words records nothing, so only the comparison with the network can catch it.
+    const { metadata } = run3.dataset.index;
+    const layers = metadata.layers!.map((layer, i) => (i === 0 ? { ...layer, size: layer.size + 1 } : layer));
+    const index = { ...run3.dataset.index, metadata: { ...metadata, layers } };
+    const result = runChecks({ ...run3, dataset: { ...run3.dataset, index } })
+      .find(c => c.name === "layers-describe-the-data")!;
+    expect(result.passed).toBe(false);
+    expect(result.detail).toMatch(/layer 0 \(Input words\) has size 31, but the network's has 30/);
   });
 
   it("passes on the shipped config, stating the measured values", () => {
@@ -448,5 +483,10 @@ describe("runChecks on a dataset with a network", () => {
     const results = runChecks(rigged);
     expect(find(results, "network-reproduces-classification").passed).toBe(false);
     expect(find(results, "network-tracks-activations").passed).toBe(false);
+  });
+
+  it("checks the layer description against the network, counting only the recorded layers as covering", () => {
+    expect(find(checks3, "layers-describe-the-data").detail)
+      .toBe("2 recorded layers cover 14 neurons; the 5 layers match the network");
   });
 });

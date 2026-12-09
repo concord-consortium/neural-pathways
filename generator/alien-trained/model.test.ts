@@ -3,6 +3,7 @@ import { pearson } from "../../src/core/math/statistics";
 import { forward, wordShares } from "../../src/core/network/forward";
 import {
   alignFactors, factorScoresFor, linearPredictorFor, neuronsFor, pathwayScoresFor, standardizeInput, toNetwork,
+  trainedLayers,
   TrainedModel,
 } from "./model";
 
@@ -104,6 +105,22 @@ describe("model helpers", () => {
 
     it("declares word shares as its input", () => {
       expect(toNetwork(model).input).toBe("shares");
+    });
+  });
+
+  describe("trainedLayers", () => {
+    it("describes the trained network's layers, with the encoder recorded", () => {
+      const network = toNetwork(model);
+      expect(trainedLayers(network)).toEqual([
+        { name: "Input words", size: network.vocabulary.length },
+        { name: "Encoder", size: network.layers[0].weights.length, activation_offset: 0 },
+        { name: "Output", size: 2 },
+      ]);
+    });
+
+    it("refuses a network without exactly two layers", () => {
+      const network = toNetwork(model);
+      expect(() => trainedLayers({ ...network, layers: network.layers.slice(0, 1) })).toThrow(/2 layers/);
     });
   });
 });

@@ -1,0 +1,128 @@
+// The outline of the group boxes, connection blocks and hollow neurons: at least 3:1 against the
+// white panel and the group fill, so each shape shows (WCAG 1.4.11).
+$outline: #7d848f;
+
+.explorer-network-view {
+  // Sized like the sibling .explorer-fields-view: flex: 1 fills the space beside the results panel,
+  // and min-width: 0 lets it shrink so the scroller below is what scrolls.
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.explorer-network-empty {
+  margin: 0;
+  color: #666;
+}
+
+.explorer-network-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  &:focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
+  }
+
+  svg {
+    display: block;
+  }
+
+  text {
+    font-size: 12px;
+    fill: #333;
+  }
+}
+
+.network-view-group {
+  rect {
+    fill: #f7f8fa;
+  }
+
+  text {
+    font-weight: 600;
+  }
+}
+
+// The box is what shows a group.
+.network-view-group-outline {
+  fill: none;
+  stroke: $outline;
+}
+
+// Light, with an outline so the connection still reads.
+.network-view-connection-block {
+  fill: #e3e5e8;
+  stroke: $outline;
+}
+
+.network-view-edge {
+  stroke-opacity: 0.75;
+}
+
+.network-view-column {
+  circle {
+    fill: #4a4f57;
+  }
+
+  // Hollow; the white fill hides the edges behind.
+  &.unrecorded circle {
+    fill: #fff;
+    stroke: $outline;
+    stroke-width: 1.5;
+  }
+}
+
+.network-view-marker {
+  fill: #1a73e8;
+}
+
+.network-view-name {
+  font-weight: 600;
+}
+
+// Forced colors repaint the panel but leave SVG fills and strokes as they are, so the dark text and
+// neurons would vanish on a dark theme's canvas. The same drawing, in the theme's colors.
+@media (forced-colors: active) {
+  .explorer-network-scroller text {
+    fill: CanvasText;
+  }
+
+  .network-view-group rect {
+    fill: Canvas;
+  }
+
+  .network-view-group-outline {
+    stroke: CanvasText;
+  }
+
+  .network-view-connection-block {
+    fill: Canvas;
+    stroke: GrayText;
+  }
+
+  .network-view-column circle {
+    fill: CanvasText;
+  }
+
+  .network-view-column.unrecorded circle {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .network-view-marker {
+    fill: Highlight;
+  }
+
+  // The edges keep their sign colors, as in production; at full opacity they read better on a dark canvas.
+  .network-view-edge {
+    stroke-opacity: 1;
+  }
+}

@@ -8,11 +8,11 @@ found afterward, by factor analysis on that model's neurons, the way NNMaker fin
 model. The lab lists it as "Alien Conversations (trained model)".
 
 The trained dataset sits beside the constructed one and doesn't replace it. The activity still
-reads the constructed dataset, and no view draws the trained model's network yet. This document
-explains how the trained model is built and why, what it gives, and how to regenerate it. Its
-generator is in `generator/alien-trained/`, and its output is published to S3 under
-`models-resources/neural-pathways/data/alien-3-trained/`, one folder per version. The `baseUrl` of
-`alien3TrainedDataset` names the version the lab reads.
+reads the constructed dataset, and no student view draws the trained model's network yet; the Lab
+Explorer's Network view draws its shape. This document explains how the trained model is built and
+why, what it gives, and how to regenerate it. Its generator is in `generator/alien-trained/`, and
+its output is published to S3 under `models-resources/neural-pathways/data/alien-3-trained/`, one
+folder per version. The `baseUrl` of `alien3TrainedDataset` names the version the lab reads.
 
 ## How it differs from the constructed dataset
 
@@ -285,20 +285,19 @@ in the `baseUrl` of `alien3TrainedDataset` in `src/lab/shared/datasets/alien-dat
 publish a run, give it a version:
 
 ```bash
-npm run generate:alien-trained -- --upload v2
+npm run generate:alien-trained -- --upload vN
 ```
 
-It uploads only when every check passes, using your AWS CLI login, and prints the URL to put in
-`baseUrl`. It refuses a version that already exists: deployed releases and branch builds keep
-reading the version they were built with, so a regenerated dataset always goes to the next version,
-and the `baseUrl` change ships with the code change that needed it. `v1` is the dataset described
-here.
+where `vN` is the next unused version. It uploads only when every check passes, using your AWS CLI
+login, and prints the URL to put in `baseUrl`. It refuses a version that already exists, since a
+published version is never overwritten ("Data versions" in `doc/datasets.md` says why). `v2` is the
+dataset described here: `v1` with its layers described in `metadata.layers`.
 
 If the upload fails partway, the version holds some files, and a rerun refuses it as existing.
 Nothing reads a version until `baseUrl` names it, so remove the partial upload with
 `aws s3 rm --recursive <the version's s3:// folder>`, which the error prints, and run it again.
 
-`src/core/network/__fixtures__/alien3-trained-v1.json` holds the published network and ten of its
+`src/core/network/__fixtures__/alien3-trained-v2.json` holds the published network and ten of its
 conversations, with their published classification, probability and activations. A Jest test checks
 that the app's forward pass still gives those values, and another that the fixture's version is the
 one `baseUrl` names, so a later app change that the published data doesn't follow fails in CI. When

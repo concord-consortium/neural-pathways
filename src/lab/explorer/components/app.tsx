@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useDeferredValue, useCallback, useEffect, useRef } from "react";
 import { filter, parse } from "liqe";
 import { S3Index, S3Item, S3ShapBucket, ItemShapData } from "../../../core/types/s3-data";
-import { ScaleMode, ScaleExtents, WordColorMode, WordScaleScope, ViewMode } from "../types/explorer-data";
+import { ScaleMode, ScaleExtents, VIEW_MODES, WordColorMode, WordScaleScope, ViewMode } from "../types/explorer-data";
 import { fetchIndex, fetchShap } from "../../../core/data-loader";
 import { flattenItem } from "../utils/flatten-item";
 import { buildSeries } from "../utils/build-series";
@@ -17,6 +17,7 @@ import { WordEffectsPanel } from "./word-effects-panel";
 import { SettingsMenu } from "./settings-menu";
 import { CorrelationsView } from "./correlations-view";
 import { FieldsView } from "./fields-view";
+import { NetworkView } from "./network-view";
 import { DatasetSelector } from "../../shared/components/dataset-selector";
 import { CodingsMenu } from "./codings-menu";
 
@@ -69,13 +70,11 @@ function parseCommissioned(value: string | undefined): ReadonlySet<string> {
   return new Set(value.split(",").filter(Boolean));
 }
 
-const VIEW_MODES: ViewMode[] = ["explore", "correlations", "fields"];
-
 /**
- * Anything unrecognised degrades to explore, the same way an unknown coded key
+ * Anything unrecognized degrades to explore, the same way an unknown coded key
  * is dropped: a hand-edited or stale hash should show something rather than
- * nothing. Centralised so a fourth view cannot be half-added — both the
- * index-fetch effect and the hashchange handler read the view through here.
+ * nothing. Both the index-fetch effect and the hashchange handler read the
+ * view through here.
  */
 function parseViewMode(value: string | undefined): ViewMode {
   // find rather than includes + cast: casting `string | undefined` to ViewMode
@@ -336,7 +335,7 @@ export const App = () => {
   const selectedFit = indexData?.metadata.fa_fits[selectedFitName] ?? null;
 
   const filteredSeries = useMemo(() => {
-    if (viewMode === "explore" || !selectedFit || !dataset) return [];
+    if ((viewMode !== "correlations" && viewMode !== "fields") || !selectedFit || !dataset) return [];
     return buildSeries(filteredItems, dataset, selectedFitName, selectedFit.n_pathways);
   }, [viewMode, filteredItems, dataset, selectedFitName, selectedFit]);
 
@@ -493,6 +492,12 @@ export const App = () => {
           >
             Fields
           </button>
+          <button
+            className={`explorer-view-button${viewMode === "network" ? " active" : ""}`}
+            onClick={() => setViewMode("network")}
+          >
+            Network
+          </button>
         </div>
         {codings.length > 0 && (
           <CodingsMenu
@@ -546,6 +551,8 @@ export const App = () => {
             totalCount={indexData.items.length}
             itemNoun={dataset.config.itemNoun}
           />
+        ) : viewMode === "network" ? (
+          <NetworkView layers={indexData.metadata.layers} network={indexData.metadata.network} />
         ) : selectedItem ? (
           <div className="explorer-main">
             <div className="explorer-left-column">

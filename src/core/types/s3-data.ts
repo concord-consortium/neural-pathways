@@ -17,8 +17,23 @@ export interface S3Index {
     attributes?: AttributeDefinition[];
     /** The network the generator fitted to this dataset, when it fitted one. */
     network?: Network;
+    /** The layers behind the activations, input to output (docs/data/s3-data-format.md). */
+    layers?: ModelLayer[];
   };
   items: S3Item[];
+}
+
+/** One layer behind a dataset's activations. */
+export interface ModelLayer {
+  /** The layer's name, e.g. "CLS embedding", "Input words". */
+  name: string;
+  /** How many neurons the layer has. */
+  size: number;
+  /** The part of the model the layer belongs to, e.g. "DistilBERT". */
+  group?: string;
+  /** Where this layer's neurons start in each item's activation vector, when the dataset records
+   *  them. Absent for a layer whose values aren't recorded. */
+  activation_offset?: number;
 }
 
 /**

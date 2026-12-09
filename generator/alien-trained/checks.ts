@@ -5,8 +5,8 @@ import { Network } from "../../src/core/network/network";
 import { solvedFor } from "../alien/attributes";
 import {
   CheckResult, biasIsDetectable, biasPathwayAgrees, decoysAreDecoys, errorsIncludeUnfairWaits,
-  achievedCorrelations, hungerIsUnrecorded, noteEvidence, pathwaysAreOrthogonal, shapAdditivity,
-  targetFollowsBias, wordCoverage,
+  achievedCorrelations, hungerIsUnrecorded, layersDescribeTheData, noteEvidence, pathwaysAreOrthogonal,
+  shapAdditivity, targetFollowsBias, wordCoverage,
 } from "../alien/checks";
 import { fitFactorAnalysis } from "../alien/factor-analysis";
 import { alignFactors } from "./model";
@@ -161,5 +161,6 @@ export function runTrainedChecks(run: TrainedRun): CheckResult[] {
     faRecoversPathways(run),
     attributesFollowTrainedPathways(run),
     networkIsTheModel(run),
+    layersDescribeTheData(run),
   ];
 }

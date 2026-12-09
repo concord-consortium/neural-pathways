@@ -47,7 +47,8 @@ export function networkScales(network: Network, passes: readonly ForwardPass[]):
   };
 }
 
-function terciles(pool: number[]): BandThresholds {
+/** The cut points that split a pool of magnitudes into thirds. An empty pool cuts at zero. */
+export function terciles(pool: number[]): BandThresholds {
   if (pool.length === 0) {
     return [0, 0];
   }

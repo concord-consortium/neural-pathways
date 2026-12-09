@@ -14,6 +14,7 @@ import { validateTrainedConfig } from "./config-validation";
 import { encode, trainEncoder } from "./encoder";
 import {
   AlignedPathways, TrainedModel, alignFactors, factorScoresFor, pathwayScoresFor, standardizeInput, toNetwork,
+  trainedLayers,
 } from "./model";
 import { wordContributions } from "./word-contributions";
 
@@ -141,6 +142,7 @@ export function generateTrained(config: TrainedAlienConfig): TrainedRun {
     corpus, solvedAttributes, outcomes, notes, activations, config, pathwayScores, shapItems,
   });
   dataset.index.metadata.network = toNetwork(model);
+  dataset.index.metadata.layers = trainedLayers(dataset.index.metadata.network);
 
   return {
     config, corpus, solvedAttributes, outcomes, notes, activations, dataset,
