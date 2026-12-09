@@ -6,9 +6,14 @@ export interface NetworkLayer {
   activation: "tanh" | "linear";
 }
 
-/** A small feed-forward network whose input is how many times each vocabulary word appears in a text. */
+/** A small feed-forward network whose input is a text's vocabulary words, counted or as shares. */
 export interface Network {
   /** The input words, in input order. */
   vocabulary: readonly string[];
+  /**
+   * What the network is fed for a text: "counts" feeds `wordCounts`, "shares" feeds `wordShares`
+   * (forward.ts). Absent means "counts".
+   */
+  input?: "counts" | "shares";
   layers: readonly NetworkLayer[];
 }

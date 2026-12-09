@@ -1,5 +1,7 @@
 coverage
 dist
+# npm run generate:alien-trained writes here before uploading to S3
+/data/
 node_modules
 npm-error.log
 top-test

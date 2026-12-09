@@ -27,3 +27,11 @@ export const alienDataset = withAlienSearch(createAlienDataset({
 }));
 
 export const alien3Dataset = withAlienSearch(alien3Definition);
+
+/** The three-pathway alien conversations, with neurons, predictions and pathways from a model trained on them. */
+export const alien3TrainedDataset = withAlienSearch(createAlienDataset({
+  id: "alien3-trained",
+  label: "Alien Conversations (trained model)",
+  // Published by `npm run generate:alien-trained -- --upload vN`; see generator/alien-trained/upload.ts.
+  baseUrl: "https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/",
+}));

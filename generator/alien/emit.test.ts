@@ -10,6 +10,7 @@ import { buildCorpus } from "./conversations";
 import { solveAttributes } from "./attributes";
 import { solveOutcomes } from "./outcomes";
 import { TemplateNoteRenderer, renderNotes } from "./notes";
+import { S3ShapItem } from "../../src/core/types/s3-data";
 import { buildDataset, conversationId, conversationText, wordScoreMax, writeDataset } from "./emit";
 import { buildActivations } from "./activations";
 import * as regression from "../../src/core/math/regression";
@@ -260,5 +261,57 @@ describe("writeDataset", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+/** Each column shifted to mean 0 and scaled to sample sd 1. */
+function standardizeColumns(rows: number[][]): number[][] {
+  const n = rows.length;
+  const mean = rows[0].map((_, p) => rows.reduce((sum, row) => sum + row[p], 0) / n);
+  const sd = rows[0].map((_, p) => Math.sqrt(rows.reduce((sum, row) => sum + (row[p] - mean[p]) ** 2, 0) / (n - 1)));
+  return rows.map(row => row.map((v, p) => (v - mean[p]) / sd[p]));
+}
+
+describe("buildDataset with another model's scores and SHAP items", () => {
+  const raw = dataset.ids.map((_, i) => [0.5 + i, Math.sin(i), Math.cos(i * 2), (i % 7) - 3]);
+  const pathwayScores = standardizeColumns(raw);
+  const shapItems: S3ShapItem[] = dataset.ids.map((id, i) => ({
+    id,
+    base_values: [0, 0, 0, 0],
+    unmasked_values: [...pathwayScores[i]],
+    words: [{ word: "x", scores: [i, 0, 0, 0] }],
+  }));
+
+  it("writes the given pathway scores and SHAP items instead of the corpus's", () => {
+    const base = { corpus, solvedAttributes, outcomes, notes, activations, config };
+    const given = buildDataset({ ...base, pathwayScores, shapItems });
+    expect(given.index.reviews[0].pathway_scores[config.fitName]).toEqual(pathwayScores[0]);
+    const fit = given.index.metadata.fa_fits[config.fitName];
+    expect(fit.pathway_score_max![0]).toBe(pathwayScores[dataset.ids.length - 1][0]);
+    expect(fit.pathway_score_min![0]).toBe(pathwayScores[0][0]);
+    const expected = logisticRegression(
+      pathwayScores, outcomes.classificationProbability, { probabilityTarget: true, l2C: STANDARD_L2_C },
+    )!;
+    expect(fit.pathway_importance).toEqual(expected.terms.map(term => term.coefficient));
+    expect(fit.pathway_importance_intercept).toBe(expected.intercept);
+    const bucket = given.ids[0].slice(0, 2);
+    expect(given.shapBuckets.get(bucket)!.reviews.find(r => r.id === given.ids[0])).toEqual(shapItems[0]);
+  });
+
+  it("throws, naming the pathway, when the given scores aren't standardized", () => {
+    const base = { corpus, solvedAttributes, outcomes, notes, activations, config };
+    const scaled = pathwayScores.map(row => row.map((v, p) => (p === 2 ? 0.8 * v : v)));
+    expect(() => buildDataset({ ...base, pathwayScores: scaled, shapItems }))
+      .toThrow(/Pathway 2's scores have mean .* and sample sd 0.8000/);
+    const shifted = pathwayScores.map(row => row.map((v, p) => (p === 1 ? v + 0.1 : v)));
+    expect(() => buildDataset({ ...base, pathwayScores: shifted, shapItems }))
+      .toThrow(/Pathway 1's scores have mean 0.1000/);
+  });
+
+  it("throws when the SHAP items don't match the conversations", () => {
+    const base = { corpus, solvedAttributes, outcomes, notes, activations, config };
+    expect(() => buildDataset({ ...base, shapItems: shapItems.slice(1) })).toThrow(/SHAP items/);
+    const swapped = [shapItems[1], shapItems[0], ...shapItems.slice(2)];
+    expect(() => buildDataset({ ...base, shapItems: swapped })).toThrow(/SHAP item 0/);
   });
 });

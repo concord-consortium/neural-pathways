@@ -15,6 +15,11 @@ export interface Activations {
   raw: number[][];
   /** Per conversation, the NNMaker definition. */
   reconstructionR2: number[];
+  /**
+   * Each pathway's share of the neurons' variance, when it isn't the loadings' summed squares over the
+   * neuron count: set when the loadings were rescaled to go with standardized pathway scores.
+   */
+  explainedVariancePerPathway?: number[];
 }
 
 const SOLVER_TOLERANCE = 1e-10;

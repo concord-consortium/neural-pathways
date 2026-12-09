@@ -15,7 +15,12 @@ describe("datasetFromId", () => {
   });
 
   it("lists every dataset", () => {
-    expect(Object.keys(DATASETS).sort()).toEqual(["alien", "alien3", "yelp"]);
+    expect(Object.keys(DATASETS).sort()).toEqual(["alien", "alien3", "alien3-trained", "yelp"]);
+  });
+
+  it("lists the trained alien dataset after the constructed ones", () => {
+    expect(DATASET_LIST.map(d => d.id)).toEqual(["yelp", "alien", "alien3", "alien3-trained"]);
+    expect(datasetFromId("alien3-trained").baseUrl).toBe("https://models-resources.s3.amazonaws.com/neural-pathways/data/alien-3-trained/v1/");
   });
 
   it("keeps DATASET_LIST (the dropdown) in agreement with DATASETS (the #dataset= lookup)", () => {

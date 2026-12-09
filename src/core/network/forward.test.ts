@@ -1,4 +1,5 @@
-import { forward, predictedClass, wordCounts } from "./forward";
+import { forward, predictedClass, wordCounts, wordShares } from "./forward";
+import { Network } from "./network";
 import { fixtureNetwork } from "./__fixtures__/alien3-network";
 import fixture from "./__fixtures__/alien3-messages.json";
 
@@ -11,6 +12,35 @@ describe("wordCounts", () => {
 
   it("ignores words outside the vocabulary and splits on any whitespace", () => {
     expect(wordCounts(["a", "b"], "a\tzzz   b\nzzz a")).toEqual([2, 1]);
+  });
+});
+
+describe("wordShares", () => {
+  it("divides each count by the number of vocabulary words in the text", () => {
+    expect(wordShares(["a", "b", "c"], "a b a")).toEqual([2 / 3, 1 / 3, 0]);
+  });
+  it("is all zeros for a text with no vocabulary words", () => {
+    expect(wordShares(["a", "b"], "zz qq")).toEqual([0, 0]);
+  });
+});
+
+describe("forward with input shares", () => {
+  const network: Network = {
+    vocabulary: ["a", "b"], input: "shares",
+    layers: [{ weights: [[1, 0]], biases: [0], activation: "linear" }],
+  };
+  it("feeds word shares", () => {
+    expect(forward(network, "a b b b").input).toEqual([0.25, 0.75]);
+    expect(forward(network, "a b b b").layers[0]).toEqual([0.25]);
+  });
+  it("still feeds counts when input is absent", () => {
+    const { input, ...counts } = network;
+    expect(forward(counts, "a b b b").input).toEqual([1, 3]);
+    expect(forward({ ...network, input: "counts" }, "a b b b").input).toEqual([1, 3]);
+  });
+  it("throws on an input the network format doesn't define, as JSON could hold", () => {
+    const misspelled = JSON.parse(JSON.stringify({ ...network, input: "share" })) as Network;
+    expect(() => forward(misspelled, "a b")).toThrow('Unknown network input "share"');
   });
 });
 

@@ -8,14 +8,14 @@
 | `src/views/` | One folder per lesson view |
 | `src/core/` | Reviewed code shared by the app, the views and the generator |
 | `src/lab/` | Research and authoring tools: the explorer, the heatmap, and their shared code |
-| `generator/` | The alien dataset generator (Node, run by `npm run generate:alien`) |
+| `generator/` | The alien dataset generators (Node): `npm run generate:alien` and, to train a model, `npm run generate:alien-trained`, whose output is uploaded to S3 rather than committed |
 | `scripts/` | Analysis scripts |
 
 Every line under `src/app/`, `src/views/`, `src/core/` and `generator/` is reviewed, and none of
 it may import from `src/lab/` or `scripts/`. ESLint enforces this. See
 [src/core/README.md](src/core/README.md).
 
-The code works with three datasets: real Yelp reviews and two generated alien-conversation
+The code works with four datasets: real Yelp reviews and three generated alien-conversation
 datasets. See [doc/datasets.md](doc/datasets.md) for what each one is and why it exists.
 
 The names the code and docs use for things, such as a marker or a step, and to store or to save,

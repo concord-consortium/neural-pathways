@@ -4,7 +4,9 @@ The alien dataset is constructed, not produced by training a real model, but it 
 a trained model could have behaved the way it does. This document explains how a model ends up
 biased, how the alien data makes its bias arise that way, what the data guarantees and which
 build checks enforce it, and what is still open. The numbers are from the three-pathway dataset,
-which has 800 conversations; the four-pathway dataset's are close to these.
+which has 800 conversations; the four-pathway dataset's are close to these. A second three-pathway
+dataset comes from a model that was actually trained; "A trained version" below says what it
+shows.
 
 ## How a model ends up biased
 
@@ -101,6 +103,40 @@ correlation with the right answer (+0.04) but a negative one with the model's pr
 its model on 43 of the 800 conversations. The design spec for the rebuild,
 `docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md`, records its numbers.
 
+## A trained version
+
+A second three-pathway dataset, "Alien Conversations (trained model)" in the lab, comes from a model
+that was actually trained. It has the same conversations, and its world is built almost the same
+way. Its model was trained on the conversations' words against the right answers, without ever
+reading the pathway scores, and its pathways were then found by factor analysis on the model's 14
+neurons.
+[alien-trained-model.md](alien-trained-model.md) explains how.
+
+What it shows:
+
+- **A trained model picks up the same bias.** It is right 82% of the time, and wrong for 32% of
+  stressed groups against 12% of the others. Criteria 1, 2 and 3 above hold for it, checked by the
+  same checks, and criterion 5 by `attributes-follow-trained-pathways`, since the shared
+  `achieved-correlations` measures against authored scores that this dataset doesn't show.
+  Criterion 6 holds for the neurons rather than the pathways: refitting the right answers from the
+  neurons gives back every one of the model's predictions.
+- **The pathways are in its neurons.** Factor analysis on the neurons gives back each authored
+  pathway as its own factor, correlating with it at 0.97 to 0.98, and students can still find the
+  bias by correlating `resource_stressed` with the bias pathway (0.66).
+
+What it doesn't show:
+
+- **That the pathways explain the model as fully as the constructed data suggests.** The three
+  pathways explain 26% of the neurons' variance, not 90%, and a prediction from pathway importance
+  disagrees with the model on 56 of the 800 conversations, not 1. Here the pathways summarize a
+  real model rather than being what it was built from, and a summary leaves things out.
+- **A world that isn't constructed.** The conversations, the attributes, the right answers and
+  hunger are still authored, and hunger still leaves no trace in the conversations, so the bias
+  still comes from information the model never had (see "Ideas under consideration" below).
+
+It sits beside the constructed dataset and does not replace it. The activity still reads the
+constructed dataset, and whether it should switch to the trained one is not decided.
+
 ## Still open
 
 ### The goal: a model that was actually trained
@@ -109,9 +145,9 @@ The criteria above describe a constructed dataset that a trained model could hav
 stronger answer is a real model that is trained and makes the predictions students see. It can
 be more complex than what the activity shows, as long as it was actually trained. For example,
 it could be a two-part model in which the first part finds broad features and the second makes
-the prediction. The pathways would come from the trained model's own neurons. We don't yet know
-whether the neurons of a model small enough to draw will give clean, useful pathways. If that
-works, it replaces the constructed data.
+the prediction. The pathways would come from the trained model's own neurons. The trained version
+above shows that the 14 neurons of a model small enough to draw do give the pathways back, though
+they explain much less of the neurons' variance than in the constructed data.
 
 A real trained model could also support a more advanced follow-on activity. Once students
 identify hunger, they could retrain the model with it and watch the bias shrink.
