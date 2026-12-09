@@ -160,8 +160,9 @@ rest of the Explorer).
   scaled to fit. When it's wider than the panel, it scrolls sideways in its own scroller, which the
   keyboard can reach (`useKeyboardScrollable` from core).
 - **Contrast:** the hollow neurons', connection blocks' and group boxes' outlines are at least 3:1
-  against the panel and the group fill (WCAG 1.4.11). In forced colors, the drawing takes the
-  theme's colors, since forced colors leave SVG fills as they are.
+  against the panel and the group fill (WCAG 1.4.11). Forced colors leave SVG fills and strokes as
+  they are, so the text, neurons, boxes and blocks take the theme's colors. The edges keep their
+  sign colors, as in the production diagram, drawn at full opacity.
 
 ## Approaches considered
 

@@ -119,4 +119,9 @@
   .network-view-marker {
     fill: Highlight;
   }
+
+  // The edges keep their sign colors, as in production; at full opacity they read better on a dark canvas.
+  .network-view-edge {
+    stroke-opacity: 1;
+  }
 }
