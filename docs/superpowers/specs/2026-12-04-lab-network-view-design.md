@@ -112,8 +112,8 @@ of neurons.
   field, along with `doc/datasets.md`.
 - **Order and who uploads.** Build and test the view against locally generated data first: the
   alien generators' output and NNmaker's local `s3-dist`. Uploads come last. A version that merged
-  code reads is never replaced, so the implementer asks Scott in the session before each upload,
-  then runs it with his AWS login. The `baseUrl` changes to `v2` are committed only after their
+  code reads is never replaced, so each upload waits for a go-ahead in the session from the
+  engineer whose AWS login runs it. The `baseUrl` changes to `v2` are committed only after their
   upload succeeds. The NNmaker changes go through a PR on its fork (concord-consortium/NNmaker#4),
   for the record, merged once this work has been tested and reviewed.
 
@@ -150,7 +150,8 @@ rest of the Explorer).
   taken from that gap's own weights, using the production banding rule (`terciles` and
   `magnitudeBand` in `src/core/network/network-scales.ts`, which the Lab may import). No forward
   pass over the items, since the view is about shape, not about any message. The production scales
-  themselves aren't reused: they band activation × weight from forward passes, and they have no
+  themselves aren't reused: they band |activation| and |activation × weight| from forward passes,
+  and they have no
   cut points for the input gap. Otherwise neighboring columns are joined by a plain gray
   connection block, meaning "fully connected, weights not drawn". A gap from or into a gridded
   layer is also a connection block, since thousands of lines would be noise.
@@ -168,7 +169,7 @@ rest of the Explorer).
 
 1. **The description in each dataset's published data** (chosen). The data describes itself, and
    the view and any later tool read it the same way. It costs a republish of Yelp and the trained
-   set. Scott controls the NNmaker fork, so republishing is quick.
+   set. The NNmaker fork is the team's own (concord-consortium/NNmaker), so republishing is quick.
 2. **The description in the Lab's dataset config.** No republishing, but the description would live
    apart from the data it describes.
 3. **Both**, with the config as a fallback. More moving parts than four datasets need.

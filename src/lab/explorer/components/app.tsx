@@ -73,8 +73,8 @@ function parseCommissioned(value: string | undefined): ReadonlySet<string> {
 /**
  * Anything unrecognized degrades to explore, the same way an unknown coded key
  * is dropped: a hand-edited or stale hash should show something rather than
- * nothing. Centralized so a new view cannot be half-added — both the
- * index-fetch effect and the hashchange handler read the view through here.
+ * nothing. Both the index-fetch effect and the hashchange handler read the
+ * view through here.
  */
 function parseViewMode(value: string | undefined): ViewMode {
   // find rather than includes + cast: casting `string | undefined` to ViewMode

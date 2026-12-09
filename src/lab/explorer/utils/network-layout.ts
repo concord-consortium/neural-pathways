@@ -129,8 +129,8 @@ export function weightsFit(layers: readonly ModelLayer[], network: Network): boo
 
 /**
  * One pair of cut points per gap, from that gap's own |weights|. The production scales band
- * activation × weight over forward passes; this view is about shape, not any one message, so it
- * bands the weights alone.
+ * |activation| and |activation × weight| over forward passes; this view is about shape, not any one
+ * message, so it bands the weights alone.
  */
 export function weightThresholds(network: Network): BandThresholds[] {
   return network.layers.map(layer => terciles(layer.weights.flatMap(row => row.map(Math.abs))));

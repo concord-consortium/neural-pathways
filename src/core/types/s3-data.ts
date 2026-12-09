@@ -29,7 +29,7 @@ export interface ModelLayer {
   name: string;
   /** How many neurons the layer has. */
   size: number;
-  /** The part of the network the layer belongs to, e.g. "DistilBERT". */
+  /** The part of the model the layer belongs to, e.g. "DistilBERT". */
   group?: string;
   /** Where this layer's neurons start in each item's activation vector, when the dataset records
    *  them. Absent for a layer whose values aren't recorded. */

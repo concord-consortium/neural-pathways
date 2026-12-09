@@ -16,7 +16,7 @@ export interface ScaleExtents {
   perPathway: [number, number][];
 }
 
-/** The Explorer's views, in toggle order. The type comes from the list, so a view can't be in one and not the other. */
+/** The Explorer's views. The type comes from the list, so the two can't disagree. */
 export const VIEW_MODES = ["explore", "correlations", "fields", "network"] as const;
 export type ViewMode = typeof VIEW_MODES[number];
 
