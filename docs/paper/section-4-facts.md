@@ -645,6 +645,12 @@ Each decision names the alternatives its sources considered, the reason they giv
 cost. "Why this one" quotes or closely paraphrases the source. Where no source gives a reason, it
 says [DESIGN RATIONALE NEEDED].
 
+"Team (guess)" says whether partners have seen the decision, from the Jira stories and comments:
+requested by the team, approved or acknowledged in a review, shown with no response recorded, or
+ours alone. The guesses are for Scott to correct; his comments are nested under each. Decisions
+that stay "ours alone" get a `[TEAM REVIEW NEEDED]` marker in the draft and a back-matter list, so
+partners look at them when they review the paper.
+
 ### The world and the language
 
 - **D1. Teach with an invented language, not natural-language data.**
@@ -661,6 +667,10 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md,
     "Motivation" and "Why an invented language"
   - Facts: F1, F3, F53, F54, F55
+  - Team (guess): requested by the team. The story that started the alien work (created by Leslie,
+    reported by Jie) asked for "faked 'alien' language reviews that contain emoji symbols only."
+    Invented words instead of emoji were our change.
+    - Yes this was a team decision.
 
 - **D2. An alien encounter, with a question about the state of the encounter.**
   - Decision: Conversations among aliens, recorded by observers who want to know whether it is a
@@ -674,6 +684,9 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Scenario";
     docs/possible-activity.md, "Stretches with the current story design"
   - Facts: F8, F56
+  - Team (guess): partly requested. The alien idea came from the same story (Leslie, Jie). The
+    encounter and its approach-or-wait question are ours. Scott demoed them in August, and Leslie
+    shared the recording with Jie; no response is recorded.
 
 - **D3. Words carry weights, not meanings.**
   - Decision: Each word has only a weight on one pathway. No glosses; word groups are numbered.
@@ -686,6 +699,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Vocabulary";
     generator/alien/config-common.ts, comment on `WORD_GROUPS`
   - Facts: F10, F11, F54
+  - Team (guess): ours alone. Visible in the August demo, but never discussed that we can find.
 
 - **D4. A pathway score is a sum of word weights, so word contributions are exact.**
   - Decision: In the constructed dataset, a conversation's pathway score is the sum of its words'
@@ -700,6 +714,7 @@ says [DESIGN RATIONALE NEEDED].
     "Decisions"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Pathway
     scores"
   - Facts: F13, F14, F44
+  - Team (guess): ours alone. Not visible to the team.
 
 - **D5. Distinct word magnitudes.**
   - Decision: Five magnitudes per half-group instead of one.
@@ -709,6 +724,7 @@ says [DESIGN RATIONALE NEEDED].
   - What it traded off: none stated
   - Source: generator/alien/config-common.ts, comment on `MAGNITUDES`
   - Facts: F10, F12
+  - Team (guess): ours alone. Not visible to the team.
 
 - **D6. Field notes from templates, with evidence for every attribute and material that isn't one.**
   - Decision: Template notes, deterministic at build time, that attest every attribute and include
@@ -721,6 +737,8 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The seam" and
     "What the notes must contain"; generator/alien/notes.ts
   - Facts: F19, F57
+  - Team (guess): partly requested. The story asked that each review "have attributes about it (in
+    english)." Notes built from templates are ours; shown in the August demo, no response recorded.
 
 ### What students are meant to find
 
@@ -739,6 +757,10 @@ says [DESIGN RATIONALE NEEDED].
     "Attribute visibility" and "The detectability ladder";
     docs/superpowers/specs/2026-08-04-attribute-commissioning-design.md, "Decisions"
   - Facts: F16, F17, F58, F60
+  - Team (guess): partly requested. The story asked for "strong correlations between the attributes
+    and the pathway scores." Graded strengths and hidden attributes that students commission are
+    ours; shown in the August demo (the demo branch was attribute-commissioning), no response
+    recorded.
 
 - **D8. An arguable bias attribute.**
   - Decision: The model is biased with respect to `resource_stressed`, a feature of the
@@ -750,6 +772,9 @@ says [DESIGN RATIONALE NEEDED].
     the lesson, and the rebuild raised it as a risk.
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The planted bias"
   - Facts: F18, F49, F59
+  - Team (guess): seen, not discussed. Jie and Carolyn saw the resource-stress bias in the rebuild
+    review in December. Why it was chosen (that it is arguable, unlike group markings) wasn't put to
+    them.
 
 - **D9. Three pathways, not four.**
   - Decision: The activity uses the three-pathway dataset: P0 carries the truth, P1 a pattern the
@@ -763,6 +788,9 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why", "What
     the three-pathway dataset is" and "Difficulty is deliberately not compensated"
   - Facts: F15, F61
+  - Team (guess): consistent with the team's designs: the activity prototype hard-coded 3 pathways ×
+    14 neurons. Whether the designs followed our three-pathway dataset or the other way round is
+    unknown.
 
 - **D10. A 55 / 35 / 10 variance split.**
   - Decision: P0 55%, P1 35%, P2 (bias) 10% of the summed word-score variance.
@@ -777,6 +805,7 @@ says [DESIGN RATIONALE NEEDED].
     split: 55 / 35 / 10"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md,
     "Pathway scores"
   - Facts: F15
+  - Team (guess): ours alone. Not visible to the team.
 
 ### Making the model's bias learnable
 
@@ -796,6 +825,23 @@ says [DESIGN RATIONALE NEEDED].
     changes for students"; docs/alien-dataset-realism.md, "How a model ends up biased", "Why it is
     built this way" and "Ideas under consideration"
   - Facts: F20, F21, F22, F23, F26, F47, F49
+  - Team (guess): approved by Jie in the rebuild story's project team review (December 7). Carolyn
+    saw the before-and-after comparison by email. The framing question Scott asked them, whether
+    "the model is biased against stressed groups" still tells the right story before hunger is
+    collected, has no recorded answer. The spec says the rebuild was prompted because "reviewers who
+    know machine learning have noticed"; if those reviewers were partners, this was requested by the
+    team (Q18).
+    - This was my decision with you. Jie semi approved it, but didn't want to focus on it. I don't
+      know if she will want to include this decision in the paper. I think it is key part of the
+      dataset as it currently exists. If we want to take it out, we should make a dataset that
+      doesn't have bias.
+    - this form of bias came from some study that both Carolyn and Jie knew about. I think it was
+      the case of a model that had learned poor students do worse in school. But it turned out
+      the real factors were something like a quite learning environment, and something else.
+    - Another form of model error was considered, where the training data came from one environment
+      but the model was used on a wider audience whose environment flipped their behavior around
+      an attribute. I don't think this is actually "bias", it is just another legitimate way a
+      model can be wrong correlated with a pathway.
 
 - **D12. The constructed model is a fit to the right answers.**
   - Decision: A regularized logistic regression of the right answer on the pathway scores is the
@@ -807,6 +853,8 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-12-01-alien-dataset-rebuild-design.md, "Approaches
     considered"
   - Facts: F24, F25, F46
+  - Team (guess): approved by Jie with D11. Scott's review note told her the model is now fitted to
+    the answers.
 
 - **D13. Pathway importance is fitted to the model's probabilities.**
   - Decision: Importance is an L2-regularized (C = 1) logistic fit of the model's probabilities on
@@ -823,6 +871,8 @@ says [DESIGN RATIONALE NEEDED].
     considered"; docs/alien-dataset-realism.md, "Importance is fitted to the model's
     probabilities, with regularization"
   - Facts: F42
+  - Team (guess): ours alone. Not in the review note to Jie; a story to show both versions of
+    importance is still open.
 
 - **D14. One set of conversations, with no test set.**
   - Decision: The 800 conversations are the ones the model was trained on.
@@ -836,6 +886,8 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/alien-dataset-realism.md, "One set of conversations" and "A second set of
     conversations"
   - Facts: F9
+  - Team (guess): approved by Jie as part of the rebuild story: it is that story's first acceptance
+    criterion. Scott wrote the criteria.
 
 ### Activations and the network students see
 
@@ -852,6 +904,8 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-09-15-alien-activations-design.md, "Decisions" and "Why 14
     neurons is enough"; docs/alien-activations.md, "Why 14 neurons"
   - Facts: F28, F29, F39, F62
+  - Team (guess): split. 14 neurons comes from the team's designs; 0.90 explained variance is ours
+    alone.
 
 - **D16. The drawn network approximates the activations instead of generating them.**
   - Decision: The 10 → 8 → 6 → 2 network is fitted so its hidden units track the 14 authored
@@ -869,6 +923,9 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-10-16-alien3-network-design.md, "Why approximate, not
     generate" and "Decisions"; docs/factor-analysis-dependent-neurons.md
   - Facts: F30, F38
+  - Team (guess): acknowledged by Jie. She reported the network story. Scott explained to her
+    (October 14) that the drawn network can't produce the pathways and offered a larger network; the
+    story was rewritten and passed her review. No reply from her is recorded.
 
 ### The trained model
 
@@ -884,6 +941,10 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Intent", "Anti-goals"
     and "What model to train"
   - Facts: F6, F31, F32, F51
+  - Team (guess): ours alone. The trained-model story is still in progress and hasn't gone to the
+    team.
+    - Yes this was ours alone. It was desired at the beginning to use a trained model, this is
+      why we worked with the Yelp data.
 
 - **D18. An autoencoder and a classifier, not an end-to-end classifier.**
   - Decision: Train the 14 neurons to reconstruct the conversation, then fit a classifier on them.
@@ -898,6 +959,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/alien-trained-model.md, "Why an autoencoder";
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "What model to train"
   - Facts: F32, F34
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D19. Word shares as input, and averaged pathway scores.**
   - Decision: The model reads each word's share of the conversation; the trained world's pathway
@@ -910,6 +972,7 @@ says [DESIGN RATIONALE NEEDED].
     0.95).
   - Source: docs/alien-trained-model.md, "Word shares and averaged pathway scores"
   - Facts: F14, F31
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D20. Dropout during training.**
   - Decision: Each neuron is switched off at random half the time during training.
@@ -920,6 +983,7 @@ says [DESIGN RATIONALE NEEDED].
   - What it traded off: none stated; accuracy, bias and recovery were "essentially unchanged."
   - Source: docs/alien-trained-model.md, "Dropout"
   - Facts: F32, F41
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D21. No factor rotation.**
   - Decision: The trained factors are not rotated.
@@ -931,6 +995,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/alien-trained-model.md, "Finding the pathways";
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Pathways"
   - Facts: F40
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D22. Three pathways, with the explained variance reported as measured.**
   - Decision: Three trained pathways, though they explain 0.256 of the neurons' variance.
@@ -941,6 +1006,7 @@ says [DESIGN RATIONALE NEEDED].
   - What it traded off: The pathways describe about a quarter of what the neurons do.
   - Source: docs/alien-trained-model.md, "Explained variance, and why it is low"
   - Facts: F37, F41
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D23. Importance may disagree with the model, and isn't tuned to agree.**
   - Decision: Importance agrees with the trained model on 93% of conversations; the check sets a
@@ -952,6 +1018,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/alien-trained-model.md, "Importance disagrees more often";
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Anti-goals"
   - Facts: F42, F48
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D24. Word contributions measured by permutation SHAP.**
   - Decision: 1,024 random orderings per conversation, copies of a word averaged.
@@ -961,6 +1028,7 @@ says [DESIGN RATIONALE NEEDED].
   - What it traded off: About two minutes per generator run.
   - Source: docs/alien-trained-model.md, "Word contributions"
   - Facts: F44
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D25. A seed search, with a recovery bar of 0.94.**
   - Decision: Encoder seed 2, one of the 2 of 20 seeds tried that recover every pathway at r ≥ 0.94.
@@ -972,6 +1040,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/alien-trained-model.md, "The encoder seed";
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Seed"
   - Facts: F35
+  - Team (guess): ours alone (trained-model story, not yet reviewed).
 
 - **D26. The activity keeps the constructed dataset; the trained one sits beside it.**
   - Decision: Students use the constructed dataset. The trained dataset is in the lab, for the
@@ -984,6 +1053,7 @@ says [DESIGN RATIONALE NEEDED].
   - Source: docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Intent";
     docs/alien-dataset-realism.md, "The goal: a model that was actually trained"
   - Facts: F51
+  - Team (guess): ours alone. The trained dataset hasn't been shown to the team.
 
 ## Gaps and questions
 Each question names who can answer it and which facts or subsections it affects.
