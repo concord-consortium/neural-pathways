@@ -21,8 +21,8 @@ export interface TrainedModel {
   pathwayScoreMean: number[];
   /**
    * The sample sd of each pathway's factor score across the conversations. Factor scores shrink toward
-   * 0, so their sd is below 1. pathway_importance is per sample sd, and the app sums score × importance
-   * with no scaling, so the scores must be standardized, as the constructed datasets' are.
+   * 0, so their sd is below 1; the emitted scores are divided by it (checkStandardized in emit.ts says
+   * why).
    */
   pathwayScoreSd: number[];
   /** Logistic regression on the raw neurons. */

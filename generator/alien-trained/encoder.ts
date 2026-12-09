@@ -1,9 +1,8 @@
 import { createRng, Rng } from "../alien/rng";
 import { EncoderConfig } from "./config-types";
 
-/** One fully connected layer. */
+/** One fully connected layer, laid out as the app's NetworkLayer is. */
 export interface DenseLayer {
-  /** [out][in]: row j holds the weights into unit j. */
   weights: number[][];
   biases: number[];
 }

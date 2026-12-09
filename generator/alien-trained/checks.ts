@@ -42,7 +42,7 @@ export function importanceAgreement(run: TrainedRun): { agreeing: number; total:
   if (intercept === undefined) return undefined;
   let agreeing = 0;
   dataset.index.reviews.forEach((review, i) => {
-    // The app's sum: the intercept plus each score times its importance.
+    // The sum the app makes to predict from importance.
     const sum = review.pathway_scores[config.fitName]
       .reduce((total, score, p) => total + score * fit.pathway_importance[p], intercept);
     if ((sum >= 0 ? 1 : 0) === outcomes.classification[i]) agreeing++;

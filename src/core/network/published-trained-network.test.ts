@@ -2,9 +2,8 @@ import fixture from "./__fixtures__/alien3-trained-v1.json";
 import { forward, predictedClass } from "./forward";
 import { Network } from "./network";
 
-// The app reads the trained alien dataset from the published version its baseUrl names, and a published
-// version is never replaced. These tests fail when a change to the forward pass, or to how a text
-// becomes word shares, would make the app disagree with what that version recorded.
+// These tests fail when a change to the forward pass, or to how a text becomes word shares, would make
+// the app disagree with what the published version its baseUrl names recorded.
 const network = fixture.network as Network;
 const TOLERANCE = 1e-9;
 

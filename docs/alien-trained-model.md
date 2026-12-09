@@ -39,7 +39,8 @@ dataset, for the reasons below.
 ## The model
 
 - **Input:** the 30 vocabulary words, each as its share of the conversation: the word's count
-  divided by the conversation's word count. Each share is standardized across the 800 conversations.
+  divided by the number of vocabulary words in the conversation. Each share is standardized across
+  the 800 conversations.
 - **Encoder:** 14 neurons, each a tanh of a weighted sum of the 30 inputs. Fourteen is the number of
   neurons the activity's designs show. These are the neurons factor analysis reads, and their
   outputs are the dataset's activations.
@@ -50,11 +51,11 @@ dataset, for the reasons below.
 
 The dataset records this model in `metadata.network`, in the app's network format, as
 30 → 14 → 2. The network's `input` is `"shares"`, so the app divides each word count by the
-message's word count before the first layer. The input standardization is folded into the first
-layer's weights and biases, which is exact. The second layer writes the classifier as two outputs,
-wait and approach, at minus and plus half the classifier's log-odds, so the larger one is the
-classifier's prediction. The app can run the network and get every conversation's `classification`
-back.
+number of vocabulary words in the message before the first layer. The input standardization is
+folded into the first layer's weights and biases, which is exact. The second layer writes the
+classifier as two outputs, wait and approach, at minus and plus half the classifier's log-odds, so
+the larger one is the classifier's prediction. The app can run the network and get every
+conversation's `classification` back.
 
 ## Training in two stages
 
@@ -72,8 +73,8 @@ No weight is set by hand, and the pathway scores never reach the model. They are
 the world (the attributes, the right answers and hunger) and to check the result. A model built
 from the pathway scores would make finding pathways in it prove nothing.
 
-Training uses Adam, a standard way to step weights downhill, for 1500 passes over all 800
-conversations, with a learning rate of 0.01 and a small L2 penalty (0.001) on large weights.
+Training uses Adam, a standard way to step weights downhill, for 1500 epochs (passes over all 800
+conversations), with a learning rate of 0.01 and a small L2 penalty (0.001) on large weights.
 Everything random in training comes from one generator seeded by the encoder seed, so rerunning
 the generator gives the same model. `generator/alien-trained/config.ts` holds these settings.
 
@@ -147,7 +148,8 @@ scores toward 0, and pathway importance (below) is fitted per standard deviation
 explorer's prediction from importance is the fit's own only on standardized scores. The loadings are
 multiplied by the same standard deviations, so score × loading, which the heatmap uses to rebuild
 the neurons, is still factor analysis's own, and so is `reconstruction_r2`. The explained variance
-is factor analysis's too, so in this dataset it is no longer the loadings' summed squares over 14.
+is factor analysis's too, so unlike in the constructed datasets, it isn't the loadings' summed
+squares over 14.
 
 With the shipped encoder seed, the trained pathways correlate with the authored ones at 0.967 (P0),
 0.969 (P1) and 0.977 (P2). The attributes correlate with their trained pathways at 0.629
@@ -311,6 +313,6 @@ When to regenerate:
   dropout masks, or the order of draws from the shared generator. The shipped seed may stop working,
   so search seeds again. Set `encoder.seed` in `generator/alien-trained/config.ts` to each of 1 to 20
   in turn, run the generator, and note the `fa-recovers-pathways` line. Keep the bar at 0.94. Of the
-  seeds that pass every check, use the one whose lowest recovery correlation is highest, update the
-  config's comment to match, then regenerate and upload as above. If no
-  seed passes, don't lower the bar; the change needs another look.
+  seeds that pass every check, use the one whose lowest recovery correlation is highest, update "The
+  encoder seed" above to match, then regenerate and upload as above. If no seed passes, don't lower
+  the bar; the change needs another look.

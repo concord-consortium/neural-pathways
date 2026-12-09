@@ -10,7 +10,6 @@ import { checkVersionIsNew, uploadDataset, uploadVersionFromArgs } from "./uploa
 
 function main(): void {
   const version = uploadVersionFromArgs(process.argv.slice(2));
-  // Checked before the run too, so a version that exists fails in seconds rather than minutes.
   if (version) checkVersionIsNew(version);
   const config = trainedConfig;
   const run = generateTrained(config);
