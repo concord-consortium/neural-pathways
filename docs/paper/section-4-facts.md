@@ -651,6 +651,17 @@ ours alone. The guesses are for Scott to correct; his comments are nested under 
 that stay "ours alone" get a `[TEAM REVIEW NEEDED]` marker in the draft and a back-matter list, so
 partners look at them when they review the paper.
 
+Team sources on Google Drive, read 2026-12-09, and the short names used below:
+- Jie's language design: [Alien language design](https://docs.google.com/document/d/19pSqabTKNa3WXhuN7BvYQ_7gfC-yUw-MrbSPnWfXTxc/edit),
+  Jie, July 27, 2026.
+- The curriculum design: [NNMaker Curriculum Design](https://docs.google.com/document/d/1tuIBcXynPjvUDS3BLnBJ_Cxspw9YGeMPID0u3p_rAoU/edit),
+  "Version 2 (current)", Jie's learning plan for the alien activity, last edited September 9, 2026.
+- The meeting notes: [Neural Net Maker Project Meeting Notes](https://docs.google.com/document/d/1v7hTpeUJBNwcNVM0C09zTRZb5sB51B_aqyc5EdaWQoc/edit).
+- The UI/UX comments: [Comments for NNMaker UI/UX Design](https://docs.google.com/document/d/1Joh_P9LoaaxNJH29BeJ8iOlmAbUrOtNACQcw3OfYkEw/edit),
+  Jie's and Michael's review of the prototype.
+
+"Drive check" lines under Scott's comments mark where these sources disagree with a comment.
+
 ### The world and the language
 
 - **D1. Teach with an invented language, not natural-language data.**
@@ -669,7 +680,12 @@ partners look at them when they review the paper.
   - Facts: F1, F3, F53, F54, F55
   - Team (guess): requested by the team. The story that started the alien work (created by Leslie,
     reported by Jie) asked for "faked 'alien' language reviews that contain emoji symbols only."
-    Invented words instead of emoji were our change.
+    Jie's language design and the July 22 meeting notes give the team's reason: "models don't really
+    understand words. All words are just symbols," and an alien language lets students "(1) take the
+    model's perspective, solely focus on the mathematical patterns; (2) feel comfortable with
+    discovered factors that are not immediately making sense to humans." Invented words instead of
+    emoji were our change; the August 6 meeting notes still list "Replace the alien words with
+    symbols" as an idea.
     - Yes this was a team decision.
 
 - **D2. An alien encounter, with a question about the state of the encounter.**
@@ -677,16 +693,28 @@ partners look at them when they review the paper.
     good time to approach.
   - Alternatives considered: none stated
   - Why this one: The question "has real stakes for the observer" and "cannot be answered by
-    translating the words." Why aliens specifically, rather than another invented setting: [DESIGN
-    RATIONALE NEEDED]
+    translating the words." Why aliens: Jie's language design says an alien language lets students
+    "take the model's perspective" and "feel comfortable with discovered factors that are not
+    immediately making sense to humans" (see D1).
   - What it traded off: none stated. docs/possible-activity.md lists stretches in the story, such
     as transcripts not saying which alien spoke.
   - Source: docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Scenario";
     docs/possible-activity.md, "Stretches with the current story design"
   - Facts: F8, F56
-  - Team (guess): partly requested. The alien idea came from the same story (Leslie, Jie). The
-    encounter and its approach-or-wait question are ours. Scott demoed them in August, and Leslie
-    shared the recording with Jie; no response is recorded.
+  - Team (guess): from the team, with our details. Jie's language design lists "Approach now or Do
+    not approach now" among four candidate classes, with a treasure-hunt backstory, and has
+    attributes "Coded by scientists of aliens" from what they observed, with observation notes as
+    the evidence. The July 22 meeting notes have "Classes: safe or unsafe." Scott demoed the
+    encounter in August.
+    - I can't remember exactly now, but I think this was a team decision to
+      have the outcome be approach or wait. I believe I came up with the idea
+      that the observers would record attributes. But what matters for this
+      paper is that Jie and Carolyn are on board with this approach. In other words they've acknowledged it, and internalized it.
+    - Drive check: Jie's language design (July 27) already has scientists coding attributes from
+      what they observed: "Interaction stance (based on facial expressions and gestures)", "Resource
+      condition (based on food storage and population)". The alien story (July 21) asked for
+      attributes on each review. If observers recording attributes was your idea, it came before
+      July 27, perhaps in a meeting; nothing written shows that.
 
 - **D3. Words carry weights, not meanings.**
   - Decision: Each word has only a weight on one pathway. No glosses; word groups are numbered.
@@ -699,7 +727,19 @@ partners look at them when they review the paper.
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Vocabulary";
     generator/alien/config-common.ts, comment on `WORD_GROUPS`
   - Facts: F10, F11, F54
-  - Team (guess): ours alone. Visible in the August demo, but never discussed that we can find.
+  - Team (guess): ours alone in its final form. Jie's language design had words "linked with the
+    hidden factors to different degrees", plus "Neutral/filler words equal number as key words",
+    "Ambiguous/cross-loading words 2–4" and a suggested "lightweight grammar". Ours has no filler
+    words, no cross-loading words and no grammar. Her learning sequence includes "some deciphered
+    words", and the curriculum design asks "Should we provide a few deciphered words" (Q15), which
+    the no-glosses rule rules out. The curriculum design's student text agrees with no glosses,
+    though: "No one has deciphered the alien language yet, so there is no need for you to attempt to
+    make sense or translate the message."
+    - Yes this was ours alone. I'm not sure Carolyn and Jie understand it. I also haven't internalized it. It seems like it makes things easier for students to reason about. I thought that all of the attributes would be mapped to the alien words, not just the attributes that correlate with pathways. So this is a decision that I haven't internalized. My guess is that it might be important so the trained model actually identifies the 3 pathways. We should discuss this one more.
+    - Drive check: Jie's language design ties words only to the hidden factors; its "Unrelated"
+      attributes (total number of aliens, ratio of adults to children, average height) have no
+      words, as in ours. Where ours departs from her design is filler words, cross-loading words and
+      grammar (above).
 
 - **D4. A pathway score is a sum of word weights, so word contributions are exact.**
   - Decision: In the constructed dataset, a conversation's pathway score is the sum of its words'
@@ -714,7 +754,12 @@ partners look at them when they review the paper.
     "Decisions"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "Pathway
     scores"
   - Facts: F13, F14, F44
-  - Team (guess): ours alone. Not visible to the team.
+  - Team (guess): ours alone for the reason (exact SHAP values). The idea of fixed word scores is in
+    Jie's language design, under "Token scores": "Assign arbitrary scores", "Consistent scores
+    across cases", "Normalize within a sentence".
+    - Yes this was ours alone. This looks like part of the answer to my question on D3. But it is coming at it from a different way. We need the constructed SHAP values to exactly sum to the pathway score. So if we define fixed weights for each word on the pathways then the score has to be the sum of these weights.
+    - Drive check: fixed word scores, "consistent scores across cases", are in Jie's language
+      design, so the idea isn't ours alone; exact SHAP values as the reason is.
 
 - **D5. Distinct word magnitudes.**
   - Decision: Five magnitudes per half-group instead of one.
@@ -724,7 +769,15 @@ partners look at them when they review the paper.
   - What it traded off: none stated
   - Source: generator/alien/config-common.ts, comment on `MAGNITUDES`
   - Facts: F10, F12
-  - Team (guess): ours alone. Not visible to the team.
+  - Team (guess): consistent with Jie's language design, which links words to the hidden factors "to
+    different degrees", for example "mipa" in 70% of welcoming messages and 15% of defensive ones,
+    "suli" in 55% and 30%. The particular five magnitudes are ours; not visible to the team.
+    - I don't understand what this decisions is.
+    - Explanation: within each group, the five words that push a pathway up have different weights,
+      ×0.55, 0.78, 1.0, 1.27 and 1.55, and so do the five that push it down. If every word had the
+      same weight, a pathway score could only be a count (ups minus downs), so the whole corpus
+      would have about 21 different scores, which "reads as obviously synthetic." It matches Jie's
+      design of words linked to factors "to different degrees."
 
 - **D6. Field notes from templates, with evidence for every attribute and material that isn't one.**
   - Decision: Template notes, deterministic at build time, that attest every attribute and include
@@ -737,8 +790,14 @@ partners look at them when they review the paper.
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The seam" and
     "What the notes must contain"; generator/alien/notes.ts
   - Facts: F19, F57
-  - Team (guess): partly requested. The story asked that each review "have attributes about it (in
-    english)." Notes built from templates are ours; shown in the August demo, no response recorded.
+  - Team (guess): partly from the team. Observation notes are in Jie's language design, as the
+    evidence for attributes, with a sample note. Building them from templates is ours. The team did
+    respond: the August 6 meeting notes, after the demo, record "Observer's note is not very
+    consistent."
+    - This was ours alone. However it has been explained to the team and they seemed to be fine with it. We don't have a hard requirement from the team that build-time generation has to be deterministic. However making it deterministic seems useful. This is an example of a general guideline that might be useful to highlight in the matrix. Please ask me later to explain why this deterministic approach is better than non-deterministic. If I remember right I think we decided to try this template approach and see how the text sounded. We thought if it didn't sound good then we'd try having the LLM write the field notes instead.
+    - Drive check: the notes themselves were Jie's idea (her language design has observation notes
+      and a sample one); only the templates are ours. And there is a recorded response: the August 6
+      meeting notes say "Observer's note is not very consistent."
 
 ### What students are meant to find
 
@@ -757,10 +816,15 @@ partners look at them when they review the paper.
     "Attribute visibility" and "The detectability ladder";
     docs/superpowers/specs/2026-08-04-attribute-commissioning-design.md, "Decisions"
   - Facts: F16, F17, F58, F60
-  - Team (guess): partly requested. The story asked for "strong correlations between the attributes
-    and the pathway scores." Graded strengths and hidden attributes that students commission are
-    ours; shown in the August demo (the demo branch was attribute-commissioning), no response
-    recorded.
+  - Team (guess): from the team. The story asked for "strong correlations between the attributes and
+    the pathway scores." Jie's language design has attributes coded by scientists that follow the
+    hidden factors, and "Unrelated" ones that don't. The August 3 meeting notes say "Students have
+    access to a subset of external attributes" and "Request the scientists to make additional
+    attributes." The curriculum design has students commission attributes ("Cost of commissioning
+    the coding work, up to three"), and the UI/UX comments give them "funding to afford the coding
+    of two factors." The curriculum design uses the shipped strengths: "P0 and Voice-raised: 0.65",
+    "P1 and Engaged-in-a-task: 0.35" (Q13).
+    - this configuration of 3 pathways with different correlations was agreed on by Jie and Carolyn.
 
 - **D8. An arguable bias attribute.**
   - Decision: The model is biased with respect to `resource_stressed`, a feature of the
@@ -772,9 +836,19 @@ partners look at them when they review the paper.
     the lesson, and the rebuild raised it as a risk.
   - Source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md, "The planted bias"
   - Facts: F18, F49, F59
-  - Team (guess): seen, not discussed. Jie and Carolyn saw the resource-stress bias in the rebuild
-    review in December. Why it was chosen (that it is arguable, unlike group markings) wasn't put to
-    them.
+  - Team (guess): the attribute is Jie's choice; the reason is ours. Jie's language design marks
+    "Resource condition: resource secure / resource stressed" as "Unwanted bias", and the curriculum
+    design asks "Why 'resource-stressed' an unwanted bias?" The comparison with group markings, and
+    the argument that resource stress is arguable, are in our spec only. After a September 7
+    meeting, the curriculum design says "We will downplay bias/fairness as a driving question," but
+    its activity still has students investigate the bias pathway and commission resource stress.
+    - Your guess is mostly correct. I think Jie and Carolyn have accepted this approach, they might want to try something different in the future. Additionally I don't think the currently activity focuses on this bias. I'm having you try to find her activity so we can confirm.
+    - Drive check: Jie chose resource stress as the unwanted bias herself, in her language design,
+      so the team didn't only accept it. On focus: the curriculum design says "We will downplay
+      bias/fairness as a driving question," which supports you, but its activity still has a full
+      step on the bias pathway: filter to its high scores, read the notes, commission resource
+      level, and "Evaluate whether it is acceptable to use an alien's group' resource level as a
+      factor".
 
 - **D9. Three pathways, not four.**
   - Decision: The activity uses the three-pathway dataset: P0 carries the truth, P1 a pattern the
@@ -788,9 +862,10 @@ partners look at them when they review the paper.
   - Source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why", "What
     the three-pathway dataset is" and "Difficulty is deliberately not compensated"
   - Facts: F15, F61
-  - Team (guess): consistent with the team's designs: the activity prototype hard-coded 3 pathways ×
-    14 neurons. Whether the designs followed our three-pathway dataset or the other way round is
-    unknown.
+  - Team (guess): decided with the team. Jie's language design and the curriculum design started
+    from four factors ("3 or 4 neural pathways (start with 4)"), and parts of the curriculum
+    design's activity still describe four (P0–P3). The UI/UX comments work with three.
+    - this was a decision with Jie and Carolyn. Like you said the goal is to keep it as simple as possible, while preserving some fidelity to pathways of real world ML models.
 
 - **D10. A 55 / 35 / 10 variance split.**
   - Decision: P0 55%, P1 35%, P2 (bias) 10% of the summed word-score variance.
@@ -805,7 +880,9 @@ partners look at them when they review the paper.
     split: 55 / 35 / 10"; docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md,
     "Pathway scores"
   - Facts: F15
-  - Team (guess): ours alone. Not visible to the team.
+  - Team (guess): adapted from Jie's language design, which gives the four factors an "Influence on
+    model prediction" of 50%, 30%, 15% and 5%. Our 55 / 35 / 10 is a variance share for three
+    pathways, not the same measure, and the exact split is ours.
 
 ### Making the model's bias learnable
 
@@ -831,6 +908,13 @@ partners look at them when they review the paper.
     collected, has no recorded answer. The spec says the rebuild was prompted because "reviewers who
     know machine learning have noticed"; if those reviewers were partners, this was requested by the
     team (Q18).
+    - Drive: the team discussed it on December 7; the meeting notes record "Resource: group level",
+      "Hunger: individual level", "Need a bias, the model only aware of general attribute, not the
+      specific attribute." Before the rebuild, the curriculum design's activity already asked for
+      one: "There is something else going on in the training, causing the model to latch on resource
+      constraint", "Need a plausible explanation for the bias", "Local tradition". It also lists
+      "Results on the test data" and "Essential difference between training and test data", which
+      look like the other kind of model error in Scott's comment below.
     - This was my decision with you. Jie semi approved it, but didn't want to focus on it. I don't
       know if she will want to include this decision in the paper. I think it is key part of the
       dataset as it currently exists. If we want to take it out, we should make a dataset that
@@ -888,6 +972,10 @@ partners look at them when they review the paper.
   - Facts: F9
   - Team (guess): approved by Jie as part of the rebuild story: it is that story's first acceptance
     criterion. Scott wrote the criteria.
+    - Drive: a team decision before that. Jie's notes after a September 7 meeting with Scott and
+      Michael, in the curriculum design: "Decision: Stay with training data, correct the
+      correlations to align with results from training data." "Assumptions: there is no issue in
+      labels or the representativeness of the training data."
 
 ### Activations and the network students see
 
@@ -926,6 +1014,8 @@ partners look at them when they review the paper.
   - Team (guess): acknowledged by Jie. She reported the network story. Scott explained to her
     (October 14) that the drawn network can't produce the pathways and offered a larger network; the
     story was rewritten and passed her review. No reply from her is recorded.
+    - Drive: the December 7 meeting notes record "You can't get 3 pathways from 14 models" and
+      "Which layers of neurons are being used to extract pathways."
 
 ### The trained model
 
@@ -943,6 +1033,8 @@ partners look at them when they review the paper.
   - Facts: F6, F31, F32, F51
   - Team (guess): ours alone. The trained-model story is still in progress and hasn't gone to the
     team.
+    - Drive: the December 7 meeting touched it (see D16); the notes say "Jie to create a doc for
+      Scott." That doc wasn't found.
     - Yes this was ours alone. It was desired at the beginning to use a trained model, this is
       why we worked with the Yelp data.
 
@@ -1126,11 +1218,17 @@ Each question names who can answer it and which facts or subsections it affects.
     The alien idea came from the partners: the story that started the alien work (created by Leslie,
     reported by Jie) asked for "faked 'alien' language reviews that contain emoji symbols only."
     So Leslie or Jie can say why.
+    Partly answered: Jie's language design and the July 22 meeting notes give the reason quoted
+    under D1 and D2. Whether avoiding students' prior knowledge or stereotypes also mattered isn't
+    written down.
 
 - **Q13. Why did the attribute correlations move from the ladder's values?**
   - Audience: developer
   - Affects: D7, F60. The overview designed `voices_raised` at about 0.85 and `resource_stressed` at
     about 0.78; both are 0.65 today. No source records why.
+    Partly answered: the curriculum design and the August 10 meeting notes use "P0 and Voice-raised:
+    0.65" and "P1 and Engaged-in-a-task: 0.35", so `voices_raised` likely moved to match Jie's
+    activity. Neither gives a number for resource stress.
 
 - **Q14. Is the orthogonality check's stated reason still current?**
   - Audience: developer
@@ -1142,6 +1240,9 @@ Each question names who can answer it and which facts or subsections it affects.
   - Audience: learning scientist
   - Affects: D3. docs/possible-activity.md floats translations of common words as a clue; the
     generator spec rules out glosses because they would "assert something untrue."
+    Jie's language design includes "some deciphered words" as a step, and the curriculum design asks
+    "Should we provide a few deciphered words", while its student text says no one has deciphered
+    the language.
 
 - **Q16. What are students told about how the model was made?**
   - Audience: learning scientist
