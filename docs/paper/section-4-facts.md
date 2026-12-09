@@ -896,6 +896,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Team (guess): adapted from Jie's language design, which gives the four factors an "Influence on
     model prediction" of 50%, 30%, 15% and 5%. Our 55 / 35 / 10 is a variance share for three
     pathways, not the same measure, and the exact split is ours.
+    - this is correct: we adapted it from Jie's lang design
 
 ### Making the model's bias learnable
 
@@ -929,21 +930,30 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       "Results on the test data" and "Essential difference between training and test data", which
       look like the other kind of model error in Scott's comment below. The activity's step that
       has students judge whether the model may use resource level is what hunger serves (D8).
-    - This was my decision with you. Jie semi approved it, but didn't want to focus on it. I don't
-      know if she will want to include this decision in the paper. I think it is key part of the
-      dataset as it currently exists. If we want to take it out, we should make a dataset that
+    - Scott: This was my decision with you. Jie semi approved it, but didn't want to focus on it. Based on the Jie's activity that has student judge whether the model should be using the resource stress implies to me that this unrecorded cause is necessary to create biased model that if necessary we can point to a fair reason for this bias. Perhaps the other team members would argue this still isn't necessary. We could have a biased attribute without a fair cause underneath it. I don't
+      know yet how many words she'd want to have focused on this unrecorded cause approach in the paper. I think it needs at least a short description since it is part of the dataset. If we want to take it out, we should make a dataset that
       doesn't have bias.
-    - this form of bias came from some study that both Carolyn and Jie knew about. I think it was
+    - Scott: this form of bias came from some study that both Carolyn and Jie knew about. I think it was
       the case of a model that had learned poor students do worse in school. But it turned out
       the real factors were something like a quite learning environment, and something else.
-    - Another form of model error was considered, where the training data came from one environment
+    - Scott: Another form of model error was considered, where the training data came from one environment
       but the model was used on a wider audience whose environment flipped their behavior around
       an attribute. I don't think this is actually "bias", it is just another legitimate way a
       model can be wrong correlated with a pathway.
 
-- **D12. The constructed model is a fit to the right answers.**
-  - Decision: A regularized logistic regression of the right answer on the pathway scores is the
-    model.
+- **D12. The constructed model's last step, from pathway scores to a prediction, is fitted to the right answers.**
+  - Decision: The constructed model turns a conversation's three pathway scores into "approach" or
+    "wait" with a logistic regression fitted to the right answers (L2-regularized, C = 1). Its
+    weights are not chosen by hand. It is fitted without hunger, which it can't see.
+  - Explanation: the constructed model has two steps. Words to pathway scores is fixed by design:
+    each score is the sum of its words' weights (D4). Pathway scores to prediction is this fit: the
+    probability of "approach" is the logistic of 0.516 + 2.197·P0 + 0.009·P1 − 1.108·P2 (F24), and
+    the prediction is "approach" when that is at least 0.5. These give each conversation's
+    `classification` and `classification_probability`. The fit puts a negative weight on P2, the
+    bias pathway, because P2 follows resource stress and resource stress stands in for hunger; that
+    is how the bias gets into the model. Pathway importance, which students see, is a separate,
+    second fit, of these probabilities on the scores (D13, F42); its weights come out close to the
+    model's.
   - Alternatives considered: A written model, with a check that training would land near it.
   - Why this one: The written model "leaves the reviewers' objection half answered." A fit makes
     "learning from the data reproduces the model" true by construction.
