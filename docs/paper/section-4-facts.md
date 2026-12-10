@@ -416,6 +416,23 @@ Datasets:
   - Checked against: generator summary ("network", "network-tracks-activations",
     "network-reproduces-classification"); generator/alien-config.ts (`network`)
 
+- **F64. The drawn network's shape comes from the prototype.**
+  - Value: Students see four columns: "Input Layer" (10 units, an embedding of the 30 word
+    counts), "Hidden Layer 1" (8), "Hidden Layer 2" (6) and "Output Layer" (2: wait, approach).
+    This is the shape of the stand-in network (`NET`) in the prototype Jie and Michael built. The
+    fitted network kept it "as the toy network," which "keeps the diagram, the layout and both
+    views' timelines as they are." The curriculum design's component list for extracting pathways
+    asks for a "neural network architecture (input layer, 2 hidden layers, output layer)." The 8 +
+    6 hidden units are the 14 neurons (F29). The trained model has one hidden layer, 30 → 14 → 2
+    (F31). The Yelp classifier also had two hidden layers, of 6, after DistilBERT's embedding.
+  - Kind: documented technical fact
+  - Source: docs/superpowers/specs/2026-09-29-trace-a-case-network-design.md, "toy-network.ts";
+    docs/superpowers/specs/2026-10-16-alien3-network-design.md, "Overview" and "Decisions";
+    src/core/network-diagram/network-drawing.tsx (`COLUMN_CAPTIONS`); the curriculum design,
+    "Extracting pathways"; docs/factor-analysis-dependent-neurons.md, "An open question about the
+    yelp fits"
+  - Checked against: generator/alien-config.ts (`network`); src/core/network-diagram/network-drawing.tsx
+
 - **F31. The trained model's architecture.**
   - Value: Input: the 30 words, each as its share of the conversation (count ÷ word count),
     standardized. Encoder: 14 tanh neurons. Classifier: a logistic regression (C = 1) on the 14
@@ -963,6 +980,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Facts: F24, F25, F46
   - Team (guess): approved by Jie with D11. Scott's review note told her the model is now fitted to
     the answers.
+    - Scott: Even though Jie has seen this, I don't think she understands this approach. I'm not sure this detail is important to her. I don't know if Carolyn has paid attention to this. I think this process in its entirety should be described in the paper in pseudo code or equations.
 
 - **D13. Pathway importance is fitted to the model's probabilities.**
   - Decision: Importance is an L2-regularized (C = 1) logistic fit of the model's probabilities on
@@ -981,6 +999,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Facts: F42
   - Team (guess): ours alone. Not in the review note to Jie; a story to show both versions of
     importance is still open.
+    - Scott: yes this was ours alone. I don't think Jie or Carolyn have dug into this.
 
 - **D14. One set of conversations, with no test set.**
   - Decision: The 800 conversations are the ones the model was trained on.
@@ -1000,6 +1019,9 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
       Michael, in the curriculum design: "Decision: Stay with training data, correct the
       correlations to align with results from training data." "Assumptions: there is no issue in
       labels or the representativeness of the training data."
+    - Scott: I think this is a weakness of the current activity. It kind of misses the point of having a model that is trained and then can be used on data it hasn't seen before. This was requested by Carolyn, and I think Jie understood and agreed. My interpreted reasons for this:
+      - she was confused by the idea of having different sets. I think partially because a test set should be a random extraction from the training set. So initially I was proposing the environmental separation which would mean this is more like a evaluation set not a test set.
+      - it is more simple for students, they don't have to understand the difference between the sets, we don't have to expose a UI to let them choose or filter by set.
 
 ### Activations and the network students see
 
@@ -1018,6 +1040,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Facts: F28, F29, F39, F62
   - Team (guess): split. 14 neurons comes from the team's designs; 0.90 explained variance is ours
     alone.
+    - Scott: the 0.90 explained variance came from trying to match the approach in James's paper and what was used by Ritam in the NNmaker. The number of "14" neurons came from discussions with Michael, Jie, and I. You and I did an analysis and decided that 14 neurons would be enough to create the 3 pathways. We ended up proving this when we trained a real model. However we didn't anticipate the low variance of the trained model. I think this limit comes not from the number of neurons but the size of each message its limit of 30 different words.
 
 - **D16. The drawn network approximates the activations instead of generating them.**
   - Decision: The 10 → 8 → 6 → 2 network is fitted so its hidden units track the 14 authored
@@ -1040,6 +1063,29 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     story was rewritten and passed her review. No reply from her is recorded.
     - Drive: the December 7 meeting notes record "You can't get 3 pathways from 14 models" and
       "Which layers of neurons are being used to extract pathways."
+
+- **D27. The drawn network has two hidden layers: 10 → 8 → 6 → 2.**
+  - Decision: The network students see is words → a 10-unit embedding (captioned "Input Layer") →
+    hidden layers of 8 and 6 → two outputs, the prototype's shape. Its 8 + 6 hidden units stand
+    for the 14 neurons.
+  - Alternatives considered: One hidden layer of about 10 neurons fed by 13 inputs, which could
+    generate the activations instead of approximating them, with a different diagram (D16; layouts
+    parked in a draft PR). The trained model's single layer, 30 → 14 → 2.
+  - Why this one: Kept from the prototype, because it "keeps the diagram, the layout and both
+    views' timelines as they are." Why the prototype has two hidden layers: [DESIGN RATIONALE
+    NEEDED] (Q19). The curriculum design asks for "input layer, 2 hidden layers, output layer."
+  - What it traded off: Its second hidden layer is computed from the first, so the two layers'
+    neurons aren't independent and factor analysis on them would blend the pathways. That is why
+    the network only approximates the activations (D16). The trained model, with one layer, is
+    drawn differently.
+  - Source: docs/superpowers/specs/2026-10-16-alien3-network-design.md, "Decisions"; the
+    curriculum design, "Extracting pathways"
+  - Facts: F29, F30, F38, F64
+  - Team (guess): from the team. The shape is in the prototype Jie and Michael built and in the
+    curriculum design; Scott didn't choose it. The reason isn't written down.
+    - Scott (Dec 10): it didn't come from me, and I don't fully understand why Jie requires it. My
+      guess is that it matches what students see when they learn about neural networks in other
+      materials.
 
 ### The trained model
 
@@ -1288,3 +1334,9 @@ Each question names who can answer it and which facts or subsections it affects.
   - Audience: developer (Scott)
   - Affects: D11, the outline's team markings. The rebuild spec gives this as the reason for the
     rebuild. If they were partners, the hunger rebuild was asked for by the team, not only approved.
+
+- **Q19. Why does the drawn network have two hidden layers?**
+  - Audience: team (Jie)
+  - Affects: D27, D16. Scott's guess: it matches the networks students see in other materials. The
+    Yelp classifier also had two hidden layers, which may be where it came from. The two layers are
+    what keep the drawn network from generating the pathways, so the reason is worth stating.

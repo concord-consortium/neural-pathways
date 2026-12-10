@@ -178,6 +178,12 @@ Whether partners have seen each decision is in the "Team (guess)" field of each 
     visualization constraint shaping the model.
   - Placement: main text
 
+- **D27. The drawn network has two hidden layers: 10 → 8 → 6 → 2.**
+  - Why it matters to readers: It is the cause behind D16: a familiar textbook shape, kept from the
+    prototype, whose second layer depends on the first. Stated with D16 in one clause, it explains
+    why the drawn network approximates rather than generates. Its own reason is still open (Q19).
+  - Placement: main text, one clause with D16 in 2.3
+
 - **D18. An autoencoder, not an end-to-end classifier.**
   - Why it matters to readers: The obvious design overfitted: it memorized the training
     conversations, so it would do poorly on conversations it hadn't seen. A familiar machine
