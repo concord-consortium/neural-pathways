@@ -16,7 +16,7 @@ rise and fall together across many inputs, found by factor analysis of a trained
 activations (Fiacco, 2023) [CITATION NEEDED]. Factor analysis models each neuron as a weighted
 mix of a few shared, unobserved factors plus variation of its own [source: docs/data/factor-analysis.md, "Key concepts"]. This project first applied the method to a DistilBERT classifier of Yelp restaurant
 reviews. Only two of its six or seven pathways could be interpreted, sentiment and emotional
-intensity [source: docs/data/neural-pathways-review.md,
+intensity [source: doc/datasets.md, "Catalog"; docs/data/neural-pathways-review.md,
 "Discovery hasn't worked well in practice for our project"]. A student following the method to its end
 "finds nothing, which teaches that the method doesn't work" [source:
 docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Motivation"]. The
@@ -27,7 +27,7 @@ than are told about [source: docs/data/neural-pathways-review.md,
 We therefore built a dataset in an invented language, for three reasons [source:
 docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Why an invented
 language"]. Students cannot shortcut by reading: alien text is opaque, so
-pathways, attributes and observers' notes are the only route to an answer. Pathways can be
+pathways, attributes and word effects are the only route to an answer. Pathways can be
 designed to have meaning. And 30 words are few enough to inspect every word's effect. The words carry numerical
 weights but no meanings, and no glosses are given, because nothing generated the words from
 meanings [source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md,
@@ -43,10 +43,11 @@ docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Sce
 Three pathways were authored. Each is tied to ten of the 30 words, five that raise its score and
 five that lower it, at five different magnitudes [source: generator/alien/config-common.ts,
 `WORD_GROUPS` and `MAGNITUDES`]. P0 carries the right answer, P1 a pattern the
-answer does not depend on, and P2 the bias. Their shares of the
-variance are 55%, 35% and 10% [source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md,
-"Variance split: 55 / 35 / 10"]. Three is the fewest that keeps the activity working [source:
-docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why"].
+answer does not depend on, and P2 the bias. They carry 55%, 35% and 10% of
+the variance [source: docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md,
+"Variance split: 55 / 35 / 10"]. Four was a starting guess; only the truth and bias roles are essential [source:
+docs/superpowers/specs/2026-08-07-three-pathway-alien-dataset-design.md, "Why" and "What the
+three-pathway dataset is"].
 
 Observers record nine attributes [source: generator/alien-config.ts, `threePathwayConfig`].
 Three follow a pathway at a chosen strength: voices raised (correlation 0.65 with P0), engaged in
@@ -54,8 +55,8 @@ a task (0.35 with P1) and resource stress (0.65 with P2). Six are decoys. Four a
 student "commissions" a coder to code them, which models a constraint of qualitative research:
 "you must choose what to look for before you know whether it will pay off" [source:
 docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Attribute
-visibility"]. The graded strengths were designed so that "discovery requires progressively better
-tools rather than progressively more staring" [source:
+visibility"]. The different strengths come from an original design in which "discovery requires
+progressively better tools rather than progressively more staring" [source:
 docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Motivation"].
 
 The bias attribute is resource stress, coded from the surroundings. It was chosen over an obviously illegitimate attribute "precisely because it is
@@ -70,21 +71,21 @@ generator/alien/outcomes.ts, `solveOutcomes`]:
 
 > target = 1 ("approach") if P0 − 2·hungry + 0.45 + 0.05·ε > 0, else 0 ("wait"),
 
-where ε is standard normal noise. Hunger is common in stressed groups (65%) and rare in others
-(2%), so although resource stress has no effect of its own, the right answers lean against them: "approach" is right for 26% of them and 72% of the others [source:
+where ε is standard normal noise. Hunger is drawn with probability 0.65 in stressed groups and 0.02 in others
+[source: generator/alien-config.ts, `HUNGER`], so although resource stress has no effect of its own, the right answers lean against them: "approach" is right for 26% of them and 72% of the others [source:
 docs/alien-dataset-realism.md, "How the alien data does it"]. As in real systems, a recorded
 attribute stands in for a cause the model cannot see [source:
 docs/alien-dataset-realism.md, "How a model ends up biased"].
 
 ### 4.3 How the constructed model is built
 
-The model students examine is constructed in six steps. Standardizing means rescaling across the
+The model is built in six steps. Standardizing means rescaling across the
 800 conversations to mean 0 and standard deviation 1.
 
 1. **Words.** Each conversation draws one latent factor per pathway, fₚ ~ N(0, 1), then 12–40
    words in 3–6 turns, each word with probability proportional to exp(0.8 Σₚ fₚwₚ), where wₚ is
    the word's weight on pathway p. A conversation's score on a pathway is the sum of its words'
-   weights, standardized [source: generator/alien/conversations.ts, `drawConversation`].
+   weights, standardized [source: generator/alien/conversations.ts, `drawConversation` and `buildCorpus`].
 2. **Right answers.** Hunger is drawn and the right answer computed by the equation above.
 3. **Fit.** A logistic regression, which turns a weighted sum of inputs into a probability, is
    fitted on all 800 conversations to predict the right answer from the three pathway scores. A penalty
@@ -129,19 +130,22 @@ is its summed squared loadings divided by the number of neurons [source: docs/da
 "Projecting", "Reconstructing" and "Explained variance"]. On the 14 constructed neurons, factor
 analysis returns each authored pathway as its own factor (score correlations 0.98–0.99), and
 explained variance rises 0.50, 0.82, 0.90, 0.90 with one to four factors, so the Yelp pipeline's rule
-of adding factors until 90% would choose three [source: docs/alien-activations.md, "How the activations are built"].
+of adding factors until 90% would choose three [source: generator summary of `npm run generate:alien`,
+"FA recovery" and "refit explained variance by pathway count"; docs/data/factor-analysis.md,
+"Fitting"].
 
 Pathway importance, each pathway's influence on the prediction, is a second regularized logistic
 fit, of the model's probabilities on the pathway scores. On the constructed data it agrees with the
-model on 799 of 800 conversations [source: docs/alien-dataset-realism.md, "Importance is fitted to
+model on 799 of 800 conversations [source: generator summary, "importance-explains-model";
+docs/alien-dataset-realism.md, "Importance is fitted to
 the model's probabilities, with regularization"]. [TEAM REVIEW NEEDED]
 
 A pathway is a pattern of co-varying neurons, not a concept; students connect it to meaning by
 correlating it with attributes, and even r = 0.65 leaves most of it unexplained [source: docs/data/neural-pathways-review.md, "The coverage argument is weaker than it
 appears"].
 
-To show that such pathways and such a bias can exist in a model that was really trained, we
-trained one on the same conversations without the pathways [TEAM REVIEW NEEDED]. Its 14 neurons
+To show that such pathways and bias can exist in a really trained model, we trained one on the
+same conversations without them [TEAM REVIEW NEEDED]. Its 14 neurons
 were trained as an autoencoder, which learns to compress its input (word shares) and rebuild it;
 a logistic classifier on them was then fitted to the right answers [source: docs/alien-trained-model.md, "Training in two stages"]. It is 82%
 accurate, wrong for 32% of stressed groups and 12% of others [source:
@@ -150,7 +154,8 @@ neurons match the authored pathways at r 0.97–0.98 but explain only 0.256 of t
 variance, which we report as measured [source: docs/alien-trained-model.md, "Finding the pathways"
 and "Explained variance, and why it is low"]. Only 2 of 20 training seeds recovered all three
 pathways, and one of them was chosen, so the trained model shows that the pathways are possible,
-not that they are likely [source: docs/alien-trained-model.md, "The encoder seed"]. The activity
+not that they are likely [source: docs/alien-trained-model.md, "The encoder seed"; the
+conclusion is Scott's, from his review of D25 in docs/paper/section-4-facts.md]. The activity
 uses the constructed dataset [source: docs/alien-trained-model.md, opening].
 
 ### 4.5 Affordances and limitations
@@ -167,7 +172,9 @@ docs/alien-dataset-realism.md, "A trained version"]. The world and its answers a
 conversations, so the bias comes from information the model never had, and until students collect
 hunger they may conclude the model is right to be wary of stressed groups [source:
 docs/alien-dataset-realism.md, "How the alien data does it"]. Students see only the training
-conversations, which is simpler but leaves out using a model on data it has not seen [source: docs/alien-dataset-realism.md, "One set of conversations"]. What the dataset
+conversations, which is simpler but leaves out using a model on data it has not seen [source:
+docs/alien-dataset-realism.md, "One set of conversations"; the reasons are Scott's, from his
+review of D14 in docs/paper/section-4-facts.md]. What the dataset
 is designed to afford has not been demonstrated with learners; the formative evidence so far is
 expert review of the dataset itself.
 
