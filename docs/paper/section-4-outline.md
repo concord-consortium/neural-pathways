@@ -59,17 +59,27 @@ with what each traded off, are the thread through every subsection.
 ## 2.3 The models
 
 - Budget: 300
+- Core (Scott, Dec 10): the heart of the section is how the constructed model is built, told
+  concisely and in order:
+  1. Each conversation's words are drawn (2.2), and its pathway scores are the sums of its words'
+     weights, standardized (F13, F14).
+  2. A logistic regression on all 800 conversations' pathway scores against their right answers
+     gives one weight per pathway and an intercept (F24).
+  3. Those weights give each conversation's prediction: 81% accurate, wrong for 37% of stressed
+     groups and 11% of the others, and wrong in both directions, unfair and unsafe (F24, F25,
+     F26, F27).
+  4. 14 neurons are built from the pathway scores: scores × loadings plus noise, at 0.90 explained
+     variance to match the Yelp fits (F28, F29, F62).
+  5. The network students see, 10 → 8 → 6 → 2, is fitted so its hidden units track the 14 neurons
+     and its outputs reproduce every prediction (F30). It approximates rather than generates the
+     neurons, because a network whose layers feed each other can't give factor analysis
+     independent neurons (F38).
+- Form: words first. If they aren't concise or clear enough, try an equation per step, a few lines
+  of pseudocode, or a pipeline diagram (words → pathway scores → fitted weights → prediction, with
+  pathway scores → neurons → network alongside).
 - Points:
-  - The constructed model: a regularized logistic regression fitted to the right answers from the
-    three pathway scores; 81% accurate, wrong for 37% of stressed groups and 11% of the others,
-    and wrong in both directions (unfair and unsafe) (F24, F25, F26, F27).
-  - Why it is fitted, not written: the first, hand-written version couldn't have come from
+  - Why the model is fitted, not written: the first, hand-written version couldn't have come from
     training, and a reviewer saw it (F23, F47).
-  - The constructed activations: 14 neurons built from the pathways plus noise, at 0.90 explained
-    variance to match the Yelp fits (F28, F29, F62).
-  - The network students see: 10 → 8 → 6 → 2, fitted to approximate the 14 neurons and reproduce
-    every prediction, because a network whose layers feed each other can't give factor analysis
-    independent neurons (F30, F38).
   - The trained model: 30 word shares → 14 tanh neurons, trained as an autoencoder, then a
     classifier; built without the pathways, because the activity's stance is that someone else
     built the model; 82% accurate, with the same bias (F6, F31, F32, F33).
