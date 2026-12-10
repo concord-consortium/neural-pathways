@@ -1351,3 +1351,9 @@ Each question names who can answer it and which facts or subsections it affects.
   - Affects: D27, D16. Scott's guess: it matches the networks students see in other materials. The
     Yelp classifier also had two hidden layers, which may be where it came from. The two layers are
     what keep the drawn network from generating the pathways, so the reason is worth stating.
+
+- **Q20. Are the matrix's hypothesized learning mechanisms right?**
+  - Audience: learning scientist
+  - Affects: design-rationale-matrix.md, M1–M6. No source states a learning mechanism for these
+    designs; the matrix proposes one per row, marked "interpretation (ours)". Each needs
+    confirming, replacing or a citation.
