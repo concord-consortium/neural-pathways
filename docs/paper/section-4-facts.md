@@ -1106,7 +1106,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     - Drive: the December 7 meeting touched it (see D16); the notes say "Jie to create a doc for
       Scott." That doc wasn't found.
     - Yes this was ours alone. It was desired at the beginning to use a trained model, this is
-      why we worked with the Yelp data.
+      why we worked with the Yelp data. The main reason work was put into even after we had a constructed model was to prove that the pathways and bias can exist in a real trained model.
 
 - **D18. An autoencoder and a classifier, not an end-to-end classifier.**
   - Decision: Train the 14 neurons to reconstruct the conversation, then fit a classifier on them.
@@ -1122,6 +1122,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "What model to train"
   - Facts: F32, F34
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: Yes ours alone.
 
 - **D19. Word shares as input, and averaged pathway scores.**
   - Decision: The model reads each word's share of the conversation; the trained world's pathway
@@ -1135,6 +1136,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Source: docs/alien-trained-model.md, "Word shares and averaged pathway scores"
   - Facts: F14, F31
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: yes ours alone
 
 - **D20. Dropout during training.**
   - Decision: Each neuron is switched off at random half the time during training.
@@ -1146,6 +1148,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Source: docs/alien-trained-model.md, "Dropout"
   - Facts: F32, F41
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: ours alone.
 
 - **D21. No factor rotation.**
   - Decision: The trained factors are not rotated.
@@ -1158,6 +1161,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Pathways"
   - Facts: F40
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: ours alone
 
 - **D22. Three pathways, with the explained variance reported as measured.**
   - Decision: Three trained pathways, though they explain 0.256 of the neurons' variance.
@@ -1169,6 +1173,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Source: docs/alien-trained-model.md, "Explained variance, and why it is low"
   - Facts: F37, F41
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: yes ours alone. The point of the trained model is to not cheat. So we need to report the variance that we actual measured. If there was more time we should see what can raise the variance. My understanding is that if we added more words to the vocabulary that would help. Or perhaps if we added some grammar so the encoding is not just from word shares but word ordering maters too.
 
 - **D23. Importance may disagree with the model, and isn't tuned to agree.**
   - Decision: Importance agrees with the trained model on 93% of conversations; the check sets a
@@ -1181,6 +1186,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Anti-goals"
   - Facts: F42, F48
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: yes ours alone. This disagreement is something that has been hard to explain to Jie. If there was time, it would be good to explore this more. What I think we saw with the Yelp data was that the disagreement doesn't correlate with the amount of "error" (activation values different from values based on the pathways and pathway scores) of a conversation. I think we came up with a logical reason for how this was disconnected, but it something I had trouble explaining to Jie.
 
 - **D24. Word contributions measured by permutation SHAP.**
   - Decision: 1,024 random orderings per conversation, copies of a word averaged.
@@ -1191,6 +1197,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Source: docs/alien-trained-model.md, "Word contributions"
   - Facts: F44
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: yes ours alone. This is something that Ritam might be interested in. I don't know if anyone else looking at the paper would care about the SHAP values for the trained network. The paper will focus on the constructed dataset with a note about how the trained dataset shows it is possible. Some advanced readers might wonder how we handle the SHAP values on the trained dataset.
 
 - **D25. A seed search, with a recovery bar of 0.94.**
   - Decision: Encoder seed 2, one of the 2 of 20 seeds tried that recover every pathway at r ≥ 0.94.
@@ -1203,6 +1210,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     docs/superpowers/specs/2026-12-03-trained-alien-model-design.md, "Seed"
   - Facts: F35
   - Team (guess): ours alone (trained-model story, not yet reviewed).
+    - Scott: yes ours alone. The idea is that we are just proving the pathways are possible. So it is fine to select the version of the trained model that proves this point the best. If we are trying to say the desired pathways are very likely, then we shouldn't be doing this seed search.
 
 - **D26. The activity keeps the constructed dataset; the trained one sits beside it.**
   - Decision: Students use the constructed dataset. The trained dataset is in the lab, for the
@@ -1216,6 +1224,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
     docs/alien-dataset-realism.md, "The goal: a model that was actually trained"
   - Facts: F51
   - Team (guess): ours alone. The trained dataset hasn't been shown to the team.
+    - Scott: yes ours alone. The trained dataset's lower variance coverage, and the fact that the displayed network layout is different would mean big changes to the activity.
 
 ## Gaps and questions
 Each question names who can answer it and which facts or subsections it affects.
@@ -1256,6 +1265,8 @@ Each question names who can answer it and which facts or subsections it affects.
   - Audience: developer
   - Affects: F30. generator/alien-config.ts calls the 10-unit first layer "an embedding of 10";
     the network design spec draws it as a hidden layer of the 10 → 8 → 6 → 2 network.
+    Answered: the app captions it "Input Layer" (F64), so the paper can call it the input layer,
+    noting that it is computed from the word counts.
 
 - **Q8. What are the learning goals the dataset is meant to serve?**
   - Audience: learning scientist
