@@ -179,8 +179,8 @@ Whether partners have seen each decision is in the "Team (guess)" field of each 
   - Placement: main text
 
 - **D27. The drawn network has two hidden layers: 10 → 8 → 6 → 2.**
-  - Why it matters to readers: It is the cause behind D16: a familiar textbook shape, kept from the
-    prototype, whose second layer depends on the first. Stated with D16 in one clause, it explains
+  - Why it matters to readers: It is the cause behind D16: a shape kept from the prototype, whose
+    second layer depends on the first. Stated with D16 in one clause, it explains
     why the drawn network approximates rather than generates. Its own reason is still open (Q19).
   - Placement: main text, one clause with D16 in 2.3
 
