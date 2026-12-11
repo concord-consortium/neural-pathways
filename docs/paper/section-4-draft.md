@@ -29,7 +29,7 @@ docs/superpowers/specs/2026-07-30-attributes-and-alien-dataset-overview.md, "Why
 language"]. Students cannot shortcut by reading: alien text is opaque, so
 pathways, attributes and word effects are the only route to an answer. Pathways can be
 designed to have meaning. And 30 words are few enough to inspect every word's effect. The words carry numerical
-weights but no meanings, and no glosses are given, because nothing generated the words from
+weights but no meanings or English translations, because nothing generated the words from
 meanings [source: docs/superpowers/specs/2026-08-03-alien-dataset-generator-design.md,
 "Vocabulary"]. [TEAM REVIEW NEEDED]
 
@@ -186,7 +186,7 @@ Decisions in the main text that only the developers have seen. Partners reviewin
 asked to look at each.
 
 - 4.1, the vocabulary (D3): no filler words, no words on more than one pathway, no grammar and no
-  glosses, unlike Jie's July language design. See the design rationale matrix for the comparison.
+  English translations, unlike Jie's July language design. See the design rationale matrix for the comparison.
 - 4.3 step 3, the model is fitted to the right answers (D12): seen by Jie in a review, but the team
   hasn't discussed the approach.
 - 4.4, pathway importance as a fit to the model's probabilities (D13).

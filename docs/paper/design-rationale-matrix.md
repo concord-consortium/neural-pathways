@@ -16,7 +16,7 @@ words linked to the hidden factors "to different degrees," plus neutral filler w
 key words, 2–4 ambiguous words loading on more than one factor, a suggested lightweight grammar,
 and "some deciphered words" as a step in the activity. The built vocabulary keeps words tied only
 to the hidden factors, as hers does, but has no filler words, no words on more than one pathway, no
-grammar, and no glosses. Scott suspects these choices matter for a trained model to recover three
+grammar, and no English translations. Scott suspects these choices matter for a trained model to recover three
 clean pathways; that hasn't been tested.
 
 - **M1. Pathways that students can interpret, and must discover.**
