@@ -100,7 +100,10 @@ The model is built in six steps. Standardizing means rescaling across the
 5. **Neurons.** Fourteen neuron activations are built from the pathway scores. Each standardized
    activation is the scores times the pathways' loadings on that neuron plus noise of its own,
    scaled so the pathways explain 0.90 of the variance [source: docs/alien-activations.md, "How
-   the activations are built"]. Fourteen is what the interface design shows; 0.90 matches the
+   the activations are built"]. The loadings, how strongly each pathway drives each neuron, start
+   random and are adjusted until the pathways explain 55%, 35% and 10% of the 0.90, in the form
+   factor analysis returns [source: generator/alien/activations.ts, `drawSketch`, `solveLoadings`
+   and `buildActivations`; generator/alien-config.ts, `targetVarianceShares`]. Fourteen is what the interface design shows; 0.90 matches the
    Yelp pipeline [source:
    docs/alien-activations.md, "Why 14 neurons"; docs/superpowers/specs/2026-09-15-alien-activations-design.md,
    "Decisions"].
@@ -288,7 +291,7 @@ candidates.
 - D5. Distinct word magnitudes — appendix or supplementary material.
 - D6. Template field notes — section 6 (curriculum integration) or an appendix.
 - D9. Why three pathways, in full — section 8 (discussion).
-- D10. The 55 / 35 / 10 variance split — appendix or supplementary material.
+- D10. Why the variance split is 55 / 35 / 10 (the main text gives the split but not the reasons) — appendix or supplementary material.
 - D13. The alternatives to fitting importance to the probabilities — appendix or supplementary
   material.
 - D18. An autoencoder, not an end-to-end classifier, which overfitted — appendix or supplementary
