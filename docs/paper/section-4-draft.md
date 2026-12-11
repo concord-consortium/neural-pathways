@@ -260,8 +260,11 @@ asked to look at each.
 
 To suggest to Jie as additions to the expert review protocol, for Carolyn, Ritam and James:
 
-- Is a fitted logistic model over designed pathways a fair stand-in for a trained model, for
-  teaching purposes? (4.3)
+- Predicting from the pathways alone, each pathway's score times its importance, gives the
+  constructed model's prediction for 799 of 800 conversations. The near-perfect match was wanted,
+  so that students have one less nuance to deal with. But for our trained model the same method
+  agrees on only 93% of conversations. Could the near-perfect match teach students that pathways
+  fully explain a model's predictions? (4.4)
 - The trained model's pathways explain only about 25% of its neurons' variance, and adding more
   pathways raises that only to about 30%. This comes mostly from the limited input: 30 words,
   with no word order. So the 90% that the constructed model's pathways
