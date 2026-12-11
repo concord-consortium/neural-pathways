@@ -128,7 +128,7 @@ clean pathways; that hasn't been tested.
   - Design challenge: A constructed dataset invites the objection that a real model wouldn't
     behave this way (F46).
   - Design decision: Train a model on the same conversations without the pathways, then find
-    pathways in its neurons; report what was measured; keep the activity on the constructed data.
+    pathways in its neurons; keep the activity on the constructed data.
   - Technical implementation: 30 word shares → 14 tanh neurons trained as an autoencoder, then a
     logistic classifier; seed 2 of 20 chosen because it recovers all three pathways (F31, F32,
     F35).

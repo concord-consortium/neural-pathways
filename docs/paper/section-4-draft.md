@@ -151,8 +151,8 @@ a logistic classifier on them was then fitted to the right answers [source: docs
 accurate, wrong for 32% of stressed groups and 12% of others [source:
 docs/alien-trained-model.md, "How it differs from the constructed dataset"]. Three factors on its
 neurons match the authored pathways at r 0.97–0.98 but explain only 0.256 of the neurons'
-variance, which we report as measured [source: docs/alien-trained-model.md, "Finding the pathways"
-and "Explained variance, and why it is low"]. Only 2 of 20 training seeds recovered all three
+variance [source: docs/alien-trained-model.md, "Finding the pathways" and "Explained variance,
+and why it is low"]. Only 2 of 20 training seeds recovered all three
 pathways, and one of them was chosen, so the trained model shows that the pathways are possible,
 not that they are likely [source: docs/alien-trained-model.md, "The encoder seed"; the
 conclusion is Scott's, from his review of D25 in docs/paper/section-4-facts.md]. The activity
@@ -190,9 +190,9 @@ asked to look at each.
 - 4.3 step 3, the model is fitted to the right answers (D12): seen by Jie in a review, but the team
   hasn't discussed the approach.
 - 4.4, pathway importance as a fit to the model's probabilities (D13).
-- 4.4, the trained model (D17, D22, D25, D26): training without the pathways, reporting the
-  explained variance as measured, choosing the seed, and keeping the constructed dataset in the
-  activity.
+- 4.4, the trained model (D17, D22, D25, D26): training without the pathways, keeping three
+  pathways though they explain only 0.256 of the variance, choosing the seed, and keeping the
+  constructed dataset in the activity.
 
 ## Recommended figures and tables
 
@@ -262,12 +262,21 @@ To suggest to Jie as additions to the expert review protocol, for Carolyn, Ritam
 
 - Is a fitted logistic model over designed pathways a fair stand-in for a trained model, for
   teaching purposes? (4.3)
-- Is reporting the trained model's low explained variance (0.256) the right call, and what would
-  raise it: a larger vocabulary, longer conversations, or word order? (4.4)
-- How should word contributions be measured for the trained model? (held, D24; likely of interest
-  to Ritam)
+- The trained model's pathways explain only about 25% of its neurons' variance, and adding more
+  pathways raises that only to about 30%. This comes mostly from the limited input: 30 words,
+  with no word order. So the 90% that the constructed model's pathways
+  explain is probably not possible in a model trained on these conversations. Likewise, the
+  network layout students are shown for the constructed model (10 → 8 → 6 → 2) could never
+  produce the pathways they are shown. Are these impossible outcomes acceptable? Simulations
+  also simplify systems in ways that create impossible outcomes, so the issue isn't new. But in a
+  simulation they are more obvious, which makes it easier to identify them and decide to go
+  ahead anyway. (4.3, 4.4)
 - Does the vocabulary's simplicity (no filler, no grammar) undermine the dataset's authenticity?
   (4.1)
+
+Note: the experts might be interested in how word contributions were measured for the trained
+model (held, D24). That detail doesn't affect what students see, so it isn't one of the
+candidates.
 
 ## Held decisions
 

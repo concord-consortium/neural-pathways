@@ -1163,7 +1163,7 @@ Team sources on Google Drive, read 2026-12-09, and the short names used below:
   - Team (guess): ours alone (trained-model story, not yet reviewed).
     - Scott: ours alone
 
-- **D22. Three pathways, with the explained variance reported as measured.**
+- **D22. Three trained pathways, though they explain only 0.256 of the variance.**
   - Decision: Three trained pathways, though they explain 0.256 of the neurons' variance.
   - Alternatives considered: the Yelp pipeline's rule, adding pathways until 90%; tuning toward 0.90.
   - Why this one: The rule "would never stop here": explained variance levels off at about 0.30, and

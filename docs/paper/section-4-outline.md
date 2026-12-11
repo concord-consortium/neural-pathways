@@ -12,8 +12,8 @@ notes.
 students use, and says plainly what was authored: the pathways, the activations built from them,
 and the network fitted to approximate them. The trained model gets a short note: it shows that
 the pathways and the bias can exist in a model that was really trained, not that they are likely
-to. Its seed was chosen to show this, and the paper says so. Its explained variance is reported as
-measured. The decisions, with what each traded off, are the thread through every subsection.
+to. Its seed was chosen to show this, and the paper says so. The decisions, with what each
+traded off, are the thread through every subsection.
 Decisions only the developers have seen get a `[TEAM REVIEW NEEDED]` marker in the draft, so
 partners look at them when they review the paper.
 
@@ -95,7 +95,7 @@ partners look at them when they review the paper.
     constructed model on 799 of 800 conversations (F42).
   - The trained note: a model trained on the same conversations without the pathways (autoencoder
     then classifier) is 82% accurate with the same bias; three factors on its 14 neurons recover the
-    authored pathways at r 0.97–0.98 but explain 0.256 of their variance, reported as measured; the
+    authored pathways at r 0.97–0.98 but explain 0.256 of their variance; the
     training seed was chosen from 20 because it recovers all three (F6, F31, F32, F33, F35, F40,
     F41). The activity keeps the constructed dataset (F51).
   - Definition against interpretation: a pathway is a pattern of co-varying neurons; students link
@@ -170,8 +170,8 @@ Whether partners have seen each decision is in the "Team (guess)" field of each 
     pathways and the bias can exist in a model that was really trained.
   - Placement: main text, as a short note
 
-- **D22. Three pathways, with explained variance reported as measured.**
-  - Why it matters to readers: The honest number behind the authenticity trade-off.
+- **D22. Three trained pathways, though they explain only 0.256 of the variance.**
+  - Why it matters to readers: The number behind the authenticity trade-off.
   - Placement: main text, one clause
 
 - **D25. A seed search, with a recovery bar.**
