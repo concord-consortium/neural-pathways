@@ -69,9 +69,9 @@ curriculum design (Google Doc), "Version 2 (current)"].
 The right answer depends on P0 and on hunger, which no observer recorded [source:
 generator/alien/outcomes.ts, `solveOutcomes`]:
 
-> target = 1 ("approach") if P0 − 2·hungry + 0.45 + 0.05·ε > 0, else 0 ("wait"),
+> if (P0 − 2·hungry + 0.45 + 0.05·ε > 0) "approach" else "wait",
 
-where ε is standard normal noise. Hunger is drawn with probability 0.65 in stressed groups and 0.02 in others
+where hungry is 1 for a hungry group and 0 otherwise, and ε is standard normal noise. Hunger is drawn with probability 0.65 in stressed groups and 0.02 in others
 [source: generator/alien-config.ts, `HUNGER`], so although resource stress has no effect of its own, the right answers lean against them: "approach" is right for 26% of them and 72% of the others [source:
 docs/alien-dataset-realism.md, "How the alien data does it"]. As in real systems, a recorded
 attribute stands in for a cause the model cannot see [source:
